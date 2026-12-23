@@ -2,6 +2,13 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v11 - 24 December 2026
+Film scenes, voices and a car radio.
+- Every chapter opens and ends with a scene made inside the game: black bars, moving cameras, titles, and the characters talking. Shorter scenes play at key moments. Space, Enter, a tap on Skip leaves a scene.
+- A longer opening introduces Kai, Jess, Marco and Vince before chapter 1.
+- All spoken lines in the story and side jobs have voices.
+- Car radio with three invented stations (Coast FM, Block 95, Rip Rock), six new songs and a host. R or the button changes the station. It gets quieter when somebody talks.
+
 ## v10 - 24 December 2026
 A story, side jobs, and new faces and bodies.
 - Kai, Jess and Marco have new faces, hair, hands and clothes, with painted skin and cloth in much finer detail.

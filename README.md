@@ -23,6 +23,8 @@ The first load of the real map can take up to a minute. With no map access, it u
 | G | start the side job you are standing in |
 | J | stop a mission |
 | H / L / Q | horn / light / picture quality |
+| R | car radio: next station or off |
+| Space or Enter | skip a film scene |
 
 On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
 
@@ -39,6 +41,12 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
 | 5. Last Ride | Jess | stop his car, lose the police, reach the beach |
 
 Each chapter opens the next. Finished chapters can be replayed from the start screen. If a part goes wrong, you retry only that part.
+
+**Film scenes:** each chapter opens and ends with a scene played inside the game, with voices and music.
+
+**Car radio:** Coast FM (beach house), Block 95 (hip hop) and Rip Rock (surf rock). It plays in cars, not on motorbikes. The songs, the voices and the stations were made for this game with ElevenLabs.
+
+Sound files sit in `play/audio/`, so voices, scene music and radio need the online version (or a local web server). A downloaded `index.html` alone shows the words without voices.
 
 **Side jobs:** blue lights, and blue dots on the map. Taxi ride, Parcel run, Street race, Borrowed car and Beach run. Play them as often as you like. Progress, cash and best times are kept in the browser.
 
@@ -64,7 +72,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
 
 ## Build
 
