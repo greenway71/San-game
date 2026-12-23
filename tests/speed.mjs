@@ -7,12 +7,12 @@ const EXE=[process.env.CHROME,'/usr/bin/google-chrome','C:/Program Files/Google/
 const b=await chromium.launch({executablePath:EXE,headless:false,args:['--start-maximized','--ignore-gpu-blocklist','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']});
 const c=await b.newContext({viewport:null}),p=await c.newPage();p.on('pageerror',e=>console.log('PAGE ERROR',e.message));p.on('console',m=>/error/i.test(m.type())&&console.log('console:',m.text().slice(0,300)));
 if(FAKE)await p.route(/interpreter|\/maps\//,r=>r.abort());
-let t=Date.now();await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled&&/Get on/.test(document.querySelector('#go').textContent),null,{timeout:300000});
+let t=Date.now();await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled&&/Play/.test(document.querySelector('#go').textContent),null,{timeout:300000});
 if(PLACE){await p.click(`#places button[data-id=${PLACE}]`);await p.waitForTimeout(300);await p.waitForFunction(()=>!document.querySelector('#go').disabled,null,{timeout:200000})}
 console.log(tag,'| ready in',((Date.now()-t)/1000).toFixed(1),'s |',await p.evaluate(()=>document.querySelector('#src').textContent));
 console.log(await p.evaluate(()=>{const g=game.R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return JSON.stringify({gpu:x&&g.getParameter(x.UNMASKED_RENDERER_WEBGL),win:[innerWidth,innerHeight],dpr:devicePixelRatio,roads:game.world.roads.length})}));
 if(process.env.SAVEMAP){const m=await p.evaluate(async()=>{const r=await new Promise((ok,no)=>{const o=indexedDB.open('goldcoast-ride',1);o.onsuccess=()=>{const q=o.result.transaction('maps').objectStore('maps').get('surfers-2');q.onsuccess=()=>ok(q.result);q.onerror=no};o.onerror=no});return r?JSON.stringify(r):null});if(m){writeFileSync(process.env.SAVEMAP,m);console.log('map saved',(m.length/1e6).toFixed(1),'MB')}else console.log('no real map to save')}
-await p.evaluate(()=>game.pause(true));await p.click('#go');if(Q!='auto')await p.evaluate(q=>{game.quality=+q},Q);
+await p.evaluate(()=>game.pause(true));await p.click('#go');await p.evaluate(()=>game.cycle());if(Q!='auto')await p.evaluate(q=>{game.quality=+q},Q);
 if(process.env.LIGHT)await p.evaluate(l=>game.setLight(l),process.env.LIGHT);
 const res=await p.evaluate(async([SECS,auto])=>{const g=game,W=g.world,B=g.bike,gl=g.R.getContext(),own=g.stats().gpu!==undefined,ext=own?null:gl.getExtension('EXT_disjoint_timer_query_webgl2');g.frame(.01);for(let i=0;i<8;i++)g.frame(1);
   const raf=()=>new Promise(r=>requestAnimationFrame(r)),out={};

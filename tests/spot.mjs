@@ -1,0 +1,9 @@
+/* What is at a place that traps vehicles? node spot.mjs suburb x,z x,z ... */
+import {createServer} from 'http';import {readFileSync,existsSync} from 'fs';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
+const ROOT=fileURLToPath(new URL('..',import.meta.url)),[id,...S]=process.argv.slice(2);
+const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':f.endsWith('json')?'application/json':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
+const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore-gpu-blocklist','--use-angle=d3d11']}),p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log(e.stack.slice(0,300)));
+await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:100000});await ready();if(id!='surfers'){await p.click(`#places button[data-id=${id}]`);await p.waitForTimeout(300);await ready()}
+await p.evaluate(()=>{game.pause(true);document.querySelector('#intro').style.display='none'});
+for(const s of S){const[x,z]=s.split(',').map(Number);console.log(s,await p.evaluate(([x,z])=>{const W=game.world,o=[];for(const L of W.solid.values())for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<7)o.push((q[2]?'post r'+q[2]:'parked')+' '+[q[0]-x,q[1]-z].map(v=>v.toFixed(1)));const n=W.near(x,z,r=>r.k>=2);game.life.cars.forEach(c=>{c.x=c.z=1e6});game.shot(x-10,9,z-12,x,0,z);return JSON.stringify({o,road:n&&[n.r.t.name,n.r.t.highway,+n.d.toFixed(1),+n.r.half.toFixed(1),+n.edge.toFixed(1)],inside:W.inside(x,z),wet:W.wet(x,z)})},[x,z]));await p.screenshot({path:`${ROOT}tests/pictures/X_${id}_${s}.png`})}
+await b.close();web.close();

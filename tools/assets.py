@@ -66,7 +66,7 @@ W('plants2',keyb(I['plants2']),86);W('leaves',degreen(key(I['leaves'],'m')),86);
 ck=key(I['cockpit'],'g',25,170);ck[...,3]=(np.clip((ck[...,3]/255.-.42)/.5,0,1)*255).astype(np.uint8);ck=cv2.resize(ck[396:],None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC);sp=cv2.GaussianBlur(ck[...,:3],(0,0),1.6);ck[...,:3]=cv2.addWeighted(ck[...,:3],1.45,sp,-.45,0);W('cockpit',ck,92)
 # cars
 cars={}
-for n in('suv','hatch'):
+for n in():   # the old photo cars: the game now draws its own (3b_vehicles.js)
     im=I[n];a=key(im,'m')
     fg=(a[...,3]>128).astype(np.uint8);fg=cv2.morphologyEx(fg,cv2.MORPH_OPEN,np.ones((3,3)))
     k,lab,st,_=cv2.connectedComponentsWithStats(fg);bs=sorted([tuple(int(v) for v in st[i][:4]) for i in range(1,k) if st[i][4]>8000],key=lambda b:(b[1]//200,b[0]))

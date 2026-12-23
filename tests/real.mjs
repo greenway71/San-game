@@ -7,7 +7,7 @@ const b=await chromium.launch({executablePath:EXE,args:['--ignore-gpu-blocklist'
 p.on('pageerror',e=>console.log('PAGE ERROR',e.message));p.on('response',r=>r.status()>399&&console.log(r.status(),r.url().replace(/^http:..[^/]+/,'')));
 const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:200000});
 await p.goto('http://127.0.0.1:'+web.address().port+'/');await ready();if(id!='surfers'){await p.click(`#places button[data-id=${id}]`);await p.waitForTimeout(300);await ready()}
-await p.evaluate(()=>game.pause(true));await p.evaluate(()=>game.settle(10));await p.screenshot({path:ROOT+`tests/pictures/R_${id}_0.png`});await p.click('#go');
+await p.evaluate(()=>game.pause(true));await p.evaluate(()=>game.settle(10));await p.screenshot({path:ROOT+`tests/pictures/R_${id}_0.png`});await p.click('#go');await p.evaluate(()=>game.cycle());
 console.log(id,await p.evaluate(()=>document.querySelector('#src').textContent),await p.evaluate(()=>{const g=game,W=g.world,B=g.bike;g.frame(.01);for(let i=0;i<8;i++)g.frame(1);const k={};for(const r of W.roads)if(r.t.name&&r.k>0)k[r.t.name]=(k[r.t.name]||0)+r.L;
   return JSON.stringify({start:[B.x|0,B.z|0,B.h],half:[W.hx|0,W.hz|0],finds:W.finds.map(f=>f.name||f.n),streets:Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,12).map(a=>a[0])})}));
 await p.evaluate(()=>game.settle(12));await p.screenshot({path:ROOT+`tests/pictures/R_${id}_1.png`});

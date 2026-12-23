@@ -5,7 +5,7 @@ const live=process.argv[2]=='live',want=process.argv[3].split(',');
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:900,height:540}});p.on('console',m=>/error|warn/.test(m.type())&&!/ReadPixels|ERR_FAILED|GPU stall/.test(m.text())&&console.log(m.type(),m.text().slice(0,900)));p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,500)));
 await p.route('**/*',r=>{const u=r.request().url();if(/^(file|data|blob):/.test(u))return r.continue();const m=u.match(/three@[\d.]+\/(.*)/);if(m)return r.fulfill({path:ROOT+'tests/node_modules/three/'+m[1],contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});if(/interpreter/.test(u)&&live)return r.fulfill({path:ROOT+'tests/fixture.json',contentType:'application/json',headers:{'access-control-allow-origin':'*'}});return r.abort()});
-await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world,null,{timeout:120000});await p.evaluate(()=>{game.pause(true);game.quality=1});await p.click('#go');
+await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world,null,{timeout:120000});await p.evaluate(()=>{game.pause(true);game.quality=1});await p.click('#go');await p.evaluate(()=>game.cycle());
 const ss=async(n,raw)=>{if(!raw)await p.evaluate(()=>game.settle?.(10));return p.screenshot({path:`${ROOT}tests/pictures/L_${n}.png`,timeout:120000})};
 if(want.includes('land')){await p.evaluate(()=>{game.frame(.01);game.frame(2.6)});await ss('land')}
 await p.evaluate(()=>{game.frame(.01);game.frame(6);game.frame(.01);game.frame(.01)});

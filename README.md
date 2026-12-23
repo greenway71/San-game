@@ -1,25 +1,34 @@
-# Ride the Gold Coast
+# Glitter Strip
 
-A 3D browser game: ride a bike through Surfers Paradise, seen over the handlebars.
-The idea comes from "Ride a bike through New York" (bikenyc.netlify.app). All code and art here is our own or free to use.
+A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
+Three friends to switch between, one main mission, cars and motorbikes to take, and police to lose.
+All names, brands and people are invented. All code and art here is our own or free to use.
 
 ## Play
 
-Download `play/index.html` and open it in Chrome or Edge. That one file is the whole game.
+Play online (below), or download `play/index.html` and open it in Chrome or Edge.
 The first load of the real map can take up to a minute. With no map access, it uses a built-in stand-in map.
 
 | Key | Action |
 | --- | --- |
-| W / S | pedal / brake |
-| A / D | steer |
-| Shift | sprint |
-| R | turn around |
-| M | map |
-| B | bell |
-| T | start the timed ride |
-| L | change the light |
-| Q | picture quality |
-| Drag | look around |
+| W A S D | walk or drive |
+| Mouse | look around (click the picture first) |
+| Shift | run |
+| Space | jump, or handbrake |
+| F | get in or out of any car or motorbike |
+| X or click | shove |
+| 1 2 3 | switch to Kai, Jess or Marco |
+| M | map (click it to set a route) |
+| V / C | camera distance / look back |
+| H / L / Q | horn / light / picture quality |
+
+On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
+
+**The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
+
+**The mission:** walk into the yellow light. Vince Harlow has robbed the surf club, and you play all three friends to get the money back. If a part goes wrong, you retry only that part.
+
+**Timed bike ride:** the earlier first-person ride is still on the start screen (W S A D, Shift, R to turn round, T to start again).
 
 ## Online
 
@@ -36,12 +45,12 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `play/` | the finished game (built, do not edit by hand) and `maps/`, the real streets |
 | `src/parts/` | the game code, joined in name order |
 | `src/assets/` | finished textures and 3D bodies |
-| `src/data/` | car shapes, skeletons and movement |
+| `src/data/` | skeletons and movement |
 | `art/` | the raw generated pictures |
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `4_life` cars, people and tram, `4a_people` skeletons and walking, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -67,6 +76,12 @@ Only needed when changing the art or people:
 Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`.
 
     cd tests && npm install
+    node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
+    node story.mjs broadbeach       # a robot plays the whole mission
+    node drive.mjs                  # real speed of the street game (opens a window)
+    node thumbs.mjs                 # the street game with taps and drags, tall and wide phone
+    node cars.mjs                   # pictures of every vehicle
+    node spot.mjs burleigh 64,831   # what is at one place on the map
     node audit.mjs sketch check     # counts faults: cars clipping, people on roads, bike stuck
     node audit.mjs real check       # same, on the real Surfers Paradise
     node audit.mjs live check       # same, on a made-up map in the real map's format
@@ -86,6 +101,9 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
 - On the real map, moving cars still clip each other now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
+- No guns, and the police stay in their cars.
+- Crashed cars slow down and stop working but do not bend.
+- The mission robot sometimes gets wedged between parked cars and has to reverse out.
 - Hands look stiff close up.
 - Two cars can very briefly overlap, and people sometimes stand close to the tram.
 

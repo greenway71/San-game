@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ride the Gold Coast</title>
-<meta name="claude:search" content="A realistic 3D browser game where you ride a bike through Surfers Paradise on the Gold Coast, seen over the handlebars. Fly in over the beach, then pedal past towers, shops, trams, traffic and people.">
+<title>Glitter Strip: a Gold Coast story</title>
+<meta name="claude:search" content="An open world 3D browser game on the real streets of the Gold Coast. Switch between three characters, drive cars and motorbikes, lose the police and finish the mission.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{--ink:#141a22;--paper:#fff;--hot:#ff5a36;--sea:#7fe0dc}
@@ -22,8 +22,8 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #intro p{margin:0 0 16px;max-width:52ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button[aria-pressed=true]{background:#fff;color:var(--ink)}
-#race,#again{background:var(--hot);color:#240600;font-weight:800}
-#race,#go{font-size:19px;font-weight:800;min-height:54px;padding:12px 26px}
+#go,#again,#winGo{background:var(--hot);color:#240600;font-weight:800}
+#race,#go{font-size:19px;font-weight:800;min-height:54px;padding:12px 26px}#go{min-width:180px}
 #go:disabled,#race:disabled{opacity:.6;cursor:wait}
 #goal{font-size:15px;margin:10px 0 18px!important;min-height:1.45em}
 #lights{margin-left:18px}
@@ -54,7 +54,38 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #big canvas{display:block;margin:auto;border-radius:12px;cursor:crosshair}
 #big p{margin:8px 0 0;text-align:center}
 #credit{position:fixed;right:10px;bottom:6px;font-size:13px;text-shadow:0 1px 4px #000b}#credit a{color:inherit}
-@media(max-width:700px){#mini{width:92px;height:92px}#street{left:122px;top:36px}#keys{display:none}#lights{margin-left:0}#clock{top:142px}#clock b{font-size:36px}#toast{top:30%}#done h2{font-size:60px}#credit{bottom:auto;top:118px;left:14px;right:auto}#bike{width:128vw}}
+#crew,#money,#hp,#speed,#hint,#bar,#talk,#obj,#pad2,#nub{display:none}
+.street #crew{display:flex;gap:6px;position:absolute;left:18px;top:168px;pointer-events:auto}
+#crew button{min-height:38px;padding:4px 12px 4px 5px;display:flex;align-items:center;gap:7px;background:#0b1a28a6;font-size:15px}
+#crew i{font-style:normal;font-weight:800;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#10151b;text-shadow:none}
+#crew button[aria-pressed=true]{background:#fff;color:var(--ink);text-shadow:none}
+.street #hp{display:block;position:absolute;left:18px;top:150px;width:124px;height:8px;border-radius:4px;background:#0008;overflow:hidden}
+#hp i{display:block;height:100%;background:#4ade80;transform-origin:0 50%}
+.street #money{display:block;position:absolute;right:18px;top:14px;text-align:right}
+#cash{display:block;font-size:32px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+#stars{font-size:27px;line-height:1.1;letter-spacing:2px;color:#ffd84a}
+#stars.blink{animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.street #keys{top:96px}.street #fuel,.street #pad,.street #clock{display:none}
+#speed{position:absolute;right:20px;bottom:36px;font-weight:600;font-size:17px;text-align:right}
+#speed b{font-size:54px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#speed u,#bar u{display:block;height:6px;border-radius:3px;background:#0008;overflow:hidden;margin-top:4px}
+#speed i,#bar i{display:block;height:100%;background:#fff;transform-origin:100% 50%}#bar i{background:#ffc400;transform-origin:0 50%}
+#bar.bad i{background:#ff4430}
+#bar{position:absolute;left:50%;top:29%;width:260px;margin-left:-130px;text-align:center;font-weight:600}
+#hint{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-weight:800;font-size:18px;background:#0b1a28c0;border-radius:10px;padding:8px 16px;text-shadow:none}
+#hint:before{content:attr(data-k);background:#fff;color:var(--ink);border-radius:5px;padding:1px 8px;margin-right:9px}
+.street #talk{display:block;position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(680px,88vw);text-align:center;font-size:21px;font-weight:600;line-height:1.35;text-wrap:balance}
+.street #obj{display:block;position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-weight:800;font-size:18px;background:#0b1a28b8;border-radius:10px;padding:8px 18px;text-shadow:none;text-align:center;max-width:88vw}
+#over{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0b1a28;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:3}
+#over b{font-size:clamp(48px,9vw,110px);line-height:1;font-weight:800;letter-spacing:-.03em;color:#ff5a36}#over span{font-size:19px;margin-top:12px}
+.fade #over{opacity:.86}
+#win{position:fixed;inset:0;display:none;place-items:center;background:#0b1a2899;z-index:4;padding:16px}
+#win>div{background:#0b1a28f2;border-radius:16px;padding:28px 32px;max-width:460px}#win h2{font-size:64px;line-height:1;margin:0 0 12px;font-weight:800;letter-spacing:-.03em}#win p{margin:0 0 12px;font-size:19px}#win #winT{font-size:16px;margin-bottom:20px}#win p b{color:#ffc400}
+.touch.street #pad2{display:flex;gap:10px;align-items:flex-end;position:absolute;right:14px;bottom:26px}
+#pad2 button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;background:#0b1a28b0;min-width:78px;min-height:64px;padding:8px}#pGas{min-height:92px!important;min-width:92px!important}
+#nub{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #fff8;background:#0003}#nub i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fffc}
+.touch #speed{bottom:134px}.touch.street #obj{bottom:auto;top:12px;font-size:16px}.touch.street #toast{top:27%}.touch.street #credit{top:auto;bottom:4px;left:auto;right:10px;font-size:12px}.touch.street #talk{bottom:140px;font-size:18px}
+@media(max-width:700px){.street #hp{top:116px;width:92px}.street #crew{top:134px;flex-direction:column}#cash{font-size:24px}#stars{font-size:21px}.touch.street #obj{top:80px;left:auto;right:14px;transform:none;max-width:58vw;text-align:right}.street #street{top:14px;left:120px;font-size:20px}#mini{width:92px;height:92px}#street{left:122px;top:36px}#keys{display:none}#lights{margin-left:0}#clock{top:142px}#clock b{font-size:36px}#toast{top:30%}#done h2{font-size:60px}#credit{bottom:auto;top:118px;left:14px;right:auto}#bike{width:128vw}}
 </style>
 <!--ASSETS-->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
@@ -62,11 +93,13 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <body>
 <canvas id="view"></canvas>
 <div id="bike"><img id="cockpit" alt=""><b><span>0</span><small>km/h</small></b></div>
-<div id="hud"><div id="street"></div><canvas id="mini" width="264" height="264"></canvas><div id="keys"></div><div id="clock"><b id="time">0:00.0</b><span id="gate"></span></div><div id="fuel" title="Sprint energy"><i></i></div><div id="pad"><button id="stop">Stop</button><button id="uturn">Turn</button><button id="fast">Hold to sprint</button></div><div id="toast" role="status"></div></div>
+<div id="hud"><div id="street"></div><canvas id="mini" width="264" height="264"></canvas><div id="keys"></div><div id="clock"><b id="time">0:00.0</b><span id="gate"></span></div><div id="fuel" title="Sprint energy"><i></i></div><div id="pad"><button id="stop">Stop</button><button id="uturn">Turn</button><button id="fast">Hold to sprint</button></div><div id="crew"></div><div id="money"><b id="cash">$0</b><span id="stars"></span></div><div id="hp" title="Health"><i></i></div><div id="speed"><b>0</b> km/h<u title="Condition"><i></i></u></div><div id="hint"></div><div id="bar"><span></span><u><i></i></u></div><div id="talk"></div><div id="obj"></div><div id="nub"><i></i></div><div id="pad2"><button id="pIn">Get in</button><button id="pBrk">Jump</button><button id="pGas">Run</button></div><div id="toast" role="status"></div></div>
+<div id="over"><b></b><span></span></div>
+<section id="win"><div><h2>Job done</h2><p><b>$25,000</b> earned</p><p id="winT"></p><div class="row"><button id="winGo">Keep playing</button><button id="winAgain">Play the mission again</button></div></div></section>
 <section id="intro">
-  <h1>Ride the Gold Coast</h1>
-  <p>Race the clock through eight arches, or just ride wherever you like.</p>
-  <div class="row"><button id="race" disabled>Start the timed ride</button><button id="go" disabled>Loading</button></div>
+  <h1>Glitter Strip</h1>
+  <p>Three friends, one stolen bag of money, and the real streets of the Gold Coast.</p>
+  <div class="row"><button id="go" disabled>Loading</button><button id="race" disabled>Timed bike ride</button></div>
   <p id="goal"></p>
   <div class="row"><span id="places" class="row"></span><span id="lights" class="row"></span></div>
   <p id="src"></p>

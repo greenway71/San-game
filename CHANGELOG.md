@@ -2,6 +2,17 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v7 - 23 December 2026
+The game is now an open-world street game called Glitter Strip.
+- You see your character from behind. Walk, run, jump, shove, and get into any car or onto any motorbike.
+- Three characters to switch between at any time: Kai, Jess and Marco. The camera flies across the city from one to the next.
+- One main mission in three parts, one for each character, in all three suburbs. Retry from the part you failed.
+- New vehicles: coupe, SUV, hatch, ute, sedan, police car and motorbike, with shiny paint, glass and working lights. They replace the old photo cars.
+- Police with one to five stars. Hide to lose them, stand still and you are arrested.
+- Money, landmarks worth $250 each, a map route, engine, siren and crash sounds.
+- Phones: a thumb stick, look by dragging, and buttons for the rest.
+- The first-person bike ride is still there as "Timed bike ride".
+
 ## v6 - 23 December 2026
 - Timed ride in every suburb: about 1.5 km through 8 arches, with arrows on the road, medals, best times kept in the browser and a share button.
 - Two kinds of light: Morning and Sunrise (start screen, or press L).

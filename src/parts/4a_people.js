@@ -48,7 +48,8 @@ function makeFolkMeshes(NP){
     const o=new T.InstancedMesh(g,MAT.folk,CAP[l]);o.userData.mover=true;o.customDepthMaterial=MAT.folkDepth;o.frustumCulled=false;o.castShadow=l<2;o.receiveShadow=true;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);W.group.add(o);return o}));
   const prop=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.userData.mover=true;o.frustumCulled=false;o.castShadow=true;o.count=0;W.group.add(o);return o};
   const bd=new T.SphereGeometry(1,14,10).scale(.27,.035,.98).toNonIndexed();{const P=bd.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i);P.setX(i,P.getX(i)*(1-.22*z));P.setY(i,P.getY(i)+.05*z*z)}bd.computeVertexNormals()}
-  return{data,tex,sets,CAP,phone:prop(new T.BoxGeometry(.075,.15,.011),new T.MeshStandardMaterial({color:'#16181b',roughness:.25}),40),board:prop(bd,new T.MeshStandardMaterial({roughness:.3}),40),towel:prop(new T.PlaneGeometry(.95,2).rotateX(-Math.PI/2),new T.MeshStandardMaterial({roughness:1}),60)}}
+  const hg=new T.SphereGeometry(.142,22,16).scale(.92,1.02,1.12).toNonIndexed();{const N=hg.attributes.position,co=new Float32Array(N.count*3).fill(1);for(let i=0;i<N.count;i+=3){let y=0,z=0;for(let k=0;k<3;k++){y+=N.getY(i+k)/3;z+=N.getZ(i+k)/3}if(z>.062&&y<.05&&y>-.055)co.fill(.02,i*3,i*3+9)}hg.setAttribute('color',new T.BufferAttribute(co,3))}
+  return{data,tex,sets,CAP,helmet:prop(hg,new T.MeshStandardMaterial({vertexColors:true,roughness:.18}),14),phone:prop(new T.BoxGeometry(.075,.15,.011),new T.MeshStandardMaterial({color:'#16181b',roughness:.25}),40),board:prop(bd,new T.MeshStandardMaterial({roughness:.3}),40),towel:prop(new T.PlaneGeometry(.95,2).rotateX(-Math.PI/2),new T.MeshStandardMaterial({roughness:1}),60)}}
 /* who is this? pick a body, clothes colours and a way of moving */
 function dress(f,P){
   const B=PB.bodies,n=B.length-1,r=Math.random;f.who=f.guard?n:f.act=='lie'||f.kind==2&&r()<.7?[1,2,2,5,8,3][r()*6|0]:f.jog?[0,1,8,1,5][r()*5|0]:r()*n|0;if(f.kind!=2&&f.who==2&&r()<.6)f.who=[0,3,6,7][r()*4|0];
@@ -58,25 +59,27 @@ function dress(f,P){
   f.clip=f.jog?4:f.v<1.1?2:f.v<1.35?1:f.v<1.6?0:3}
 const DM=new T.Object3D,HM=new T.Matrix4,cc=new T.Color;DM.rotation.order='YXZ';
 function drawFolk(P,folk,ps,dt,cx,cz){
-  const n=PB.bodies.map(()=>[0,0,0]);let np=0,nb=0,nt=0,ns=0;const ch=cam.rotation.y,fx=-Math.sin(ch),fz=-Math.cos(ch),X=cam.position.x,Z=cam.position.z,tick=life.tick;
+  const n=PB.bodies.map(()=>[0,0,0]);let np=0,nb=0,nt=0,ns=0,nh=0;const ch=cam.rotation.y,fx=-Math.sin(ch),fz=-Math.cos(ch),X=cam.position.x,Z=cam.position.z,tick=life.tick;
   for(const f of folk){if(f.hide)continue;const B=PB.bodies[f.who],dx=f.x-X,dz=f.z-Z,D=Math.hypot(dx,dz),seen=(dx*fx+dz*fz)/(D||1)>.25||D<4,moving=f.go>.05;
-    f.mix=clamp(f.mix+(moving?dt:-dt)*3.2,0,1);const c=PB.clips[f.clip];if(f.go>0)f.ph+=f.go*dt/(c.s*B.leg*f.sz);f.it+=dt/PB.clips[f.idle].T;
-    if(!seen&&D>45)continue;
-    const every=!seen?4:D>85?2:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
+    f.mix=clamp(f.mix+(moving?dt:-dt)*3.2,0,1);const c=PB.clips[f.clip];if(f.go>0)f.ph+=f.go*(f.go>3.2?Math.pow(3.2/f.go,.45):1)*dt/(c.s*B.leg*f.sz);f.it+=dt/PB.clips[f.idle].T;
+    if(!seen&&D>45||street.on&&!f.hero&&!f.rider&&D<1.5)continue;
+    const every=f.hero?1:!seen?4:D>85?2:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
       let A;if(f.mix>0){A=motion(PA,c,f.ph);if(f.mix<1){motion(PZ,PB.clips[f.idle],f.it);mixMotion(A,PZ,1-f.mix)}}else A=motion(PA,PB.clips[f.idle],f.it);
       if(f.act=='sit'){setD(A,4,.13,-.10,1);setD(A,5,.02,-1,.06);setD(A,6,-.16,-.10,1);setD(A,7,.0,-1,-.10);for(const k of[7,8,9,10])A[k*4]=A[k*4+1]=A[k*4+2]=0,A[k*4+3]=1;setD(A,0,.10,-.9,.30);setD(A,1,-.25,-.45,.9);setD(A,2,-.10,-.9,.30);setD(A,3,.25,-.45,.9)}
-      if(f.act=='lie'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
+      if(f.act=='moto')rideMoto(A,B);if(f.punch>0)swing(A,B,f.punch);
+      if(f.act=='lie'||f.act=='down'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
       if(f.phone){setD(A,2,-.05,-.95,.22);setD(A,3,.28,.42,.86);for(const[k,a]of[[3,.10],[4,.24]]){yq[0]=Math.sin(a);yq[1]=yq[2]=0;yq[3]=Math.cos(a);qm(tq,yq,0,A,k*4);A.set(tq,k*4)}}
       if(f.boardOn){setD(A,2,-.42,-.9,.02);setD(A,3,-.02,-.98,.18)}
-      let lk=0;if(D<9&&!f.phone&&f.act!='lie'){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
-      pose(B,A,P.data,f.i*ROW*4,f.look,f.clip==4&&f.mix>.5?flyBase(B,4)+A[PF-2]*0:null);P.dirty=true;
+      let lk=0;if(D<9&&!f.phone&&f.act!='lie'&&f.act!='down'&&f.act!='moto'&&!f.hero){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
+      pose(B,A,P.data,f.i*ROW*4,f.look,f.act=='moto'?0:f.clip==4&&f.mix>.5?flyBase(B,4)+A[PF-2]*0:null);P.dirty=true;
       if(f.phone){const p=BP[12];f.hand=[p[0]+.02,p[1]+B.leg*0+P.data[f.i*ROW*4+7]*0,p[2]+.10]}}
     const L=D<13?0:D<46?1:2,o=P.sets[f.who][L],k=n[f.who][L];if(k>=P.CAP[L])continue;n[f.who][L]++;
-    DM.position.set(f.x,f.y,f.z);DM.rotation.set(0,f.h,0);DM.scale.setScalar(f.sz);if(f.act=='lie'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
+    DM.position.set(f.x,f.y,f.z);DM.rotation.set(0,f.h,0);if(f.act=='moto')DM.rotation.set(f.rx||0,f.h,f.rz||0);DM.scale.setScalar(f.sz);if(f.act=='lie'||f.act=='down'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
     if(f.act=='lie'){if(nt<60){M4.compose(V3.set(f.x-Math.sin(f.h)*.86,f.y+.012,f.z-Math.cos(f.h)*.86),Q4.setFromAxisAngle(UP,f.h),S3.set(1,1,1));P.towel.setMatrixAt(nt,M4);P.towel.setColorAt(nt++,cc.set(TOPS[f.i%14]))}continue}
-    if(f.act!='sit')setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
-    if(D<40){const a=f.i*ROW*4,d=P.data,at=(b,x,y,z)=>V3.set(d[a+b*12]*x+d[a+b*12+1]*y+d[a+b*12+2]*z+d[a+b*12+3],d[a+b*12+4]*x+d[a+b*12+5]*y+d[a+b*12+6]*z+d[a+b*12+7],d[a+b*12+8]*x+d[a+b*12+9]*y+d[a+b*12+10]*z+d[a+b*12+11]);
+    if(f.act!='sit'&&f.act!='moto')setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
+    if(D<70){const a=f.i*ROW*4,d=P.data,at=(b,x,y,z)=>V3.set(d[a+b*12]*x+d[a+b*12+1]*y+d[a+b*12+2]*z+d[a+b*12+3],d[a+b*12+4]*x+d[a+b*12+5]*y+d[a+b*12+6]*z+d[a+b*12+7],d[a+b*12+8]*x+d[a+b*12+9]*y+d[a+b*12+10]*z+d[a+b*12+11]);
+      if(f.act=='moto'&&nh<14){const j=B.j.head;at(4,j[0],j[1]+.105,j[2]+.012);HM.identity();for(let r=0;r<3;r++)for(let c=0;c<3;c++)HM.elements[c*4+r]=d[a+48+r*4+c];HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.helmet.setMatrixAt(nh,M4);P.helmet.setColorAt(nh++,cc.set(f.hero?CREW[f.n].ui:['#f2f2f0','#1c1f24','#b3231c','#2b61a8'][f.i%4]))}
       if(f.phone&&np<40){const j=B.j.rtip,w=B.j.rwr;at(12,lerp(w[0],j[0],.55),lerp(w[1],j[1],.55),lerp(w[2],j[2],.55)+.035);HM.makeRotationX(-.75);HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.phone.setMatrixAt(np++,M4)}
       if(f.boardOn&&nb<40){const w=B.j.rhip;at(0,w[0]-.235,w[1]+.12,w[2]+.05);HM.makeRotationZ(Math.PI/2+.12);HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.board.setMatrixAt(nb,M4);P.board.setColorAt(nb++,cc.set(f.bc))}}}
   P.sets.forEach((q,i)=>q.forEach((o,l)=>{o.count=n[i][l];if(o.count){o.instanceMatrix.needsUpdate=true;o.geometry.attributes.rig.needsUpdate=true}}));
-  for(const[o,k]of[[P.phone,np],[P.board,nb],[P.towel,nt]]){o.count=k;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}ps.count=ns;ps.instanceMatrix.needsUpdate=true;if(P.dirty){P.tex.needsUpdate=true;P.dirty=false}}
+  for(const[o,k]of[[P.helmet,nh],[P.phone,np],[P.board,nb],[P.towel,nt]]){o.count=k;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}ps.count=ns;ps.instanceMatrix.needsUpdate=true;if(P.dirty){P.tex.needsUpdate=true;P.dirty=false}}
