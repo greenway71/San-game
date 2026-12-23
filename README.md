@@ -1,0 +1,73 @@
+# Ride the Gold Coast
+
+A 3D browser game: ride a bike through Surfers Paradise, seen over the handlebars.
+The idea comes from "Ride a bike through New York" (bikenyc.netlify.app). All code and art here is our own or free to use.
+
+## Play
+
+Download `play/index.html` and open it in Chrome or Edge. That one file is the whole game.
+The first load of the real map can take up to a minute. With no map access, it uses a built-in stand-in map.
+
+| Key | Action |
+| --- | --- |
+| W / S | pedal / brake |
+| A / D | steer |
+| Shift | sprint |
+| R | turn around |
+| M | map |
+| B | bell |
+| Q | picture quality |
+| Drag | look around |
+
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `play/` | the finished game (built, do not edit by hand) |
+| `src/parts/` | the game code, joined in name order |
+| `src/assets/` | finished textures and 3D bodies |
+| `src/data/` | car shapes, skeletons and movement |
+| `art/` | the raw generated pictures |
+| `tools/` | scripts that turn `art/` into `src/assets/` |
+| `tests/` | automatic fault checker and screenshot scripts |
+
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `4_life` cars, people and tram, `4a_people` skeletons and walking, `5_main` bike, sound and screen.
+
+## Build
+
+After changing anything in `src/`:
+
+    python3 build.py
+
+Only needed when changing the art or people:
+
+    pip install numpy scipy opencv-python meshoptimizer
+    python3 tools/assets.py
+    python3 tools/people/loops.py
+    python3 tools/people/people.py
+    python3 tools/people/pack.py
+    python3 build.py
+
+## Test
+
+Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`.
+
+    cd tests && npm install
+    node audit.mjs sketch check     # counts faults: cars clipping, people on roads, bike stuck
+    node audit.mjs live check       # same, on a made-up map in the real map's format
+    node sandbox.mjs                # starts under chat-preview limits (no network)
+    node phone.mjs                  # starts at phone size
+
+## Known gaps
+
+- Not yet tested with the real OpenStreetMap download or on a real graphics card.
+- Hands look stiff close up.
+- Two cars can very briefly overlap, and people sometimes stand close to the tram.
+
+## Credits
+
+- Map data © OpenStreetMap contributors (ODbL). Keep this credit on screen.
+- 3D engine: three.js (MIT).
+- Body shape and skeleton: MakeHuman (CC0, licence in `tools/people/source/`).
+- Walking and jogging: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu.
+- Pictures: generated with ElevenLabs. People and shop names are invented.

@@ -1,0 +1,35 @@
+import {fileURLToPath,pathToFileURL} from 'url';import {mkdirSync} from 'fs';
+const ROOT=fileURLToPath(new URL('..',import.meta.url)),PAGE=pathToFileURL(ROOT+'play/index.html').href;mkdirSync(ROOT+'tests/pictures',{recursive:true});
+import {chromium} from 'playwright-core';import fs from 'fs';
+const live=process.argv[2]=='live',tag=process.argv[3]||'a',shots=process.argv[4]!='no';
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:900,height:540}});
+p.on('console',m=>/error|warn/.test(m.type())&&!/ReadPixels|ERR_FAILED|GPU stall/.test(m.text())&&console.log(m.type(),m.text().slice(0,900)));p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,600)));
+await p.route('**/*',r=>{const u=r.request().url();if(/^(file|data|blob):/.test(u))return r.continue();const m=u.match(/three@[\d.]+\/(.*)/);if(m)return r.fulfill({path:ROOT+'tests/node_modules/three/'+m[1],contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
+ if(/interpreter/.test(u)&&live)return r.fulfill({path:ROOT+'tests/fixture.json',contentType:'application/json',headers:{'access-control-allow-origin':'*'}});return r.abort()});
+await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world,null,{timeout:120000});
+await p.evaluate(()=>{game.pause(true);game.quality=1});await p.click('#go');await p.evaluate(()=>{game.frame(.01);game.frame(6);game.frame(.01);game.frame(.01)});
+console.log(JSON.stringify(await p.evaluate(()=>{const g=game,W=g.world,L=g.life,o={frames:0,carCar:0,carParked:0,carBuilding:0,carOffRoad:0,carJump:0,carSpin:0,carSpawnNear:0,carStuckMax:0,redRun:0,folkBuilding:0,folkRoad:0,folkCar:0,folkJump:0,folkPopNear:0,tramCar:0,tramFolk:0,ghost:0};
+ const roads=W.roads.filter(r=>r.k>=2&&r.L>60);{const a=[g.bike.x,g.bike.z];g.keys.KeyW=1;for(let i=0;i<180;i++){g.ride(.033);g.live(.033,g.bike.x,g.bike.z)}o.startMoved=+Math.hypot(g.bike.x-a[0],g.bike.z-a[1]).toFixed(1);
+  let sd=5,Rr=()=>(sd=sd*16807%2147483647)/2147483647,stk=0,tries=0;for(let k=0;k<150;k++){const r=roads[Rr()*roads.length|0],q=W.at(r,r.L*(.2+.6*Rr()));if(Math.abs(q.x)>W.hx-60||Math.abs(q.z)>W.hz-60)continue;Object.assign(g.bike,{x:q.x+Math.cos(q.h)*r.half*.35,z:q.z-Math.sin(q.h)*r.half*.35,h:q.h+(Rr()-.5)*2,v:0});g.keys.KeyA=Rr()>.6;for(let i=0;i<200;i++)g.ride(.033);g.keys.KeyA=0;const b=[g.bike.x,g.bike.z];tries++;let best=0;for(const m of['KeyS','turn','KeyW']){if(m=='turn'){g.bike.h+=Math.PI;continue}g.keys.KeyW=m=='KeyW';g.keys.KeyS=m=='KeyS';for(let i=0;i<150;i++){g.ride(.033);best=Math.max(best,Math.hypot(g.bike.x-b[0],g.bike.z-b[1]))}}g.keys.KeyS=0;g.keys.KeyW=1;if(best<1.5)stk++}o.bikeStuck=stk+'/'+tries;g.keys.KeyW=0}
+ let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;const ex={};
+ for(let k=0;k<14;k++){const r=roads[R()*roads.length|0],q=W.at(r,r.L*(.2+.6*R()));if(Math.abs(q.x)>W.hx-60||Math.abs(q.z)>W.hz-60)continue;Object.assign(g.bike,{x:q.x,z:q.z,h:q.h,v:0});L.first=true;g.live(.033,q.x,q.z);g.keys.KeyW=1;let pc=null,pf=null;const still=new Map();
+  for(let i=0;i<900;i++){g.ride(.033);if(i%50==0){g.keys.KeyA=R()<.25;g.keys.KeyD=R()<.25}g.live(.033,g.bike.x,g.bike.z);
+   const c=L.cars.filter(c=>c.r).map(c=>({c,x:c.x,z:c.z,h:c.h,v:c.v}));
+   if(pc)for(const a of c){const f=pc.get(a.c);if(!f)continue;const d=Math.hypot(a.x-f.x,a.z-f.z),nr=Math.hypot(a.x-g.bike.x,a.z-g.bike.z);if(d>1.5&&d<25){o.carJump++;(ex.jumps??=[]).length<4&&ex.jumps.push({d,done:(a.c.s-a.c.s0)*a.c.d,f:!!a.c.from,L:a.c.r.L,s:a.c.s,dd:a.c.d});ex.jump??=[f,a].map(v=>[v.x,v.z,v.h].map(n=>+n.toFixed(1)))}else if(d>=25&&nr<90)o.carSpawnNear++;let t=Math.abs(((a.h-f.h+9.42478)%6.28319)-3.14159);if(t>.25){o.carSpin++;(ex.sp??=[]).length<6&&ex.sp.push([t,a.v,a.c.s-a.c.s0,!!a.c.from,Math.hypot(a.x-g.bike.x,a.z-g.bike.z),Math.abs(a.x)/W.hx,Math.abs(a.z)/W.hz,d].map(n=>+(+n).toFixed(2)))}}
+   const fo=L.folk.filter(f=>!f.hide).map(f=>({f,x:f.x,z:f.z}));if(pf)for(const a of fo){const q=pf.get(a.f);if(!q)continue;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d>.5&&d<30)o.folkJump++;else if(d>=30&&Math.hypot(a.x-g.bike.x,a.z-g.bike.z)<30)o.folkPopNear++}
+   pc=new Map(c.map(a=>[a.c,a]));pf=new Map(fo.map(a=>[a.f,a]));
+   if(i%30==0){o.frames++;for(let a=0;a<c.length;a++){const A=c[a];for(let q=a+1;q<c.length;q++){const B=c[q],dx=B.x-A.x,dz=B.z-A.z,f=dx*Math.sin(A.h)+dz*Math.cos(A.h),sd=dx*Math.cos(A.h)-dz*Math.sin(A.h);if(Math.abs(f)<4&&Math.abs(sd)<1.6){o.carCar++;(ex.cc??=[]).length<8&&ex.cc.push([f,sd,Math.cos(A.h-B.h),A.v,B.v,!!A.c.from,!!B.c.from,A.c.wait].map(n=>+(+n).toFixed(2)))}}
+      for(const P of W.parked)if(Math.abs(P[0]-A.x)<5&&Math.abs(P[1]-A.z)<5){const dx=P[0]-A.x,dz=P[1]-A.z,f=dx*Math.sin(A.h)+dz*Math.cos(A.h),sd=dx*Math.cos(A.h)-dz*Math.sin(A.h);if(Math.abs(f)<4&&Math.abs(sd)<1.6){o.carParked++;(ex.pk??=[]).length<4&&ex.pk.push([f,sd,!!A.c.from,A.c.bend,A.c.r.half].map(n=>+(+n).toFixed(2)))}}
+      if(W.inside(A.x,A.z))o.carBuilding++;const n=W.near(A.x,A.z,r=>r.k>=2);if(!n||n.edge>-.6)o.carOffRoad++;if(A.v<.3){const m=(still.get(A.c)||0)+1;still.set(A.c,m);o.carStuckMax=Math.max(o.carStuckMax,m)}else still.set(A.c,0);
+      if(L.tram)for(const t of L.tram.cars){const dx=t.position.x-A.x,dz=t.position.z-A.z;if(Math.hypot(dx,dz)<4)o.tramCar++}}
+     for(const a of fo){if(a.f.kind<2){if(W.inside(a.x,a.z))o.folkBuilding++;const n=W.near(a.x,a.z,r=>r.k>=2);if(n&&n.edge<-.3){o.folkRoad++;if(a.f.kind==1)o.ghost++}}if(L.tram)for(const t of L.tram.cars)if(Math.hypot(t.position.x-a.x,t.position.z-a.z)<2)o.tramFolk++;for(const A of c)if(Math.hypot(A.x-a.x,A.z-a.z)<1.3)o.folkCar++}}
+  }}
+ g.keys.KeyW=g.keys.KeyA=g.keys.KeyD=0;
+ /* static things */
+ const M=new Float32Array(16),st={};W.group.traverse(m=>{if(!m.isInstancedMesh||!m.count||L.im.includes(m)||[L.pm,L.ps,L.cs].includes(m))return;const nm=(m.material.map===undefined?'':'')+m.geometry.attributes.position.count;st[nm]??={n:0,road:0,bld:0,water:0};for(let i=0;i<m.count;i++){const a=m.instanceMatrix.array,x=a[i*16+12],z=a[i*16+14];st[nm].n++;if(W.inside(x,z))st[nm].bld++;const n=W.near(x,z,r=>r.k>=2);if(n&&n.edge<0)st[nm].road++;if(W.wet(x,z))st[nm].water++}});
+ return{o,ex,st}}),null,1));
+if(shots){const S=await p.evaluate(()=>{const W=game.world;let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;const roads=W.roads.filter(r=>(r.k>=2||r.mall)&&r.L>60),o=[];while(o.length<16){const r=roads[R()*roads.length|0],q=W.at(r,r.L*R());if(Math.abs(q.x)<W.hx-90&&Math.abs(q.z)<W.hz-90)o.push([q.x+Math.cos(q.h)*r.half*.45,q.z-Math.sin(q.h)*r.half*.45,q.h+(R()-.5)*1.4])}return o});
+for(let i=0;i<S.length;i++){await p.evaluate(([x,z,h])=>{Object.assign(game.bike,{x,z,h,v:0,steer:0,lean:0});game.life.first=true;for(let i=0;i<60;i++)game.live(.05,x,z);game.frame(.02);game.frame(.3)},S[i]);await p.screenshot({path:`${ROOT}tests/pictures/${tag}${i}.png`,timeout:120000})}
+fs.writeFileSync(`${ROOT}tests/pictures/${tag}.json`,JSON.stringify(S))}
+await b.close();
