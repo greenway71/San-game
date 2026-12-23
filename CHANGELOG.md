@@ -2,6 +2,15 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v4 - 23 December 2026
+Smoother movement and a cleaner picture.
+- Edges, leaves, railings and wires no longer flicker. In a slow-roll test, flicker dropped by about 70%.
+- Trees and street items fade in and out with distance. They no longer pop.
+- Shadows reach 430 m (was about 95 m), have soft edges and no longer crawl while riding.
+- Everything is loaded onto the graphics card before the ride starts, to avoid hitches.
+- Picture detail adjusts by itself to keep movement fluid on slower computers.
+- Steadier frame timing, gentler handlebar shake, a mini map that turns smoothly, and no more streaks on white cars.
+
 ## Hosting setup - 23 December 2026
 - Ready for Cloudflare: added `wrangler.jsonc`, a page-not-found page and a test for the hosted version. The game itself is unchanged.
 

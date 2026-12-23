@@ -62,6 +62,9 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node sandbox.mjs                # starts under chat-preview limits (no network)
     node served.mjs                 # starts from a web address, as visitors get it
     node phone.mjs                  # starts at phone size
+    node quality.mjs                # three quality levels and automatic speed control
+    node motion.mjs                 # measures flicker while riding
+                                    # options: page file, name, speed in metres per second
 
 ## Known gaps
 

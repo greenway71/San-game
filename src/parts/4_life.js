@@ -9,7 +9,8 @@ function carGeo(c,Wd,Ln){
   const V=[],I=[],n=7;for(const R of ring){for(const p of R)V.push(p);for(let k=n-2;k>=0;k--)V.push([-R[k][0],R[k][1],R[k][2]])}const m=2*n-1;
   for(let i=0;i<N-1;i++)for(let k=0;k<m-1;k++){const a=i*m+k,b=a+m;I.push([a,a+1,b],[a+1,b+1,b])}
   for(const[i,f]of[[0,1],[N-1,-1]])for(let k=1;k<m-1;k++)I.push(f>0?[i*m,i*m+k+1,i*m+k]:[i*m,i*m+k,i*m+k+1]);
-  I.forEach(t=>t.reverse());const NV=V.map(()=>new T.Vector3),a=new T.Vector3,b=new T.Vector3,fn=I.map(t=>{a.set(...V[t[1]]).sub(b.set(...V[t[0]]));const e=new T.Vector3(...V[t[2]]).sub(b);const q=a.clone().cross(e);t.forEach(i=>NV[i].add(q));return q.normalize()});NV.forEach(v=>v.normalize());
+  I.forEach(t=>t.reverse());const NV=V.map(()=>new T.Vector3),a=new T.Vector3,b=new T.Vector3,fn=I.map(t=>{a.set(...V[t[1]]).sub(b.set(...V[t[0]]));const e=new T.Vector3(...V[t[2]]).sub(b);const q=a.clone().cross(e);t.forEach(i=>NV[i].add(q));return q.normalize()});NV.forEach(v=>v.normalize());for(let q=0;q<10;q++){const O=NV.map(v=>v.clone());for(let i=4;i<N-4;i++)for(let k=0;k<m;k++)NV[i*m+k].add(O[(i-1)*m+k]).add(O[(i+1)*m+k]).normalize()}   // even panels, so reflections glide along the car
+  
   const box=(r,u,v)=>[(r[0]+r[2]*u)/S,1-(r[1]+r[3]*v)/S],fr=(r,x,y,k)=>box(r,.5+x/Wd*k,1-y/(Ht*1.0));
   I.forEach((t,i)=>{const q=fn[i],ax=Math.abs(q.x),ay=q.y,az=Math.abs(q.z),mz=(V[t[0]][2]+V[t[1]][2]+V[t[2]][2])/3,end=Math.abs(mz)>Ln*.40;
     const mode=end&&az>ax*.85&&az>ay*.55?(mz>0?'f':'r'):ax>.5&&ax>ay*.8?'s':ay>.2?'t':ax>az?'s':(q.z>0?'f':'r'),o=t.map(j=>{const[x,y,z]=V[j],u=.5-z/Ln,w=NV[j];
@@ -24,12 +25,12 @@ function populate(){
   Object.assign(CARS.suv,{wheel:[.167,.784],wr:.211});Object.assign(CARS.hatch,{wheel:[.180,.826],wr:.205});
   const w=W,suv=carGeo(CARS.suv,1.88,4.68),hat=carGeo(CARS.hatch,1.78,4.25),flat=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   const PK=w.parked,A=PK.filter((_,i)=>rand(i)>.5),B=PK.filter((_,i)=>rand(i)<=.5),place=(d,a,i)=>{d.position.y=.02;d.rotation.y=a[2];return PAINT[rand(a[0]*5+a[1])*10|0]};
-  MAT.suv||=MAT.car(TEX.suv,[216,883,324,912],[685,821,786,849]);MAT.hatch||=MAT.car(TEX.hatch,[198,883,320,914],[691,877,815,907]);w.inst(suv,MAT.suv,A,place,true,380);w.inst(hat,MAT.hatch,B,place,true,380);
+  MAT.suv||=MAT.car(TEX.suv,[216,883,324,912],[685,821,786,849]);MAT.suvM||=MAT.car(TEX.suv,[216,883,324,912],[685,821,786,849],true);MAT.hatchM||=MAT.car(TEX.hatch,[198,883,320,914],[691,877,815,907],true);MAT.hatch||=MAT.car(TEX.hatch,[198,883,320,914],[691,877,815,907]);w.inst(suv,MAT.suv,A,place,true,380);w.inst(hat,MAT.hatch,B,place,true,380);
   w.inst(flat,shade,PK,(d,a)=>{d.position.y=.05;d.rotation.y=a[2];d.scale.set(2.5,1,5.3)},false,120);
   /* moving traffic */
   const NT=64,cars=[];for(let i=0;i<NT;i++)cars.push({i,kind:i%2,v:0,s:0,r:null,d:1,o:0,x:0,z:0,h:0});
   const dyn=(geo,mat,n)=>{const o=new T.InstancedMesh(geo,mat,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);w.group.add(o);return o};
-  const im=[dyn(suv,MAT.suv,NT/2),dyn(hat,MAT.hatch,NT/2)],c=new T.Color;cars.forEach(k=>im[k.kind].setColorAt(k.i>>1,c.set(PAINT[(k.i*7)%10])));
+  const im=[dyn(suv,MAT.suvM,NT/2),dyn(hat,MAT.hatchM,NT/2)],c=new T.Color;cars.forEach(k=>im[k.kind].setColorAt(k.i>>1,c.set(PAINT[(k.i*7)%10])));
   const cs=dyn(flat,shade,NT);cs.castShadow=cs.receiveShadow=false;cs.renderOrder=-2;
   /* people: walkers follow the footpaths near the rider, others stand, sit or lie on the sand */
   const NW=120,NS=80,NB=100,NP=NW+NS+NB,pm=makeFolkMeshes(NP),ps=dyn(flat,shade,NP);ps.castShadow=ps.receiveShadow=false;ps.renderOrder=-2;

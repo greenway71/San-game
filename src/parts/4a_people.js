@@ -16,8 +16,8 @@ const SKIN=`attribute float rig;attribute vec4 bi,bw;attribute vec2 puv;uniform 
   mat4x3 bone(int r){mat4x3 m=mat4x3(0.);int y=int(rig+.5);for(int k=0;k<4;k++){float w=bw[k];if(w<.004)continue;int b=int(bi[k]+.5)*3;vec4 a=texelFetch(uBones,ivec2(b,y),0),c=texelFetch(uBones,ivec2(b+1,y),0),d=texelFetch(uBones,ivec2(b+2,y),0);m+=w*mat4x3(a.x,c.x,d.x,a.y,c.y,d.y,a.z,c.z,d.z,a.w,c.w,d.w);}return m;}`;
 function makePeople(){
   const u={uBones:{value:null},uPpl:{value:TEX.ppl},uMsk:{value:TEX.pplM}},V='{mat4x3 m=bone(0);transformed=m*vec4(position*1e-4,1.);objectNormal=normalize(mat3(m)*normal);int y=int(rig+.5);vTA=texelFetch(uBones,ivec2(63,y),0);vTB=texelFetch(uBones,ivec2(64,y),0).rgb;vPU=puv;}';
-  MAT.folk=patch(new T.MeshStandardMaterial({roughness:.8}),{uniforms:u,vpars:SKIN,vert:V,pars:'uniform mediump sampler2DArray uPpl,uMsk;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB;',color:`
-    float L=floor(vTA.a+.5);vec3 c=texture(uPpl,vec3(vPU,L)).rgb;vec2 k=smoothstep(.35,.75,texture(uMsk,vec3(vPU,L)).rg);float l=lum(c);
+  MAT.folk=patch(new T.MeshStandardMaterial({roughness:.8}),{mover:'.16',uniforms:u,vpars:SKIN,vert:V,pars:'uniform mediump sampler2DArray uPpl,uMsk;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB;',color:`
+    float L=floor(vTA.a+.5);vec3 c=texture(uPpl,vec3(vPU,L),-.7).rgb;vec2 k=smoothstep(.35,.75,texture(uMsk,vec3(vPU,L)).rg);float l=lum(c);
     if(vTA.x>=0.)c=mix(c,vTA.rgb*l,k.x);if(vTB.x>=0.)c=mix(c,vTB*l,k.y);diffuseColor.rgb=min(c,vec3(.92));R0=.78;WN=normalize(vWN);`});MAT.folk.userData.u=u;
   MAT.folkDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});MAT.folkDepth.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=SKIN+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=bone(0)*vec4(position*1e-4,1.);')};
 }
@@ -62,7 +62,7 @@ function drawFolk(P,folk,ps,dt,cx,cz){
   for(const f of folk){if(f.hide)continue;const B=PB.bodies[f.who],dx=f.x-X,dz=f.z-Z,D=Math.hypot(dx,dz),seen=(dx*fx+dz*fz)/(D||1)>.25||D<4,moving=f.go>.05;
     f.mix=clamp(f.mix+(moving?dt:-dt)*3.2,0,1);const c=PB.clips[f.clip];if(f.go>0)f.ph+=f.go*dt/(c.s*B.leg*f.sz);f.it+=dt/PB.clips[f.idle].T;
     if(!seen&&D>45)continue;
-    const every=!seen?4:D>60?3:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
+    const every=!seen?4:D>85?2:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
       let A;if(f.mix>0){A=motion(PA,c,f.ph);if(f.mix<1){motion(PZ,PB.clips[f.idle],f.it);mixMotion(A,PZ,1-f.mix)}}else A=motion(PA,PB.clips[f.idle],f.it);
       if(f.act=='sit'){setD(A,4,.13,-.10,1);setD(A,5,.02,-1,.06);setD(A,6,-.16,-.10,1);setD(A,7,.0,-1,-.10);for(const k of[7,8,9,10])A[k*4]=A[k*4+1]=A[k*4+2]=0,A[k*4+3]=1;setD(A,0,.10,-.9,.30);setD(A,1,-.25,-.45,.9);setD(A,2,-.10,-.9,.30);setD(A,3,.25,-.45,.9)}
       if(f.act=='lie'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
