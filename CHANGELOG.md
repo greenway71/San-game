@@ -2,6 +2,9 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## Hosting setup - 23 December 2026
+- Ready for Cloudflare: added `wrangler.jsonc`, a page-not-found page and a test for the hosted version. The game itself is unchanged.
+
 ## v3.1 - 23 December 2026 (commit 017dd5d)
 - Fixed "Could not start" in the chat preview.
 

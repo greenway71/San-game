@@ -6,3 +6,4 @@ tools/people/*.jpg
 tools/people/out_*.webp
 tools/people/motions.json
 tools/*.jpg
+.wrangler/

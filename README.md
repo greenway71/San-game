@@ -19,6 +19,10 @@ The first load of the real map can take up to a minute. With no map access, it u
 | Q | picture quality |
 | Drag | look around |
 
+## Online
+
+Cloudflare serves the `play/` folder, set up in `wrangler.jsonc`. Once the repo is linked in Cloudflare, every push to `main` updates the live game. Only `play/` is public, not the rest of the repo.
+
 ## What is where
 
 | Folder | What it holds |
@@ -56,6 +60,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node audit.mjs sketch check     # counts faults: cars clipping, people on roads, bike stuck
     node audit.mjs live check       # same, on a made-up map in the real map's format
     node sandbox.mjs                # starts under chat-preview limits (no network)
+    node served.mjs                 # starts from a web address, as visitors get it
     node phone.mjs                  # starts at phone size
 
 ## Known gaps
