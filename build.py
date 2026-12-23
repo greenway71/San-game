@@ -9,5 +9,5 @@ MIME = {'jpg': 'image/jpeg', 'webp': 'image/webp', 'png': 'image/png', 'bin': 'a
 A = {os.path.basename(f): 'data:%s;base64,%s' % (MIME[f.split('.')[-1]], base64.b64encode(open(f, 'rb').read()).decode()) for f in sorted(glob.glob(P + 'src/assets/*'))}
 o = read('src/index.html').replace('<!--ASSETS-->', '<script>window.ASSETS=' + json.dumps(A) + '</script>').replace('<script type="module" src="game.js"></script>', '<script type="module">\n' + js.replace('</script', '<\\/script') + '</script>')
 os.makedirs(P + 'play', exist_ok=True)
-open(P + 'play/index.html', 'w', encoding='utf-8').write(o)
+open(P + 'play/index.html', 'w', encoding='utf-8', newline='\n').write(o)
 print(len(o) // 1024, 'KB written to play/index.html')

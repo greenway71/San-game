@@ -29,7 +29,7 @@ function populate(){
   w.inst(flat,shade,PK,(d,a)=>{d.position.y=.05;d.rotation.y=a[2];d.scale.set(2.5,1,5.3)},false,120);
   /* moving traffic */
   const NT=64,cars=[];for(let i=0;i<NT;i++)cars.push({i,kind:i%2,v:0,s:0,r:null,d:1,o:0,x:0,z:0,h:0});
-  const dyn=(geo,mat,n)=>{const o=new T.InstancedMesh(geo,mat,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);w.group.add(o);return o};
+  const dyn=(geo,mat,n)=>{const o=new T.InstancedMesh(geo,mat,n);o.userData.mover=true;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);w.group.add(o);return o};
   const im=[dyn(suv,MAT.suvM,NT/2),dyn(hat,MAT.hatchM,NT/2)],c=new T.Color;cars.forEach(k=>im[k.kind].setColorAt(k.i>>1,c.set(PAINT[(k.i*7)%10])));
   const cs=dyn(flat,shade,NT);cs.castShadow=cs.receiveShadow=false;cs.renderOrder=-2;
   /* people: walkers follow the footpaths near the rider, others stand, sit or lie on the sand */
@@ -38,7 +38,7 @@ function populate(){
   let tram=null;if(w.track[0]?.L>150){const G=new M3,L=11.2,Hh=3.25,wd=1.32,sideQ=s=>{const o=G.p.length/3,z=s*L/2;G.v(s*wd,.32,z,s,0,0,WHITE,0,0,0,0,0);G.v(s*wd,.32,-z,s,0,0,WHITE,0,0,0,1,0);G.v(s*wd,.32+Hh,-z,s,0,0,WHITE,0,0,0,1,1);G.v(s*wd,.32+Hh,z,s,0,0,WHITE,0,0,0,0,1);G.i.push(o,o+1,o+2,o,o+2,o+3)};sideQ(1);sideQ(-1);
     const bx=(g,c,r)=>G.add(g,c,1+r,true),end=(g,z)=>{};bx(new T.BoxGeometry(wd*2-.02,.16,L).translate(0,.32+Hh,0),'#dfe3e4',.5);bx(new T.BoxGeometry(wd*1.5,.34,L*.7).translate(0,.5+Hh+.05,0),'#9aa3a8',.6);bx(new T.BoxGeometry(wd*1.9,.3,L*.98).translate(0,.2,0),'#1a1c1e',.8);bx(new T.BoxGeometry(wd*1.86,Hh*.92,L+.7).translate(0,.4+Hh/2,0),'#24282b',.8);
     const NG=new M3,nose=(z,s)=>{const P=[[.32,0],[1.25,.55],[1.5,.6],[3.0,.15],[3.55,-.25]],cl=['#1f4fae','#f4c21a','#11161a','#e9ecec'];for(let i=0;i<4;i++){const[y0,a]=P[i],[y1,b]=P[i+1],q=[[-wd*s,y0,a],[wd*s,y0,a],[wd*s,y1,b],[-wd*s,y1,b]].map(([x,y,d])=>[x,y,z+s*(d+.0)]);const o=NG.p.length/3;const k=C(cl[i]);q.forEach(p=>NG.v(...p,0,.25,s,k,0,0,1+[.3,.3,.06,.4][i],0,0));NG.i.push(o,o+1,o+2,o,o+2,o+3);for(const e of[-1,1]){const j=NG.p.length/3;[[e*wd,y0,z+s*a],[e*wd,y0,z-s*.4],[e*wd,y1,z-s*.4],[e*wd,y1,z+s*b]].forEach(p=>NG.v(...p,e,0,0,k,0,0,1.35,0,0));NG.i.push(j,j+1,j+2,j,j+2,j+3,j,j+2,j+1,j,j+3,j+2)}}};nose(L/2+.05,1);
-    const mt=MAT.tram,geo=G.geo(),ng=NG.geo();const mk=(z)=>{const g=new T.Group(),b=new T.Mesh(geo,mt);b.castShadow=b.receiveShadow=true;g.add(b);if(z){const q=new T.Mesh(ng,mt);q.castShadow=true;if(z<0)q.rotation.y=Math.PI;g.add(q)}w.group.add(g);return g};
+    const mt=MAT.tram,geo=G.geo(),ng=NG.geo();const mk=(z)=>{const g=new T.Group(),b=new T.Mesh(geo,mt);b.castShadow=b.receiveShadow=true;b.userData.mover=true;g.add(b);if(z){const q=new T.Mesh(ng,mt);q.castShadow=true;q.userData.mover=true;if(z<0)q.rotation.y=Math.PI;g.add(q)}w.group.add(g);return g};
     tram={cars:[mk(-1),mk(0),mk(0),mk(1)],p:w.track[0].p,L:w.track[0].L,s:w.track[0].L*.52,v:10}}
   life={locks:new Map(),cars,im,cs,folk,pm,ps,tram,NW,NS,NB,first:true};
 }

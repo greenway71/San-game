@@ -45,8 +45,8 @@ const flyBase=(B,ci)=>{if(B.low[ci]===undefined){let m=1e9;const c=PB.clips[ci];
 function makeFolkMeshes(NP){
   const data=new Float32Array(ROW*4*NP),tex=new T.DataTexture(data,ROW,NP,T.RGBAFormat,T.FloatType);tex.needsUpdate=true;MAT.folk.userData.u.uBones.value=tex;
   const CAP=[26,80,170],sets=PB.bodies.map(B=>B.lods.map((g0,l)=>{const g=new T.InstancedBufferGeometry();for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);g.setIndex(g0.index);const rig=new T.InstancedBufferAttribute(new Float32Array(CAP[l]),1);rig.setUsage(T.DynamicDrawUsage);g.setAttribute('rig',rig);
-    const o=new T.InstancedMesh(g,MAT.folk,CAP[l]);o.customDepthMaterial=MAT.folkDepth;o.frustumCulled=false;o.castShadow=l<2;o.receiveShadow=true;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);W.group.add(o);return o}));
-  const prop=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=true;o.count=0;W.group.add(o);return o};
+    const o=new T.InstancedMesh(g,MAT.folk,CAP[l]);o.userData.mover=true;o.customDepthMaterial=MAT.folkDepth;o.frustumCulled=false;o.castShadow=l<2;o.receiveShadow=true;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);W.group.add(o);return o}));
+  const prop=(g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.userData.mover=true;o.frustumCulled=false;o.castShadow=true;o.count=0;W.group.add(o);return o};
   const bd=new T.SphereGeometry(1,14,10).scale(.27,.035,.98).toNonIndexed();{const P=bd.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i);P.setX(i,P.getX(i)*(1-.22*z));P.setY(i,P.getY(i)+.05*z*z)}bd.computeVertexNormals()}
   return{data,tex,sets,CAP,phone:prop(new T.BoxGeometry(.075,.15,.011),new T.MeshStandardMaterial({color:'#16181b',roughness:.25}),40),board:prop(bd,new T.MeshStandardMaterial({roughness:.3}),40),towel:prop(new T.PlaneGeometry(.95,2).rotateX(-Math.PI/2),new T.MeshStandardMaterial({roughness:1}),60)}}
 /* who is this? pick a body, clothes colours and a way of moving */

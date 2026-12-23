@@ -2,6 +2,15 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v5 - 23 December 2026
+First version tested on a real graphics card (Intel Arc, 1908 x 1002 picture) and on the real streets.
+- Steady 60 frames a second in all three suburbs. On Surfers Paradise Boulevard, v4 dropped to 52 with 98 of 622 frames late. Now none are late.
+- Shadows of buildings and trees are only redrawn when you have moved a few metres. Cars, people and the tram have their own shadow layer.
+- Picture detail now follows the graphics card's own timing, so it adjusts before frames are late.
+- People, bins and lamp posts cast proper shadows. Before, anything person-sized lost its shadow.
+- The real maps of Surfers Paradise, Broadbeach and Burleigh Heads are stored with the game (`play/maps/`), so the online version always has the real streets.
+- The bike can no longer stay wedged between parked cars.
+
 ## v4 - 23 December 2026
 Smoother movement and a cleaner picture.
 - Edges, leaves, railings and wires no longer flicker. In a slow-roll test, flicker dropped by about 70%.

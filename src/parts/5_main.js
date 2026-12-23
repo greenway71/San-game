@@ -21,7 +21,8 @@ function ride(dt){
   if(b)bike.v=bike.v>.1?Math.max(0,bike.v-9*dt):Math.max(-1.5,bike.v-2*dt);
   bike.steer+=(tn-bike.steer)*Math.min(1,dt*6);const rate=bike.steer*Math.min(1.5,3.4/(1+Math.abs(bike.v)*.28))*Math.min(1,Math.abs(bike.v)/1.6)*Math.sign(bike.v||1);bike.h+=rate*dt;bike.lean+=(-rate*bike.v*.05-bike.lean)*Math.min(1,dt*5);
   const dx=Math.sin(bike.h)*bike.v*dt,dz=Math.cos(bike.h)*bike.v*dt,s=Math.sign(bike.v)*.9,nx=Math.sin(bike.h)*s,nz=Math.cos(bike.h)*s;
-  const free=blocked(bike.x,bike.z)&&!W.inside(bike.x+dx,bike.z+dz)&&Math.abs(bike.x+dx)<W.hx-14&&Math.abs(bike.z+dz)<W.hz-14;   // never trapped: if something is already on top of you, you can ride out of it
+  if(!(f||b)||Math.hypot(bike.x-(bike.ax??1e9),bike.z-bike.az)>1.5){bike.ax=bike.x;bike.az=bike.z;bike.jam=0}else bike.jam+=dt;   // pedalling for 3 seconds without getting anywhere means wedged: squeeze through
+  const free=(bike.jam>3||blocked(bike.x,bike.z))&&!W.inside(bike.x+dx,bike.z+dz)&&Math.abs(bike.x+dx)<W.hx-14&&Math.abs(bike.z+dz)<W.hz-14;   // never trapped: if something is already on top of you, you can ride out of it
   if(free||!blocked(bike.x+dx+nx,bike.z+dz+nz)){bike.x+=dx;bike.z+=dz}else if(!blocked(bike.x+dx+nx,bike.z)){bike.x+=dx*.6;bike.v*=1-2*dt}else if(!blocked(bike.x,bike.z+dz+nz)){bike.z+=dz*.6;bike.v*=1-2*dt}else bike.v*=-.15;
   if(f)bike.crank+=bike.v*dt*1.5;const e=W.near(bike.x,bike.z,r=>r.k>=2),up=e&&e.edge>0&&e.edge<4?.15:0;bike.y+=(up-bike.y)*Math.min(1,dt*14);
   for(const o of W.finds)if(!o.got&&Math.hypot(o.sx-bike.x,o.sz-bike.z)<9){o.got=true;const c=W.finds.filter(f=>f.got).length;toast(o.name,W.isSketch&&o.tip!=322.5?`Found ${c} of ${W.finds.length}`:`About ${Math.round(o.tip)} m tall. Found ${c} of ${W.finds.length}`);ring()}
@@ -55,7 +56,7 @@ async function choose(id){const me=++token;cur=id;mode='intro';document.querySel
   build(r.map,r.sketch?{...PLACES.surfers,start:[-28.0036,153.4308]}:PLACES[id],r.sketch);raw=r.sketch?null:r.map;
   if(r.sketch)document.querySelectorAll('#places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id=='surfers'));
   $('#src').textContent=r.from+' ';if(raw){const b=document.createElement('button');b.textContent='Save map file';b.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:'application/json'}));a.download=cur+'.json';a.click()};$('#src').append(b)}
-  $('#go').textContent='Getting ready';await new Promise(r=>setTimeout(r,30));wideAt.x=undefined;await warm();if(me!=token)return;$('#go').disabled=false;$('#go').textContent='Get on the bike'}
+  $('#go').textContent='Getting ready';await new Promise(r=>setTimeout(r,30));wideAt.x=nearAt.x=undefined;await warm();if(me!=token)return;$('#go').disabled=false;$('#go').textContent='Get on the bike'}
 for(const[id,p]of Object.entries(PLACES)){const b=document.createElement('button');b.textContent=p.name;b.dataset.id=id;b.onclick=()=>choose(id);$('#places').append(b)}
 $('#go').onclick=()=>{if(!W)return;ac||sound();$('#go').blur();from={p:cam.position.clone(),q:cam.quaternion.clone()};t0=U.t.value;mode='land';life.first=true;$('#intro').style.display='none'};
 
@@ -101,20 +102,24 @@ function size(){const w=innerWidth,h=innerHeight,p=[Math.min(devicePixelRatio,1)
   brP.uniforms.px.value.set(1/OW,1/OH);fnP.uniforms.px.value.set(1/OW,1/OH);tP.uniforms.O.value.set(OW,OH);cam.aspect=w/h;cam.fov=cam.aspect<1?80:64;cam.updateProjectionMatrix()}
 addEventListener('resize',size);
 const draw=(mt,to)=>{fsq.material=mt;R.setRenderTarget(to);R.render(fsq,fcam)},halton=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},VPM=new T.Matrix4,lastP=new T.Vector3;
-function paint(){R.info.reset();const on=quality>0,t=tP.uniforms,e=cam.projectionMatrix.elements,jx=(halton(fno%16+1,2)-.5)/RT.width,jy=(halton(fno%16+1,3)-.5)/RT.height;U.f.value=fno%64;sun.shadow.radius=fno%64+(sun.shadow.camera.right>200?.03:.136);fno++;
+function paint(){R.info.reset();clock(true);const on=quality>0,t=tP.uniforms,e=cam.projectionMatrix.elements,jx=(halton(fno%16+1,2)-.5)/RT.width,jy=(halton(fno%16+1,3)-.5)/RT.height;U.f.value=fno%64;sun.shadow.radius=fno%64+(sun.shadow.camera.right>200?.03:.136);sun3.shadow.radius=fno%64+.03;fno++;
   if(cam.position.distanceTo(lastP)>14)fresh=true;lastP.copy(cam.position);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();VPM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(fresh)t.cv.value.copy(VPM);t.pv.value.copy(t.cv.value);t.cv.value.copy(VPM);
   e[8]-=jx*2;e[9]-=jy*2;t.j.value.set(jx,jy);PJ.ip.value.copy(cam.projectionMatrix).invert();t.iv.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).invert();
   R.setRenderTarget(RT);R.render(scene,cam);e[8]+=jx*2;e[9]+=jy*2;
   if(on){aoP.uniforms.d.value=RT.depthTexture;aoP.uniforms.f.value=cam.projectionMatrix.elements[5]*.5;draw(aoP,AO);abP.uniforms.m.value=AO.texture;draw(abP,AOB)}
   t.m.value=RT.texture;t.ao.value=AOB.texture;t.d.value=RT.depthTexture;t.h.value=H0.texture;t.on.value=on?1:0;t.cut.value=fresh?1:0;fresh=false;draw(tP,H1);[H0,H1]=[H1,H0];
   brP.uniforms.m.value=H0.texture;draw(brP,BL);blP.uniforms.m.value=BL.texture;blP.uniforms.dir.value.set(1.6/BL.width,0);draw(blP,BL2);blP.uniforms.m.value=BL2.texture;blP.uniforms.dir.value.set(0,1.6/BL.height);draw(blP,BL);
-  fnP.uniforms.m.value=H0.texture;fnP.uniforms.gl.value=BL.texture;draw(fnP,null)}
+  fnP.uniforms.m.value=H0.texture;fnP.uniforms.gl.value=BL.texture;draw(fnP,null);clock(false)}
+/* ask the graphics card how long each picture took (most Chrome and Edge browsers allow it) */
+const GL=R.getContext(),TQ=GL.getExtension('EXT_disjoint_timer_query_webgl2'),asked=[];let gpu=0,gpuN=0,gpuLast=0;
+function clock(on){if(!TQ)return;if(on){while(asked.length&&GL.getQueryParameter(asked[0],GL.QUERY_RESULT_AVAILABLE)){const q=asked.shift(),v=GL.getQueryParameter(q,GL.QUERY_RESULT)/1e6;GL.deleteQuery(q);if(v>0&&v<200&&!GL.getParameter(TQ.GPU_DISJOINT_EXT)){gpuLast=v;gpu=gpuN++?lerp(gpu,v,.1):v}}
+  if(asked.length<8){const q=GL.createQuery();GL.beginQuery(TQ.TIME_ELAPSED_EXT,q);asked.push(q);clock.on=true}}else if(clock.on){GL.endQuery(TQ.TIME_ELAPSED_EXT);clock.on=false}}
 /* get everything onto the graphics card before the ride starts, so nothing has to load while you pedal */
 async function warm(){const v=[];scene.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial){v.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});R.setRenderTarget(RT);
-  try{await Promise.race([R.compileAsync(scene,cam),new Promise(r=>setTimeout(r,9000))]);const t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType});sun2.shadow.needsUpdate=true;R.setRenderTarget(t);R.render(scene,cam);t.dispose()}finally{for(const[o,a,b]of v){o.visible=a;o.frustumCulled=b}R.setRenderTarget(null)}}
+  try{await Promise.race([R.compileAsync(scene,cam),new Promise(r=>setTimeout(r,9000))]);const t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType});sun.shadow.needsUpdate=sun2.shadow.needsUpdate=true;R.setRenderTarget(t);R.render(scene,cam);t.dispose()}finally{for(const[o,a,b]of v){o.visible=a;o.frustumCulled=b}R.setRenderTarget(null)}}
 
 /* ===== the loop ===== */
-const wideAt={};const eye=new T.Object3D;eye.rotation.order='YXZ';let hudT=0,litT=0;const rigEl=$('#bike'),spd=$('#bike span'),pitch0=-.10;
+const wideAt={},nearAt={};const eye=new T.Object3D;eye.rotation.order='YXZ';let hudT=0,litT=0;const rigEl=$('#bike'),spd=$('#bike span'),pitch0=-.10;
 function eyeAt(){const bob=Math.sin(bike.crank*2)*.014*Math.min(1,bike.v/3),k=bike.lean;eye.position.set(bike.x-Math.sin(k)*1.3*Math.cos(bike.h),1.66+bike.y+bob,bike.z+Math.sin(k)*1.3*Math.sin(bike.h));eye.rotation.set(pitch0-pitch,bike.h+Math.PI+look,-k*.55)}
 function shadeAt(){for(let d=2;d<260;d+=4){const x=bike.x+SUN.x*d,z=bike.z+SUN.z*d;if(W.hitB(x,z)>1.4+SUN.y*d)return .7}return 1}
 function frame(dt){U.t.value+=dt;if(!W)return;
@@ -122,19 +127,24 @@ function frame(dt){U.t.value+=dt;if(!W)return;
   if(mode=='intro'){const a=U.t.value*.04,sx=W.shoreAt(0);cam.position.set(sx+250+Math.sin(a)*90,150+Math.sin(a*.7)*20,560+Math.cos(a)*140);cam.lookAt(sx-150,62,-90)}
   else{eye.updateMatrixWorld();const k=mode=='land'?Math.min(1,(U.t.value-t0)/5):1,s=k*k*k*(k*(k*6-15)+10);if(k<1){cam.position.lerpVectors(from.p,eye.position,s);cam.position.y+=Math.sin(s*Math.PI)*18;cam.quaternion.slerpQuaternions(from.q,eye.quaternion,s)}else{cam.position.copy(eye.position);cam.quaternion.copy(eye.quaternion);if(mode=='land'){mode='ride';$('#hud').style.display='block';rigEl.style.display='block';setTimeout(()=>$('#keys').style.opacity=.0,16000)}}}
   const c=mode=='intro'?{x:W.shoreAt(0)-90,z:120}:bike;live(dt,c.x,c.z);cam.updateMatrixWorld();U.cam.value.copy(cam.position);
-  const intro=mode=='intro',half=intro?430:SR,ahead=intro?0:SR*.55;sun.shadow.normalBias=intro?.35:.13;aimSun(sun,c.x-Math.sin(cam.rotation.y)*ahead,c.z-Math.cos(cam.rotation.y)*ahead,half,640);
-  const far=intro?1000:430;if(sun2.shadow.camera.right!=far||Math.hypot(c.x-(wideAt.x??1e9),c.z-wideAt.z)>30){wideAt.x=c.x;wideAt.z=c.z;aimSun(sun2,c.x,c.z,far,900);sun2.shadow.needsUpdate=true}sun2.shadow.radius=fno%64+(intro?.012:.044);
+  const intro=mode=='intro',half=intro?430:SR,ahead=intro?0:SR*.55;sun.shadow.normalBias=intro?.35:.08;const nx=c.x-Math.sin(cam.rotation.y)*ahead,nz=c.z-Math.cos(cam.rotation.y)*ahead;let drew=false;sun3.shadow.normalBias=intro?.35:.04;sun.shadow.bias=intro?-.0007:-.00016;aimSun(sun3,nx,nz,half,640);
+  if(sun.shadow.camera.right!=half||Math.hypot(nx-(nearAt.x??1e9),nz-nearAt.z)>5){nearAt.x=nx;nearAt.z=nz;aimSun(sun,nx,nz,half,640);sun.shadow.needsUpdate=drew=true}
+  const far=intro?1000:430;if(sun2.shadow.camera.right!=far||Math.hypot(c.x-(wideAt.x??1e9),c.z-wideAt.z)>(drew&&wideAt.x!==undefined?45:30)){wideAt.x=c.x;wideAt.z=c.z;aimSun(sun2,c.x,c.z,far,900);sun2.shadow.needsUpdate=true}sun2.shadow.radius=fno%64+(intro?.012:.044);
   sky.position.copy(cam.position);const air=(cam.position.y>40?2:1)*[.6,.85,1.15][quality];U.air.value=air;for(const[o,x,z,to,fr,r]of W.farList){const d=Math.hypot(x-cam.position.x,z-cam.position.z);o.visible=d<(to<150?to:to*air)+r&&d>fr*.8-r}
   if(mode=='ride'){if((litT-=dt)<0){litT=.12;bike.want=shadeAt()}bike.lit=lerp(bike.lit,bike.want??1,Math.min(1,dt*7));const j=Math.min(1,Math.abs(bike.v)/6)*(W.sand(bike.x,bike.z)?2.2:.7);
     rigEl.style.transform=`translate(calc(-50% + ${(bike.steer*14)  .toFixed(2)}px),${(7-pitch*150+look*0+(Math.sin(U.t.value*11)+Math.sin(U.t.value*17.3)*.6)*j*.05+Math.sin(bike.crank*2)*.22).toFixed(2)}%) rotate(${(-bike.steer*7+bike.lean*22).toFixed(2)}deg)`;rigEl.style.opacity=clamp(1.6-Math.abs(look)*1.5,0,1);rigEl.style.filter=`brightness(${(bike.lit*1.02).toFixed(3)}) contrast(1.04)`;
     if(fno&1)drawMini();if((hudT-=dt)<0){hudT=.1;spd.textContent=Math.round(Math.abs(bike.v)*3.6);const n=W.near(bike.x,bike.z,r=>r.t.name),nm=n&&n.edge<7?n.r.t.name:W.shoreAt(bike.z)-bike.x<75?'The beach':'Back street',s=document.createElement('small');s.textContent=`${W.finds.filter(f=>f.got).length} of ${W.finds.length} towers found`;$('#street').textContent=nm;$('#street').append(s);
       if(ac){const d=Math.max(0,W.shoreAt(bike.z)-bike.x);surf.gain.setTargetAtTime(.55/(1+d/45)*(.72+.28*Math.sin(U.t.value*.6)),ac.currentTime,.3);wind.gain.setTargetAtTime(Math.min(.15,bike.v*.012),ac.currentTime,.2);town.gain.setTargetAtTime(.35,ac.currentTime,.5)}}}
   fnP.uniforms.ex.value=mode=='intro'?1.05:lerp(1.24,.98,clamp((bike.lit-.7)/.3,0,1));paint()}
-let prev=performance.now(),paused=false,slow=16.7,seenF=0,calm=0,cap=1;
-function pace(ms){if(!W||!auto||mode=='intro'||document.hidden||ms>400)return;if(++seenF<45)return;slow=lerp(slow,Math.min(ms,120),.05);
+let prev=performance.now(),paused=false,slow=16.7,seenF=0,calm=0,cap=1,held=0;
+function pace(ms){if(!W||!auto||mode=='intro'||document.hidden||ms>400)return;slow=lerp(slow,Math.min(ms,120),.05);if(++seenF<30)return;const top=quality?1:.8;
+  if(TQ&&gpuN>20){const to=gpu>15.6&&scale>.55?Math.max(.55,scale*clamp(Math.sqrt(14.2/gpu),.72,.96)):gpu<13.2&&slow<17.6&&scale<Math.min(top,cap)&&++calm>200?Math.min(top,cap,scale*1.07):0;if(!to&&++held>3600){cap=1;held=0}   // graphics chips slow down to save power, so a middling time is normal
+    if(to&&to<scale){cap=Math.max(.6,scale-.03);held=0}
+    if(to){scale=to;sizeRT();seenF=gpuN=calm=0;slow=16.7;return}if(gpu>=13.2)calm=0;if(gpu<15.6&&slow<30)return}   // enough room: leave the picture alone
+  if(seenF<45)return;
   if(slow>21){if(scale>.56){cap=scale-.04;scale=Math.max(.55,scale*(slow>32?.78:.88));sizeRT()}else if(slow>36&&quality>0){quality--;size()}seenF=0;slow=16.7;calm=0}
   else if(slow<17.6&&scale<(quality?1:.8)){if(++calm>420&&scale*1.1<=cap){scale=Math.min(quality?1:.8,scale*1.1);sizeRT();seenF=calm=0}else if(calm>3600)cap=1}else calm=0}
 (async()=>{try{$('#cockpit').src=asset('cockpit.webp');await loadTextures();makeMaterials();size();
   let step=1/60,owe=0;R.setAnimationLoop(t=>{if(paused)return;const ms=t-prev;prev=t;const real=clamp(ms/1000,0,.05);step=lerp(step,real,.1);owe=clamp(owe+real-step,-.03,.03);const dt=Math.max(0,step+owe*.12);owe-=owe*.12;frame(dt);pace(ms)});   // screens deliver frames a little unevenly; movement should not show it
   await choose('surfers')}catch(e){console.error(e);$('#go').textContent='Could not start';$('#src').textContent='This browser could not start the 3D view. Use a recent Chrome or Edge with graphics acceleration on. ('+e.message+')'}})();
-window.game={shot(x,y,z,a,b,c){cam.position.set(x,y,z);cam.lookAt(a,b,c);cam.updateMatrixWorld();U.cam.value.copy(cam.position);for(const[o]of W.farList)o.visible=true;U.air.value=2;aimSun(sun,a,c,430,640);aimSun(sun2,a,c,1000,900);sun2.shadow.needsUpdate=true;fresh=true;for(let i=0;i<10;i++)paint()},settle(n=12){for(let i=0;i<n;i++)frame(0)},stats:()=>({scale,quality,w:RT.width,h:RT.height}),pace,setScale(v){scale=v;sizeRT()},demo(dt){U.t.value+=dt;life.tick++;const L=life.folk.map(f=>[f,f.go]);drawFolk(life.pm,life.folk,life.ps,dt,bike.x,bike.z);const l=live;eyeAt();cam.position.copy(eye.position);eye.updateMatrixWorld();cam.quaternion.copy(eye.quaternion);cam.updateMatrixWorld();U.cam.value.copy(cam.position);paint()},bike,keys,frame,ride,live,get life(){return life},get world(){return W},get mode(){return mode},set mode(m){mode=m},pause:v=>paused=v,R,set quality(q){quality=q;auto=false;size()},set auto(v){auto=v}};
+window.game={shot(x,y,z,a,b,c){cam.position.set(x,y,z);cam.lookAt(a,b,c);cam.updateMatrixWorld();U.cam.value.copy(cam.position);for(const[o]of W.farList)o.visible=true;U.air.value=2;aimSun(sun,a,c,430,640);aimSun(sun3,a,c,430,640);sun.shadow.needsUpdate=true;nearAt.x=wideAt.x=undefined;aimSun(sun2,a,c,1000,900);sun2.shadow.needsUpdate=true;fresh=true;for(let i=0;i<10;i++)paint()},settle(n=12){for(let i=0;i<n;i++)frame(0)},stats:()=>({scale,quality,gpu:gpuLast,w:RT.width,h:RT.height}),pace,setScale(v){scale=v;sizeRT()},demo(dt){U.t.value+=dt;life.tick++;const L=life.folk.map(f=>[f,f.go]);drawFolk(life.pm,life.folk,life.ps,dt,bike.x,bike.z);const l=live;eyeAt();cam.position.copy(eye.position);eye.updateMatrixWorld();cam.quaternion.copy(eye.quaternion);cam.updateMatrixWorld();U.cam.value.copy(cam.position);paint()},bike,keys,frame,ride,live,get life(){return life},get world(){return W},get mode(){return mode},set mode(m){mode=m},pause:v=>paused=v,R,set quality(q){quality=q;auto=false;size()},set auto(v){auto=v}};

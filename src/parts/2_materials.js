@@ -12,7 +12,7 @@ T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.repl
     vec3 c=sc.xyz/sc.w,dx=dFdx(c),dy=dFdy(c);float det=dx.x*dy.y-dx.y*dy.x;vec2 g=abs(det)<1e-12?vec2(0.):vec2(dy.y*dx.z-dx.y*dy.z,dx.x*dy.z-dy.x*dx.z)/det;g=clamp(g,vec2(-2.),vec2(2.));
     if(part<=0.||c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
     float z=c.z+bias,k=fract(rad),a=6.2832*shIGN(gl_FragCoord.xy+5.588238*floor(rad)),tx=1./sz.x,R1=clamp(k*.10,tx*3.,.010),hit=0.,n=0.;
-    for(int i=0;i<6;i++){float r=sqrt((float(i)+.5)/6.)*R1,t=a+float(i)*2.39996;vec2 o=vec2(cos(t),sin(t))*r;float q=unpackRGBAToDepth(textureLod(m,c.xy+o,0.)),zz=z+dot(o,g);if(q<zz){hit+=zz-q;n+=1.;}}
+    for(int i=0;i<6;i++){float r=sqrt(float(i)/6.)*R1,t=a+float(i)*2.39996;vec2 o=vec2(cos(t),sin(t))*r;float q=unpackRGBAToDepth(textureLod(m,c.xy+o,0.)),zz=z+dot(o,g);if(q<zz){hit+=zz-q;n+=1.;}}
     if(n<.5)return 1.;
     float R2=clamp(hit/n*k,tx*1.1,.010),s=0.;
     for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*R2,t=a+1.7+float(i)*2.39996;vec2 o=vec2(cos(t),sin(t))*r;s+=step(z+dot(o,g),unpackRGBAToDepth(textureLod(m,c.xy+o,0.)));}
@@ -24,15 +24,27 @@ T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace(
 		{ vec3 rc = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; vec2 re = smoothstep( vec2( 0. ), vec2( .07 ), min( rc.xy, 1. - rc.xy ) );
 		float ring = re.x * re.y * step( rc.z, 1. ), part = UNROLLED_LOOP_INDEX == 0 ? ring : 1. - ring;
 		float lit = softSun( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ], receiveShadow ? part : 0. );
+		#if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 2
+		if ( receiveShadow && part > 0. ) lit = min( lit, softSun( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, vDirectionalShadowCoord[ 2 ], part ) );
+		#elif UNROLLED_LOOP_INDEX == 2
+		part = 0.;
+		#endif
 		directLight.color *= part * ( receiveShadow && part > 0. ? lit : 1. ); }
 		#else
 		directLight.color *= UNROLLED_LOOP_INDEX == 0 ? 1. : 0.;
 		#endif
 `);
 const sun=new T.DirectionalLight('#ffe6c4',4.3);sun.castShadow=true;sun.shadow.mapSize.set(SMAP,SMAP);
-Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:1300});sun.shadow.bias=-.0007;sun.shadow.normalBias=.13;sun.shadow.radius=2.5;
+Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:1300});sun.shadow.bias=-.0007;sun.shadow.normalBias=.13;sun.shadow.radius=2.5;sun.shadow.autoUpdate=false;
 const sun2=new T.DirectionalLight('#ffe6c4',4.3);sun2.castShadow=true;sun2.shadow.mapSize.set(2048,2048);Object.assign(sun2.shadow.camera,{near:10,far:1900});sun2.shadow.bias=-.0009;sun2.shadow.normalBias=.45;sun2.shadow.autoUpdate=false;
-scene.add(sun,sun.target,sun2,sun2.target);
+/* Buildings and trees stand still, so sun and sun2 keep their shadow pictures until the rider has moved a few metres.
+   sun3 adds no light: it only draws the shadows of cars, people and the tram, every frame. */
+const sun3=new T.DirectionalLight('#ffe6c4',4.3);sun3.castShadow=true;sun3.shadow.mapSize.set(2048,2048);Object.assign(sun3.shadow.camera,{near:10,far:1300});sun3.shadow.bias=-.0001;sun3.shadow.normalBias=.13;
+scene.add(sun,sun.target,sun2,sun2.target,sun3,sun3.target);
+let castOf=null,still=[],movers=[],castMode=null;
+function casters(m){if(!W)return;if(castOf!==W){castOf=W;castMode=null;still=[];movers=[];W.group.traverse(o=>{if(o.isMesh&&o.castShadow)(o.userData.mover?movers:still).push(o)})}
+  if(castMode===m)return;castMode=m;for(const o of still)o.castShadow=!m;for(const o of movers)o.castShadow=m}
+for(const[l,m]of[[sun,false],[sun2,false],[sun3,true]]){const f=l.shadow.updateMatrices;l.shadow.updateMatrices=function(...a){casters(m);return f.apply(this,a)}}
 /* keep the shadow picture locked to its own pixel grid, otherwise edges crawl while riding */
 const LX=new T.Vector3(0,1,0).cross(SUN).normalize(),LY=SUN.clone().cross(LX).normalize();
 function aimSun(l,x,z,half,dist){const c=l.shadow.camera;if(c.right!=half){c.left=c.bottom=-half;c.right=c.top=half;c.updateProjectionMatrix()}const t=2*half/l.shadow.mapSize.x,p=l.target.position.set(x,0,z),a=p.dot(LX),b=p.dot(LY);p.addScaledVector(LX,Math.round(a/t)*t-a).addScaledVector(LY,Math.round(b/t)*t-b);l.position.copy(p).addScaledVector(SUN,dist);l.updateMatrixWorld();l.target.updateMatrixWorld()}

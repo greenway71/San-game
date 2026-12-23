@@ -27,7 +27,7 @@ Cloudflare serves the `play/` folder, set up in `wrangler.jsonc`. Once the repo 
 
 | Folder | What it holds |
 | --- | --- |
-| `play/` | the finished game (built, do not edit by hand) |
+| `play/` | the finished game (built, do not edit by hand) and `maps/`, the real streets |
 | `src/parts/` | the game code, joined in name order |
 | `src/assets/` | finished textures and 3D bodies |
 | `src/data/` | car shapes, skeletons and movement |
@@ -42,6 +42,10 @@ Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` c
 After changing anything in `src/`:
 
     python3 build.py
+
+To refresh the real maps (OpenStreetMap data):
+
+    python3 tools/maps.py
 
 Only needed when changing the art or people:
 
@@ -58,17 +62,22 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 
     cd tests && npm install
     node audit.mjs sketch check     # counts faults: cars clipping, people on roads, bike stuck
+    node audit.mjs real check       # same, on the real Surfers Paradise
     node audit.mjs live check       # same, on a made-up map in the real map's format
     node sandbox.mjs                # starts under chat-preview limits (no network)
     node served.mjs                 # starts from a web address, as visitors get it
     node phone.mjs                  # starts at phone size
     node quality.mjs                # three quality levels and automatic speed control
+    node speed.mjs                  # real speed on this computer's graphics card (opens a window)
+    node real.mjs burleigh          # pictures from the real streets
     node motion.mjs                 # measures flicker while riding
                                     # options: page file, name, speed in metres per second
 
 ## Known gaps
 
-- Not yet tested with the real OpenStreetMap download or on a real graphics card.
+- Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
+- On the real map, moving cars sometimes clip each other or jump at tight junctions.
+- `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - Hands look stiff close up.
 - Two cars can very briefly overlap, and people sometimes stand close to the tram.
 
