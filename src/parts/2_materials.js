@@ -16,12 +16,13 @@ function slice(i,s,cols,rows){const c=pix(i),W=i.width,o=new Uint8Array(s*s*4*co
 function bumps(d,s,n){const o=new Uint8Array(d.length),H=(l,x,y)=>{const i=(l*s*s+((y+s)%s)*s+(x+s)%s)*4;return d[i]*.3+d[i+1]*.59+d[i+2]*.11};
   for(let l=0;l<n;l++)for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=(l*s*s+y*s+x)*4;o[i]=clamp(128+(H(l,x-1,y)-H(l,x+1,y))*1.1,0,255);o[i+1]=clamp(128+(H(l,x,y-1)-H(l,x,y+1))*1.1,0,255);o[i+2]=H(l,x,y);o[i+3]=255}return o}
 async function loadTextures(){
-  const[g,b,f,sk,tr,w,pe,le,pl,su,ha]=await Promise.all(['ground.jpg','bays.jpg','fronts.jpg','sky.jpg','tram.jpg','water.jpg','people.webp','leaves.webp','plants.webp','suv.webp','hatch.webp'].map(img));
-  const gd=slice(g,512,1,5);TEX.ground=arr(gd,512,5,true);TEX.groundN=arr(bumps(gd,512,5),512,5);TEX.bays=arr(slice(b,256,8,6),256,48,true);TEX.fronts=arr(slice(f,512,4,3),512,12,true);
+  await loadPeople();
+  const[g,b,f,sk,tr,w,le,pl,p2,su,ha]=await Promise.all(['ground.jpg','bays.jpg','fronts.jpg','sky.jpg','tram.jpg','water.jpg','leaves.webp','plants.webp','plants2.webp','suv.webp','hatch.webp'].map(img));
+  const gd=slice(g,512,1,9);TEX.ground=arr(gd,512,9,true);TEX.groundN=arr(bumps(gd,512,9),512,9);TEX.bays=arr(slice(b,256,8,14),256,112,true);TEX.fronts=arr(slice(f,512,4,5),512,20,true);
   const t2=(i,srgb=true)=>{const t=new T.Texture(i);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t};
   TEX.sky=t2(sk);TEX.sky.wrapS=T.MirroredRepeatWrapping;TEX.sky.generateMipmaps=false;TEX.sky.minFilter=T.LinearFilter;
   TEX.water=t2(w,false);TEX.water.wrapS=TEX.water.wrapT=T.RepeatWrapping;
-  TEX.tram=t2(tr);TEX.people=t2(pe);TEX.leaves=t2(le);TEX.plants=t2(pl);TEX.suv=t2(su);TEX.hatch=t2(ha);
+  TEX.tram=t2(tr);TEX.leaves=t2(le);TEX.plants=t2(pl);TEX.plants2=t2(p2);TEX.suv=t2(su);TEX.hatch=t2(ha);
 }
 const NOISE=`float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -52,7 +53,7 @@ const FLAT='WN=normalize(vec3(-bN.x*bA,1.,-bN.y*bA));';                // turns 
 const MAT={};
 function makeMaterials(){
   MAT.road=o=>patch(std({polygonOffset:true,polygonOffsetFactor:-o,polygonOffsetUnits:-o*4,depthWrite:false}),{color:`
-    vec3 a=surf(vP.xz,0.,2.6);float g=lum(a),lane=vI.x*vI.z,f=fract(lane),wide=vI.z;
+    vec3 a=surf(vP.xz,0.,2.6);float old=smoothstep(.50,.66,ns(vP.xz*.045+3.7))*step(0.,vI.z)*step(vI.z,2.5);if(old>.01)a=mix(a,surf(vP.xz,6.,5.2)*.92,old*.6);float g=lum(a),lane=vI.x*vI.z,f=fract(lane),wide=vI.z;
     a*=vColor;float tr=exp(-pow((abs(f-.5)-.24)*9.,2.));a*=1.-.10*tr*step(.9,wide)+.09*(ns(vP.xz*.5)-.5)+.12*(ns(vP.xz*.07)-.5);
     a*=mix(1.,.86,exp(-pow((f-.5)*8.,2.))*step(.9,wide)*ns(vP.xz*vec2(.6)));             // oil line between the wheel tracks
     float seam=smoothstep(.035,.0,abs(fract(vP.x*.031+ns(vP.xz*.05)*.25)-.5))*.25;a*=1.-seam*.4;
@@ -62,7 +63,7 @@ function makeMaterials(){
     float wear=smoothstep(.12,.42,g+ns(vP.xz*3.)*.28);a=mix(a,vec3(.80,.80,.77)*(.72+g*.9),paint*mix(.35,.93,wear));
     diffuseColor.rgb=a;bA=.55*(1.-paint*.6);R0=mix(.93,.62,tr*.4)-paint*.2;${FLAT}`});
   MAT.walk=patch(std({}),{color:`
-    bool pv=vI.z>.5;vec3 a=pv?surf(vP.xz,4.,1.2):surf(vWN.y>.6?vP.xz:vec2(dot(vP.xz,vec2(.8,.77)),vP.y*2.),1.,2.4);if(pv){a=texture(uG,vec3(vP.xz/.85,4.)).rgb;bN=texture(uGN,vec3(vP.xz/.85,4.)).xyz*2.-1.;}
+    bool pv=vI.z>.5;vec3 a=pv?surf(vP.xz,4.,1.2):surf(vWN.y>.6?vP.xz:vec2(dot(vP.xz,vec2(.8,.77)),vP.y*2.),1.,2.4);if(pv){a=texture(uG,vec3(vP.xz/2.1,5.)).rgb;bN=texture(uGN,vec3(vP.xz/2.1,5.)).xyz*2.-1.;}
     a*=vColor*(1.+.16*(ns(vP.xz*.3)-.5));
     if(!pv&&vI.x>=0.){float j=abs(fract(vI.y/1.5)-.5);a*=mix(1.,.6,smoothstep(.492,.497,j));float ed=smoothstep(.0,.02,abs(vI.x-.16));a*=mix(.72,1.,ed);}
     float gum=step(.985,h1(floor(vP.xz*7.)))*smoothstep(.3,.1,length(fract(vP.xz*7.)-.5));a*=1.-gum*.45;
@@ -91,31 +92,28 @@ function makeMaterials(){
     diffuseColor=vec4(A,1.);`});
   MAT.build=patch(std({}),{uniforms:{uB:{value:TEX.bays},uF:{value:TEX.fronts}},pars:'uniform mediump sampler2DArray uB,uF;',color:`
     float code=floor(vI.z+.002),hs=floor(fract(vI.z+.002)*97.+.3)/97.;
-    if(code<8.){vec2 q=vI.xy,id=floor(q),f=fract(q),dx=dFdx(q),dy=dFdy(q);f.y=1.-f.y;dx.y=-dx.y;dy.y=-dy.y;vec3 c;
-      if(code<2.5){float l=code*16.+floor(h1(id+hs*57.)*16.);bool mir=h1(id+hs*91.+4.)>.5&&code!=2.;if(mir){f.x=1.-f.x;dx.x=-dx.x;dy.x=-dy.x;}c=textureGrad(uB,vec3(clamp(f,.006,.994),l),dx,dy).rgb;}
-      else{float l=code<3.5?mod(id.x*3.+floor(hs*8.),8.):code+4.;c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx,dy).rgb;}
+    if(code<8.||code>10.5){vec2 q=vI.xy,id=floor(q),f=fract(q),dx=dFdx(q),dy=dFdy(q);f.y=1.-f.y;dx.y=-dx.y;dy.y=-dy.y;vec3 c;
+      if(code<2.5||code>10.5){float l=(code<2.5?code:code-8.)*16.+floor(h1(id+hs*57.)*16.);bool mir=h1(id+hs*91.+4.)>.5&&code!=2.&&code!=13.;if(mir){f.x=1.-f.x;dx.x=-dx.x;dy.x=-dy.x;}c=textureGrad(uB,vec3(clamp(f,.006,.994),l),dx,dy).rgb;}
+      else{float l=code<3.5?mod(id.x*5.+floor(hs*16.),16.):code+12.;c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx,dy).rgb;}
       float g=lum(c),fa=clamp(max(length(dx),length(dy))*1.5,0.,1.);
       float gl=smoothstep(.36,.12,g)*step(c.r,c.b*1.25);if(code==2.)gl=max(gl,step(.05,f.x)*step(f.x,.96)*step(.05,f.y)*step(f.y,.8));
+      if(code==13.)gl=step(.04,f.x)*step(f.x,.97)*step(.03,f.y)*step(f.y,.84)*.85;
       if(code<1.5)gl=max(gl,.55*step(.08,f.x)*step(f.x,.92)*step(.14,f.y)*step(f.y,.6)*smoothstep(.0,.05,c.b-c.r));
       c=mix(c,c*vColor,1.-gl*.8);diffuseColor.rgb=c*(1.-.35*gl);R0=mix(.82,.07,gl);
       vec3 N=normalize(vWN);vec3 tg=normalize(cross(vec3(0.,1.,0.),N));float w=(h1(id*1.7+hs)-.5)*.05,w2=(h1(id*2.3+hs+5.)-.5)*.05;WN=normalize(N+gl*(tg*w+vec3(0.,w2,0.)));
       if(code>2.5&&code<3.5)GLOW=.22*smoothstep(.25,.7,g);
-      float dirt=1.-.14*ns(vec2(vI.x*3.,vI.y*.6)+hs*9.)*step(code,7.);diffuseColor.rgb*=dirt;}
+      float dirt=1.-.14*ns(vec2(vI.x*3.,vI.y*.6)+hs*9.)*(step(code,7.)+step(10.5,code));diffuseColor.rgb*=dirt;}
     else if(code<9.){float r=sin(vI.x*31.4);diffuseColor.rgb*=.93+.1*r*(1.-smoothstep(25.,70.,distance(vP,uCam)))+.1*(ns(vP.xz*.8)-.5);R0=.5;}
     else if(code<10.){vec3 c=mix(vec3(.62),surf(vWN.y>.6||vWN.y<-.6?vP.xz:vec2(dot(vP.xz,vec2(.8,.77)),vP.y),1.,3.4),.6);diffuseColor.rgb*=c/.62;bA=.25;R0=.88;if(vWN.y>.6){${FLAT}}else{float st=ns(vec2(dot(vP.xz,vec2(1.3)),vP.y*.12));diffuseColor.rgb*=1.-.13*smoothstep(.55,.9,st);}}
     else{R0=fract(vI.z);}`});
   MAT.glass=std({transparent:true,opacity:.2,roughness:.05,color:'#bfe0e2',depthWrite:false,envMapIntensity:1.6});
-  MAT.plain=patch(std({side:T.DoubleSide}),{color:'R0=fract(vI.z);'});
+  MAT.plain=patch(std({side:T.DoubleSide}),{color:'R0=fract(vI.z);if(R0>.935&&R0<.96&&abs(vWN.y)<.8){float k=ns(vec2(dot(vP.xz,vec2(17.,13.)),vP.y*4.))*.6+ns(vec2(dot(vP.xz,vec2(41.,-37.)),vP.y*11.))*.4;diffuseColor.rgb*=.55+.8*k;}'});
   const cut=(m,extra={})=>std({map:m,alphaTest:.42,alphaToCoverage:true,side:T.DoubleSide,roughness:.75,...extra});
   MAT.leaf=patch(cut(TEX.leaves),{color:'diffuseColor.rgb=mix(vec3(lum(diffuseColor.rgb)),diffuseColor.rgb,.84)*mix(vec3(.98,1.04,.95),vec3(.62,.74,.46),smoothstep(-.02,.12,diffuseColor.r-diffuseColor.g*.85))*1.25;R0=1.;',normal:`{vec3 n=normalize(vWN);if(n.y<0.)n=-n;normal=normalize((viewMatrix*vec4(normalize(n+vec3(.25,.5,-.1)),0.)).xyz);}`});
+  MAT.leaf2=patch(cut(TEX.plants2),{color:'diffuseColor.rgb*=1.25;R0=1.;',normal:`{vec3 n=normalize(vWN);if(n.y<0.)n=-n;normal=normalize((viewMatrix*vec4(normalize(n+vec3(.25,.5,-.1)),0.)).xyz);}`});
+  MAT.plant2=patch(cut(TEX.plants2),{color:'diffuseColor.rgb*=1.2*mix(.6,1.,smoothstep(0.,.5,vI.y));R0=1.;',normal:'normal=normalize((viewMatrix*vec4(normalize(vec3(.3,.9,-.15)+normalize(uCam-vP)*.4),0.)).xyz);'});
   MAT.plant=patch(cut(TEX.plants),{color:'diffuseColor.rgb*=1.1*mix(.62,1.,smoothstep(0.,.5,vI.y))*1.15;R0=1.;',normal:'normal=normalize((viewMatrix*vec4(normalize(vec3(.3,.9,-.15)+normalize(uCam-vP)*.4),0.)).xyz);'});
-  /* people: photo cut-outs that turn to face the rider */
-  const GAIT='{float w=max(0.,1.-position.y/.95),q=uT*gait.x*3.6+gait.y*6.28,s=position.x<0.?0.:3.1416;float k=smoothstep(.0,.06,abs(position.x));transformed.y+=max(0.,sin(q+s))*.08*w*k*step(.01,gait.x);}',PV='attribute vec3 cell;attribute vec2 gait;uniform float uT;',PB='{vec3 o=instanceMatrix[3].xyz;vec2 d=normalize(uCam.xz-o.xz+.001);transformed=vec3(d.y,0.,-d.x)*position.x*cell.z+vec3(0.,position.y,0.);}'+GAIT;
-  MAT.people=patch(cut(TEX.people,{alphaTest:.45}),{vpars:PV,vert:PB,color:`vec3 c=texture2D(map,vMapUv).rgb;float l=lum(c),skin=smoothstep(1.02,1.16,c.r/max(c.g,.01))*smoothstep(1.0,1.18,c.g/max(c.b,.01));   // recolour the clothes, leave skin and hair alone
-    vec3 cl=vColor*l/max(lum(vColor),.05);diffuseColor.rgb=mix(c,mix(cl,c*mix(vec3(1.),vColor*1.5,.5),.25),(1.-skin)*.8*smoothstep(.17,.26,vI.y))*.95;R0=1.;`,normal:'normal=normalize((viewMatrix*vec4(normalize(vec3(.35,.8,-.2)+normalize(uCam-vP)*.5),0.)).xyz);'});
-  const uvCell=m=>{const f=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{f(s,r);s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vec2((cell.x+uv.x)*.25,1.-(cell.y+1.-uv.y)*.25);')};return m};uvCell(MAT.people);
-  MAT.peopleDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:TEX.people,alphaTest:.5});
-  MAT.peopleDepth.onBeforeCompile=s=>{s.uniforms.uCam=U.cam;s.vertexShader='attribute vec3 cell;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vec2((cell.x+uv.x)*.25,1.-(cell.y+1.-uv.y)*.25);').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec2 d=normalize(vec2(.88,-.48));transformed=vec3(d.y,0.,-d.x)*position.x*cell.z+vec3(0.,position.y,0.);}')};
+  makePeople();
   MAT.car=(m,pf,pr)=>patch(std({map:m,alphaTest:.5,roughness:.4}),{uniforms:{uPF:{value:new T.Vector4(...pf)},uPR:{value:new T.Vector4(...pr)}},pars:'uniform vec4 uPF,uPR;float inr(vec2 p,vec4 r){return step(r.x,p.x)*step(p.x,r.z)*step(r.y,p.y)*step(p.y,r.w);}',color:`if(vI.x>.5&&vI.y<.172)discard;vec4 tx=texture2D(map,vMapUv);if(vI.y>.32&&tx.a<.9){tx=vec4(mix(vec3(.82),tx.rgb,smoothstep(.5,.9,tx.a)),1.);diffuseColor.a=1.;}float g=lum(tx.rgb),pt=smoothstep(.3,.55,g)*(1.-smoothstep(.1,.25,abs(tx.r-tx.b)));vec2 ip=vec2(vMapUv.x,1.-vMapUv.y)*1024.;float plate=max(inr(ip,uPF),inr(ip,uPR));pt*=1.-plate;
     diffuseColor.rgb=tx.rgb*mix(vec3(1.),vColor*.95,pt);float dk=smoothstep(.16,.04,g)*step(.42,vI.y);float trim=(1.-plate)*(1.-pt)*step(.5,vI.y)*(1.-smoothstep(.05,.12,abs(tx.r-tx.b)))*step(vI.x,.5);diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,max(vColor*.8,vec3(.02))),trim);R0=mix(mix(.55,.17,pt),.05,dk);diffuseColor.rgb*=1.-.4*dk;`,normal:''});
   MAT.tram=patch(std({map:TEX.tram,roughness:.4}),{color:'if(vI.z>.5){diffuseColor.rgb=vColor;R0=vI.z-1.;}else{float g=lum(diffuseColor.rgb);R0=mix(.35,.06,smoothstep(.2,.08,g));}'});

@@ -11,7 +11,7 @@ const PLACES={
   burleigh:{name:'Burleigh Heads',box:[-28.1040,153.4380,-28.0760,153.4600],start:[-28.0880,153.4540]}
 };
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-const WIDTH={motorway:14,trunk:13,primary:13,secondary:12,tertiary:10,residential:9.4,unclassified:9,living_street:7,service:4.5,pedestrian:9,footway:2.4,path:2.2,cycleway:3,steps:2.4,track:3};
+const WIDTH={motorway:14,trunk:13,primary:13,secondary:12,tertiary:10,residential:9.4,unclassified:9,living_street:7,service:4.5,pedestrian:12.5,footway:2.4,path:2.2,cycleway:3,steps:2.4,track:3};
 const PATHS=/footway|path|cycleway|steps|track|pedestrian/;
 const idb=(mode,fn)=>new Promise((ok,no)=>{try{const r=indexedDB.open('goldcoast-ride',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('maps');r.onerror=()=>no(r.error);
@@ -47,16 +47,19 @@ function sketch(){
     way([[at(-130,z),z],[at(-232,z),z]],{highway:'residential'})}
   for(const[z,name]of rows)if(name&&!/Trickett|Elkhorn/.test(name))for(const x of[30,-130])E.push({type:'node',...g([[at(x,z),z]])[0],tags:{highway:'traffic_signals'}});
   const box=(x,z,w,d,lv,tags={})=>way([[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2],[x-w/2,z-d/2]],{building:'yes','building:levels':String(lv),...tags});
+  /* towers come in many outlines here: rounded, stepped, notched, saw-toothed */
+  const shape=(x,z,w,d,lv,tags={})=>{const k=rnd()*6|0,a=w/2,b=d/2,c=Math.min(a,b)*.34;let P;if(k==0)P=[...Array(20)].map((_,i)=>[Math.cos(i/20*6.2832)*a,Math.sin(i/20*6.2832)*b]);else if(k==1)P=[[-a,-b+c],[-a+c,-b+c],[-a+c,-b],[a-c,-b],[a-c,-b+c],[a,-b+c],[a,b-c],[a-c,b-c],[a-c,b],[-a+c,b],[-a+c,b-c],[-a,b-c]];else if(k==2)P=[[-a,-b],[a*.1,-b],[a*.1,-b*.35],[a,-b*.35],[a,b],[-a*.1,b],[-a*.1,b*.35],[-a,b*.35]];else if(k==3)P=[[-a,-b],[a,-b],[a,b*.2],...[...Array(7)].map((_,i)=>[a*Math.cos(i/6*3.1416),b*.2+b*.8*Math.sin(i/6*3.1416)]).slice(1,-1),[-a,b*.2]];else if(k==4)P=[[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]];else P=[[-a,-b],[a,-b],[a,b],[-a,b]];
+    P=P.map(([u,v])=>[x+u,z+v]);way([...P,P[0]],{building:'yes','building:levels':String(lv),...tags})};
   const named=[[118,470,40,34,78,'Q1'],[176,-70,38,34,77,'Soul'],[-62,-72,40,36,68,'Circle on Cavill'],[96,-110,34,34,57,'Hilton Surfers Paradise'],[92,-262,40,36,40,'Chevron Renaissance'],[126,48,34,34,28,'Novotel Surfers Paradise']];
-  for(const[x,z,w,d,l,name]of named)box(x,z,w,d,l,{name});
+  for(const[x,z,w,d,l,name]of named)if(/Q1|Circle/.test(name)){const P=[...Array(22)].map((_,i)=>[x+Math.cos(i/22*6.2832)*w/2,z+Math.sin(i/22*6.2832)*d/2]);way([...P,P[0]],{building:'yes','building:levels':String(l),name})}else box(x,z,w,d,l,{name});
   const clear=(x,z,w,d)=>!named.some(n=>Math.abs(n[0]-x)<(n[2]+w)/2+1&&Math.abs(n[1]-z)<(n[3]+d)/2+1);
   for(let i=0;i<rows.length-1;i++){const a=rows[i][0]+(rows[i][1]=='Cavill Avenue'?9:9.5),b=rows[i+1][0]-9.5,D=b-a,busy=rows[i][0]>-420&&rows[i][0]<440;
     for(const[l,r]of[[-118.5,16.5],[50.5,213.5]]){
       const lot=(x,z,w,d)=>{if(!clear(at(x,z),z,w,d))return;const t=rnd(),lv=busy?1+(t>.35)+(t>.75):t>.5?2:3;box(at(x,z),z,w-.6,d-.6,lv,{building:'retail'});
-        if(w>17&&d>17&&rnd()>(busy?.35:.5))box(at(x,z),z,Math.min(w-6,24),Math.min(d-6,24),12+rnd()*rnd()*46|0)};
+        if(w>17&&d>17&&rnd()>(busy?.35:.5))shape(at(x,z),z,Math.min(w-3,25),Math.min(d-3,25),(rnd()>.45?14+rnd()*rnd()*50:5+rnd()*8)|0)};
       for(let z=a;z<b-9;){const d=Math.min(b-z,17+rnd()*13);if(b-z-d<10){lot(l+13,(z+b)/2,26,b-z);lot(r-13,(z+b)/2,26,b-z);break}lot(l+13,z+d/2,26,d);lot(r-13,z+d/2,26,d);z+=d}
       for(let x=l+27;x<r-36;){const w=17+rnd()*11;if(D>58){lot(x+w/2,a+11,w,22);lot(x+w/2,b-11,w,22)}x+=w}
-      if(D>95)for(let x=l+48;x<r-40;x+=38)if(rnd()>.25&&clear(x,(a+b)/2,24,24))box(at(x,(a+b)/2),(a+b)/2,24,22,16+rnd()*36|0)}
+      if(D>95)for(let x=l+48;x<r-40;x+=38)if(rnd()>.25&&clear(x,(a+b)/2,24,24))shape(at(x,(a+b)/2),(a+b)/2,26,23,16+rnd()*40|0)}
     for(let z=a+9;z<b-6;z+=21)for(const x of[-152,-181,-210,...(z<-380||z>480?[-254]:[]),...(z>-860&&z<-430||z>560&&z<1000?[-282,-312]:[])])if(x<-240||z<-150||z>80)box(at(x,z),z,14+rnd()*3,12+rnd()*3,1+rnd()*2|0,{building:'house'})}
   return{elements:E};
 }
