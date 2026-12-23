@@ -35,7 +35,7 @@ function spotNear(x,z,lo,hi,seed=1,want){const L=[];for(const r of W.roads){if(r
 /* ---- the cast ---- */
 function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:k.size,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+63*4,B=PB.bodies[k.who];
     const set=(q,col,ref)=>{if(!col||!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};set(o,k.top,B.r[0]);pm.data[o+3]=k.who;set(o+4,k.legs,B.r[1]);return f});
-  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});return{H,riders}}
+  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});const guests=[0,1].map(n=>{const f={i:NP+10+n,guest:true,x:9e5,y:0,z:9e5,h:0,kind:1,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,idle:5,clip:4,look:0};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;return f});return{H,riders,guests}}
 /* bend an arm or leg so that the hand or foot reaches a point */
 function reach(A,k,S,to,l1,l2,px,py,pz,wide){let x=to[0]-S[0],y=to[1]-S[1],z=to[2]-S[2],D=Math.hypot(x,y,z)||1e-3;const ux=x/D,uy=y/D,uz=z/D,L=Math.min(D,(l1+l2)*.996),a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a)),q=px*ux+py*uy+pz*uz;px-=q*ux;py-=q*uy;pz-=q*uz;const pl=Math.hypot(px,py,pz)||1;px/=pl;py/=pl;pz/=pl;
   const ex=ux*a+px*h,ey=uy*a+py*h,ez=uz*a+pz*h,s=k<4?(k<2?1:-1)*wide:0,w=(i,x,y,z,c)=>{const l=Math.hypot(x,y,z)||1,o=LD(i);A[o]=x/l-c;A[o+1]=y/l;A[o+2]=z/l};w(k,ex,ey,ez,s);w(k+1,ux*L-ex,uy*L-ey,uz*L-ez,s*.55)}
@@ -53,7 +53,7 @@ const newCar=o=>{const v={vx:0,vz:0,v:0,y:.02,rx:0,rz:0,w:0,steer:0,spin:0,hp:10
 function park(v,p,side=1){const o=p.half-(v.kind==MOTO?.7:1.15);clearLot(p.x+Math.cos(p.h)*o,p.z-Math.sin(p.h)*o,6.4);Object.assign(v,{x:p.x+Math.cos(p.h)*o,z:p.z-Math.sin(p.h)*o,h:p.h,vx:0,vz:0,w:0,hp:100,driver:null,rx:0,rz:0,steer:0})}
 function stand(f,p,along=0){f.x=p.px+Math.sin(p.h)*along;f.z=p.pz+Math.cos(p.h)*along;f.h=p.h+Math.PI/2+Math.PI;f.car=null;f.hide=false;f.act='stand';f.go=0;f.down=0;f.y=.15}
 function castPlaces(){const H=W.home,sea=p=>clamp(1-(W.shoreAt(p.z)-p.x)/500,0,1)*.8,a=spotNear(H.x,H.z,0,90,3),b=spotNear(a.x,a.z,260,560,5,sea),c=spotNear(a.x,a.z,260,620,9,p=>Math.hypot(p.x-b.x,p.z-b.z)>240?.7:0);W.spots=[b,c,a];
-  life.extraCars=life.extraCars.filter(v=>!v.own);W.spots.forEach((p,n)=>{const f=life.heroes[n];f.home=p;const v=newCar({...ride0[n],own:true,hero:true});park(v,p);f.ride=v;stand(f,p,-.6)})}
+  life.extraCars=life.extraCars.filter(v=>!v.own);W.spots.forEach((p,n)=>{const f=life.heroes[n];f.home=p;const v=newCar({...ride0[n],own:true,hero:true});park(v,p);f.ride=v;stand(f,p,-.6)});sidePlaces()}
 
 /* ---- what is solid ---- */
 function deep(x,z){if(!W.wet(x,z))return false;const n=W.near(x,z,r=>r.k>0);if(n&&n.edge<0)return false;const d=W.shoreAt(z)-x;return d<-4||d>3&&!((W.near(x,z)?.edge??9)<.5)}
@@ -104,8 +104,8 @@ function computerDrive(v,P,max,dt,off){
   drive(v,I,dt);return move(v,dt,false)}
 
 /* ---- trouble ---- */
-function heat(n,why){if(street.calm>U.t.value||story.on&&story.step<2)return;const was=street.stars;street.stars=Math.min(story.on?3:5,Math.max(street.stars,0)+n);street.hid=0;if(was==0&&street.stars>0){street.met=false;toast('The police are after you','Get out of sight to lose them')}}
-function bumped(t,v){if(t.driver=='cop'&&v>6&&Math.abs(bike.v)>9&&!(t.mad>U.t.value)){t.mad=U.t.value+6;heat(1)}}
+function heat(n,why){if(street.calm>U.t.value||story.on&&(story.step<2||story.quiet))return;const was=street.stars;street.stars=Math.min(story.on?3:5,Math.max(street.stars,0)+n);street.hid=0;if(was==0&&street.stars>0){street.met=false;toast('The police are after you','Get out of sight to lose them')}}
+function bumped(t,v){story.hit?.(t,v);if(t.driver=='cop'&&v>6&&Math.abs(bike.v)>9&&!(t.mad>U.t.value)){t.mad=U.t.value+6;heat(1)}}
 const visible=(ax,az,bx,bz)=>{const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/4);for(let i=1;i<n;i++)if(W.hitB(lerp(ax,bx,i/n),lerp(az,bz,i/n))>3)return false;return true};
 function police(dt){
   const s=street,X=bike.x,Z=bike.z,C=s.cops;for(let i=C.length-1;i>=0;i--){const c=C[i];if(c.dead||c.driver!='cop'){c.siren=0;C.splice(i,1)}}

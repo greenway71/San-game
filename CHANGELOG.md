@@ -2,6 +2,15 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v10 - 24 December 2026
+A story, side jobs, and new faces and bodies.
+- Kai, Jess and Marco have new faces, hair, hands and clothes, with painted skin and cloth in much finer detail.
+- Story mode: five chapters, each opening the next. The old mission is chapter 1. New ones are a race, timed deliveries, following a car unseen, and a final chase.
+- Five side jobs at blue lights: Taxi ride, Parcel run, Street race, Borrowed car and Beach run.
+- Progress, cash and best times are saved in the browser. J or "Stop mission" leaves a mission.
+- Fixed: sound commands piled up while playing, which slowly used more memory and could crash the browser in long sessions.
+- The start screen fits on phones.
+
 ## v9 - 23 December 2026
 Stronger characters, and nobody walks through anybody.
 - Kai, Jess and Marco have their own sculpted bodies: broader shoulders, bigger arms and chest, slimmer waist, muscle shading and cleaner faces. Kai is now a shirtless surfer in board shorts, Jess wears a coral top.

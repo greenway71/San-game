@@ -1,7 +1,7 @@
 # Glitter Strip
 
 A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
-Three friends to switch between, one main mission, cars and motorbikes to take, and police to lose.
+Three friends to switch between, a story in five chapters, five kinds of side job, cars and motorbikes to take, and police to lose.
 All names, brands and people are invented. All code and art here is our own or free to use.
 
 ## Play
@@ -20,13 +20,27 @@ The first load of the real map can take up to a minute. With no map access, it u
 | 1 2 3 | switch to Kai, Jess or Marco |
 | M | map (click it to set a route) |
 | V / C | camera distance / look back |
+| G | start the side job you are standing in |
+| J | stop a mission |
 | H / L / Q | horn / light / picture quality |
 
 On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
-**The mission:** walk into the yellow light. Vince Harlow has robbed the surf club, and you play all three friends to get the money back. If a part goes wrong, you retry only that part.
+**The story:** walk into the yellow light. Vince Harlow has robbed the surf club, and the three friends want the money back.
+
+| Chapter | You play | What you do |
+| --- | --- | --- |
+| 1. The Bag | all three | take back the money |
+| 2. Bad Company | Jess | beat Vince's driver in a race |
+| 3. Paper Trail | Kai | deliver three copies of the ledger in time |
+| 4. Long Shadow | Marco | follow Vince without being seen |
+| 5. Last Ride | Jess | stop his car, lose the police, reach the beach |
+
+Each chapter opens the next. Finished chapters can be replayed from the start screen. If a part goes wrong, you retry only that part.
+
+**Side jobs:** blue lights, and blue dots on the map. Taxi ride, Parcel run, Street race, Borrowed car and Beach run. Play them as often as you like. Progress, cash and best times are kept in the browser.
 
 **Timed bike ride:** the earlier first-person ride is still on the start screen (W S A D, Shift, R to turn round, T to start again).
 
@@ -50,7 +64,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -69,7 +83,9 @@ Only needed when changing the art or people:
     python3 tools/people/loops.py
     python3 tools/people/people.py
     python3 tools/people/pack.py
-    python3 tools/people/heroes.py   # sculpts the three characters, can be run on its own
+    python3 tools/people/leads.py shape   # sculpts the three characters
+    python3 tools/people/leads.py paint   # puts the painted pictures in art/ on them
+    python3 tools/people/leads.py pack
     python3 build.py
 
 ## Test
@@ -78,7 +94,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 
     cd tests && npm install
     node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
-    node story.mjs broadbeach       # a robot plays the whole mission
+    node story.mjs broadbeach       # a robot plays chapter 1
+    node jobs.mjs burleigh          # a robot plays chapters 2 to 5 and every side job
     node smash.mjs burleigh day     # drives into one of each breakable thing, watches the surfers
     node bump.mjs broadbeach        # walks, runs and drives into people
     node hero.mjs                   # close pictures of the three characters
