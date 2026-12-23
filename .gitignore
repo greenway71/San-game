@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+tests/pictures/
+tools/people/*.pkl
+tools/people/*.jpg
+tools/people/out_*.webp
+tools/people/motions.json
+tools/*.jpg
