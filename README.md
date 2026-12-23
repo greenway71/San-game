@@ -70,13 +70,15 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node quality.mjs                # three quality levels and automatic speed control
     node speed.mjs                  # real speed on this computer's graphics card (opens a window)
     node real.mjs burleigh          # pictures from the real streets
+    node race.mjs broadbeach sunrise # a robot rides the whole timed ride
+    node touch.mjs                  # phone-sized run with taps and drags
     node motion.mjs                 # measures flicker while riding
                                     # options: page file, name, speed in metres per second
 
 ## Known gaps
 
 - Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
-- On the real map, moving cars sometimes clip each other or jump at tight junctions.
+- On the real map, moving cars still clip each other now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - Hands look stiff close up.
 - Two cars can very briefly overlap, and people sometimes stand close to the tram.

@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v6 - 23 December 2026
+- Timed ride in every suburb: about 1.5 km through 8 arches, with arrows on the road, medals, best times kept in the browser and a share button.
+- Two kinds of light: Morning and Sunrise (start screen, or press L).
+- Smoother riding: the bike glides round cars and posts instead of stopping dead, drifts back in line with the street, and the view opens up at speed. Sprinting uses energy.
+- Cars sweep through bends instead of snapping round them (34 jumps down to 0 in the real map check), and nobody parks on sharp bends.
+- People turn back when a footpath runs onto a road.
+- Phones: the bike pedals by itself, drag to steer, buttons for Stop, Turn and Sprint, smaller shadows and fewer people.
+
 ## v5 - 23 December 2026
 First version tested on a real graphics card (Intel Arc, 1908 x 1002 picture) and on the real streets.
 - Steady 60 frames a second in all three suburbs. On Surfers Paradise Boulevard, v4 dropped to 52 with 98 of 622 frames late. Now none are late.

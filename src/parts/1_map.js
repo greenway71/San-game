@@ -2,6 +2,7 @@
 import * as T from 'three';
 const $=s=>document.querySelector(s),asset=n=>window.ASSETS?.[n]||'assets/'+n;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
+const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;   // phones get smaller shadows and fewer people
 const rand=s=>{s=Math.sin(s*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 
 /* ===== 1. MAP. Add a suburb by adding a box: south, west, north, east. ===== */

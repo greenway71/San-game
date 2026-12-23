@@ -28,12 +28,12 @@ function populate(){
   MAT.suv||=MAT.car(TEX.suv,[216,883,324,912],[685,821,786,849]);MAT.suvM||=MAT.car(TEX.suv,[216,883,324,912],[685,821,786,849],true);MAT.hatchM||=MAT.car(TEX.hatch,[198,883,320,914],[691,877,815,907],true);MAT.hatch||=MAT.car(TEX.hatch,[198,883,320,914],[691,877,815,907]);w.inst(suv,MAT.suv,A,place,true,380);w.inst(hat,MAT.hatch,B,place,true,380);
   w.inst(flat,shade,PK,(d,a)=>{d.position.y=.05;d.rotation.y=a[2];d.scale.set(2.5,1,5.3)},false,120);
   /* moving traffic */
-  const NT=64,cars=[];for(let i=0;i<NT;i++)cars.push({i,kind:i%2,v:0,s:0,r:null,d:1,o:0,x:0,z:0,h:0});
+  const NT=PHONE?36:64,cars=[];for(let i=0;i<NT;i++)cars.push({i,kind:i%2,v:0,s:0,r:null,d:1,o:0,x:0,z:0,h:0});
   const dyn=(geo,mat,n)=>{const o=new T.InstancedMesh(geo,mat,n);o.userData.mover=true;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);w.group.add(o);return o};
   const im=[dyn(suv,MAT.suvM,NT/2),dyn(hat,MAT.hatchM,NT/2)],c=new T.Color;cars.forEach(k=>im[k.kind].setColorAt(k.i>>1,c.set(PAINT[(k.i*7)%10])));
   const cs=dyn(flat,shade,NT);cs.castShadow=cs.receiveShadow=false;cs.renderOrder=-2;
   /* people: walkers follow the footpaths near the rider, others stand, sit or lie on the sand */
-  const NW=120,NS=80,NB=100,NP=NW+NS+NB,pm=makeFolkMeshes(NP),ps=dyn(flat,shade,NP);ps.castShadow=ps.receiveShadow=false;ps.renderOrder=-2;
+  const NW=PHONE?64:120,NS=PHONE?44:80,NB=PHONE?50:100,NP=NW+NS+NB,pm=makeFolkMeshes(NP),ps=dyn(flat,shade,NP);ps.castShadow=ps.receiveShadow=false;ps.renderOrder=-2;
   const folk=[];for(let i=0;i<NP;i++)folk.push({i,kind:i<NW?0:i<NW+NS?1:2,x:0,z:0,y:0,h:0,s:0,r:null,d:1,o:0,v:1+rand(i)*.7,hide:true,go:0,who:0,sz:1,mix:0});
   let tram=null;if(w.track[0]?.L>150){const G=new M3,L=11.2,Hh=3.25,wd=1.32,sideQ=s=>{const o=G.p.length/3,z=s*L/2;G.v(s*wd,.32,z,s,0,0,WHITE,0,0,0,0,0);G.v(s*wd,.32,-z,s,0,0,WHITE,0,0,0,1,0);G.v(s*wd,.32+Hh,-z,s,0,0,WHITE,0,0,0,1,1);G.v(s*wd,.32+Hh,z,s,0,0,WHITE,0,0,0,0,1);G.i.push(o,o+1,o+2,o,o+2,o+3)};sideQ(1);sideQ(-1);
     const bx=(g,c,r)=>G.add(g,c,1+r,true),end=(g,z)=>{};bx(new T.BoxGeometry(wd*2-.02,.16,L).translate(0,.32+Hh,0),'#dfe3e4',.5);bx(new T.BoxGeometry(wd*1.5,.34,L*.7).translate(0,.5+Hh+.05,0),'#9aa3a8',.6);bx(new T.BoxGeometry(wd*1.9,.3,L*.98).translate(0,.2,0),'#1a1c1e',.8);bx(new T.BoxGeometry(wd*1.86,Hh*.92,L+.7).translate(0,.4+Hh/2,0),'#24282b',.8);
@@ -51,8 +51,10 @@ function nextWay(o,ok){                                                 // carry
   if(!L.length)return false;let t=Math.random()*L.reduce((s,a)=>s+a.w,0),c=L[0];for(const a of L){t-=a.w;if(t<=0){c=a;break}}o.r=c.m.r;o.d=c.d;o.s=c.m.r.cum[c.m.i];return true}
 const turn=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k};
 /* a point on a car's route, u metres past the end of its street (negative = still before it) */
-const laneOff=(k,r)=>{const H=r.half,n=r.one?r.lanes:Math.max(1,r.lanes/2|0),l=Math.min(n-1,k.lane*n|0);return r.k==2&&H>=4&&!r.one?(H-2.05)/2:r.one?H-(l+.5)*2*H/n:H-(l+.5)*H/n};
-const onWay=(k,r,s,d)=>{const p=W.at(r,clamp(s,0,r.L)),h=p.h+(d<0?Math.PI:0),o=laneOff(k,r);return{x:p.x+Math.cos(h)*o,z:p.z-Math.sin(h)*o,h}};
+const laneOff=(k,r)=>{const H=r.half,n=r.one?r.lanes:Math.max(1,r.lanes/2|0),l=Math.min(n-1,k.lane*n|0);if(r.k==2&&H>=4&&r.one){const F=H-2.05;return F-(l+.5)*2*F/n}return r.k==2&&H>=4&&!r.one?(H-2.05)/2:r.one?H-(l+.5)*2*H/n:H-(l+.5)*H/n};
+/* the road's direction is averaged over a few metres, so cars sweep through a bend instead of snapping round it */
+const wayAt=(r,s)=>{s=clamp(s,0,r.L);const w=Math.min(5,s,r.L-s);if(w<.5)return W.at(r,s);let x=0,z=0,c=0,n=0;for(let i=-2;i<=2;i++){const p=W.at(r,s+i*w/2);x+=p.x;z+=p.z;c+=Math.cos(p.h);n+=Math.sin(p.h)}return{x:x/5,z:z/5,h:Math.atan2(n,c)}};
+const onWay=(k,r,s,d)=>{const p=wayAt(r,s),h=p.h+(d<0?Math.PI:0),o=laneOff(k,r);return{x:p.x+Math.cos(h)*o,z:p.z-Math.sin(h)*o,h}};
 const inView=(x,z,cx,cz)=>{const d=Math.hypot(x-cx,z-cz)||1,h=cam.rotation.y;return((x-cx)*-Math.sin(h)+(z-cz)*-Math.cos(h))/d>.35};
 const pair=(f,m)=>{const a=Math.random()*TAU,x=m.x+Math.sin(a)*.95,z=m.z+Math.cos(a)*.95,e=W.near(x,z,r=>r.k>=2);if(W.inside(x,z)||W.wet(x,z)||f.kind==1&&e&&e.edge<.4)return;f.x=x;f.z=z;f.y=m.y;f.h=Math.atan2(m.x-x,m.z-z);m.h=Math.atan2(x-m.x,z-m.z);f.pal=m;m.pal=f;f.idle=8+(Math.random()*2|0);m.idle=[5,6,9][Math.random()*3|0];f.phone=m.phone=false};
 function plan(k){if(k.nxt!==undefined)return;const o={r:k.r,d:k.d,s:k.s,h:W.at(k.r,k.d>0?k.r.L:0).h+(k.d<0?Math.PI:0),car:true,kind:k.kind};k.nxt=nextWay(o,q=>q.k>=2&&q.L>16)?{r:o.r,d:o.d,s:o.s}:null;
@@ -106,6 +108,7 @@ function live(dt,cx,cz){
         if(f.kind==1&&Math.random()<.6){const m=folk.find(g=>g!=f&&g.kind==1&&!g.hide&&g.act=='stand'&&!g.pal&&!g.guard&&Math.hypot(g.x-cx,g.z-cz)<125&&(big||!inView(g.x,g.z,cx,cz)));if(m)pair(f,m)}}}
     if(f.hide){f.x=f.z=1e6;continue}const x0=f.x,z0=f.z;
     if(f.kind==0){const p=w.at(f.r,f.s),k=f.r.mall?1:f.sd,X=p.x-Math.cos(p.h)*k*f.o,Z=p.z+Math.sin(p.h)*k*f.o,dx=X-f.x,dz=Z-f.z,lag=Math.hypot(dx,dz),mx=f.rv*1.3*dt;
+      if((life.tick+f.i)%8==0&&f.s>12&&f.s<f.r.L-12){const p2=w.at(f.r,f.s+f.d*4),X2=p2.x-Math.cos(p2.h)*k*f.o,Z2=p2.z+Math.sin(p2.h)*k*f.o,n2=w.near(X2,Z2,r=>r.k>=2);if(n2&&n2.edge<-.25){f.d*=-1;if((f.back=(f.back||0)+1)>1&&!inView(f.x,f.z,cx,cz)){f.back=0;f.set=false}}}   // the path ahead runs onto a road: turn back
       let stop=false;const e=(life.tick+f.i)%4==0?w.near(f.x+Math.sin(f.h)*1.1,f.z+Math.cos(f.h)*1.1,r=>r.k>=2):f.e;f.e=e;const here=w.near(f.x,f.z,r=>r.k>=2);
       if(e&&e.edge<0&&(!here||here.edge>0)){for(const c of cars){if(!c.r||c.v<1)continue;const a=f.x-c.x,b=f.z-c.z,q=a*Math.sin(c.h)+b*Math.cos(c.h);if(q>-3&&q<6+c.v*2.4&&Math.abs(a*Math.cos(c.h)-b*Math.sin(c.h))<6){stop=(f.held=(f.held||0)+dt)<7;break}}}else f.held=0;
       if(!stop&&here&&here.edge<1)for(const c of cars){if(!c.r)continue;const a=f.x+Math.sin(f.h)*.9-c.x,b=f.z+Math.cos(f.h)*.9-c.z;if(Math.abs(a*Math.sin(c.h)+b*Math.cos(c.h))<2.7&&Math.abs(a*Math.cos(c.h)-b*Math.sin(c.h))<1.25){stop=(f.held=(f.held||0)+dt)<9;break}}   // wait at the kerb for cars

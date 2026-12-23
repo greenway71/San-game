@@ -3,7 +3,7 @@ const canvas=$('#view'),R=new T.WebGLRenderer({canvas,antialias:false,powerPrefe
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
 const scene=new T.Scene(),HAZE=new T.Color('#a9c6dc');scene.fog=new T.FogExp2(HAZE,.00030);
 const cam=new T.PerspectiveCamera(66,1,.25,9000);cam.rotation.order='YXZ';
-const SUN=new T.Vector3(.70,.60,-.38).normalize(),SMAP=4096,SR=95;     // morning sun over the sea
+const SUN=new T.Vector3(.70,.60,-.38).normalize(),SMAP=PHONE?2048:4096,SR=95;     // morning sun over the sea
 /* Shadows in two rings: a sharp one around the rider and a wide one out to 430 m. The picture blends from one to the other,
    and edges get softer the further a shadow falls, as in real sunlight. */
 T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(/float getShadow\(/,`
@@ -39,7 +39,7 @@ Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far
 const sun2=new T.DirectionalLight('#ffe6c4',4.3);sun2.castShadow=true;sun2.shadow.mapSize.set(2048,2048);Object.assign(sun2.shadow.camera,{near:10,far:1900});sun2.shadow.bias=-.0009;sun2.shadow.normalBias=.45;sun2.shadow.autoUpdate=false;
 /* Buildings and trees stand still, so sun and sun2 keep their shadow pictures until the rider has moved a few metres.
    sun3 adds no light: it only draws the shadows of cars, people and the tram, every frame. */
-const sun3=new T.DirectionalLight('#ffe6c4',4.3);sun3.castShadow=true;sun3.shadow.mapSize.set(2048,2048);Object.assign(sun3.shadow.camera,{near:10,far:1300});sun3.shadow.bias=-.0001;sun3.shadow.normalBias=.13;
+const sun3=new T.DirectionalLight('#ffe6c4',4.3);sun3.castShadow=true;sun3.shadow.mapSize.set(PHONE?1024:2048,PHONE?1024:2048);Object.assign(sun3.shadow.camera,{near:10,far:1300});sun3.shadow.bias=-.0001;sun3.shadow.normalBias=.13;
 scene.add(sun,sun.target,sun2,sun2.target,sun3,sun3.target);
 let castOf=null,still=[],movers=[],castMode=null;
 function casters(m){if(!W)return;if(castOf!==W){castOf=W;castMode=null;still=[];movers=[];W.group.traverse(o=>{if(o.isMesh&&o.castShadow)(o.userData.mover?movers:still).push(o)})}
@@ -48,7 +48,10 @@ for(const[l,m]of[[sun,false],[sun2,false],[sun3,true]]){const f=l.shadow.updateM
 /* keep the shadow picture locked to its own pixel grid, otherwise edges crawl while riding */
 const LX=new T.Vector3(0,1,0).cross(SUN).normalize(),LY=SUN.clone().cross(LX).normalize();
 function aimSun(l,x,z,half,dist){const c=l.shadow.camera;if(c.right!=half){c.left=c.bottom=-half;c.right=c.top=half;c.updateProjectionMatrix()}const t=2*half/l.shadow.mapSize.x,p=l.target.position.set(x,0,z),a=p.dot(LX),b=p.dot(LY);p.addScaledVector(LX,Math.round(a/t)*t-a).addScaledVector(LY,Math.round(b/t)*t-b);l.position.copy(p).addScaledVector(SUN,dist);l.updateMatrixWorld();l.target.updateMatrixWorld()}
-const U={f:{value:0},air:{value:1},t:{value:0},cam:{value:new T.Vector3},sun:{value:SUN}};
+const U={f:{value:0},air:{value:1},t:{value:0},cam:{value:new T.Vector3},sun:{value:SUN},gd:{value:0}};
+/* two kinds of light: a bright morning, and sunrise low over the sea */
+const LIGHTS={day:{name:'Morning',dir:[.70,.60,-.38],sun:'#ffe6c4',power:4.3,haze:'#a9c6dc',env:.95,ex:1,gold:0},sunrise:{name:'Sunrise',dir:[.86,.36,-.36],sun:'#ffb878',power:4.9,haze:'#e8c09c',env:.86,ex:1.08,gold:1}};let light='day',bakeSky=null;
+function setLight(n){light=LIGHTS[n]?n:'day';const l=LIGHTS[light];SUN.set(...l.dir).normalize();LX.set(0,1,0).cross(SUN).normalize();LY.copy(SUN).cross(LX).normalize();for(const s of[sun,sun2,sun3]){s.color.set(l.sun);s.intensity=l.power}HAZE.set(l.haze);scene.fog.color.copy(HAZE);U.gd.value=l.gold;bakeSky?.();scene.environmentIntensity=l.env}
 const img=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(new Error('missing '+n));i.src=asset(n)});
 const pix=(i,w=i.width,h=i.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h);return g.getImageData(0,0,w,h).data};
 const TEX={};
@@ -163,14 +166,15 @@ function makeMaterials(){
   MAT.car=(m,pf,pr,mover=false)=>patch(std({map:m,alphaTest:.5,roughness:.4}),{mover,uniforms:{uPF:{value:new T.Vector4(...pf)},uPR:{value:new T.Vector4(...pr)}},pars:'uniform vec4 uPF,uPR;float inr(vec2 p,vec4 r){return step(r.x,p.x)*step(p.x,r.z)*step(r.y,p.y)*step(p.y,r.w);}',color:`if(vI.x>.5&&vI.y<.172)discard;vec4 tx=texture2D(map,vMapUv);if(vI.y>.32&&tx.a<.9){tx=vec4(mix(vec3(.82),tx.rgb,smoothstep(.5,.9,tx.a)),1.);diffuseColor.a=1.;}float g=lum(tx.rgb),pt=smoothstep(.3,.55,g)*(1.-smoothstep(.1,.25,abs(tx.r-tx.b)));vec2 ip=vec2(vMapUv.x,1.-vMapUv.y)*1024.;float plate=max(inr(ip,uPF),inr(ip,uPR));pt*=1.-plate;
     diffuseColor.rgb=tx.rgb*mix(vec3(1.),vColor*.95,pt);float dk=smoothstep(.16,.04,g)*step(.42,vI.y);float trim=(1.-plate)*(1.-pt)*step(.5,vI.y)*(1.-smoothstep(.05,.12,abs(tx.r-tx.b)))*step(vI.x,.5);diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb,max(vColor*.8,vec3(.02))),trim);R0=mix(mix(.55,.17,pt),.05,dk);diffuseColor.rgb*=1.-.4*dk;`,normal:''});
   MAT.tram=patch(std({map:TEX.tram,roughness:.4}),{mover:true,color:'if(vI.z>.5){diffuseColor.rgb=vColor;R0=vI.z-1.;}else{float g=lum(diffuseColor.rgb);R0=mix(.35,.06,smoothstep(.2,.08,g));}'});
-  sky.material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{m:{value:TEX.sky},s:U.sun,h:{value:HAZE},env:{value:0},t:U.t},
+  sky.material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{m:{value:TEX.sky},s:U.sun,h:{value:HAZE},env:{value:0},t:U.t,gd:U.gd},
     vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec3 d;uniform vec3 s,h;uniform sampler2D m;uniform float env,t;void main(){vec3 v=normalize(d);float e=asin(clamp(v.y,-1.,1.))/1.5708,az=atan(v.x,-v.z)/3.14159;
+    fragmentShader:`varying vec3 d;uniform vec3 s,h;uniform sampler2D m;uniform float env,t,gd;void main(){vec3 v=normalize(d);float e=asin(clamp(v.y,-1.,1.))/1.5708,az=atan(v.x,-v.z)/3.14159;
       vec3 c=textureLod(m,vec2(az*1.0+.2+t*.0004,clamp(e*1.05+.015,.0,.985)),0.).rgb;c=mix(c,vec3(.02,.13,.48),smoothstep(.72,.96,e));c*=1.55;c=mix(c,vec3(dot(c,vec3(.33))),.10);
-      c=mix(h*1.12,c,smoothstep(-.005,.13,v.y));float a=max(dot(v,s),0.);c+=vec3(1.,.82,.58)*(pow(a,900.)*18.*(1.-env*.6)+pow(a,24.)*.32+pow(a,5.)*.10);
+      float a=max(dot(v,s),0.);if(gd>0.){float q=dot(c,vec3(.3,.5,.2)),e2=max(v.y,0.);vec3 w=mix(vec3(1.25,.74,.46),vec3(.70,.78,1.02),smoothstep(.04,.55,e2));w=mix(w,vec3(1.45,.80,.42),pow(a,3.)*.7);c=mix(c,q*w*1.12,gd*mix(.92,.5,smoothstep(.1,.8,e2)));c+=gd*vec3(1.,.46,.16)*pow(a,9.)*.35;}
+      c=mix(h*1.12,c,smoothstep(-.005,.13,v.y));c+=vec3(1.,.82,.58)*(pow(a,900.)*18.*(1.-env*.6)+pow(a,24.)*.32+pow(a,5.)*.10);
       if(env>.5){float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,.42)*vec3(1.05,1.,.95);}if(env>.5&&v.y<0.)c=mix(vec3(.30,.29,.27),h*.7,smoothstep(-.25,0.,v.y));gl_FragColor=vec4(c,1.);}`});
   const es=new T.Scene,dome=new T.Mesh(sky.geometry,sky.material);es.add(dome);sky.material.uniforms.env.value=1;
-  const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.01,1,20000).texture;scene.environmentIntensity=.95;sky.material.uniforms.env.value=0;
+  const pm=new T.PMREMGenerator(R);let made=null;bakeSky=()=>{sky.material.uniforms.env.value=1;const r=pm.fromScene(es,.01,1,20000);scene.environment=r.texture;made?.dispose();made=r;sky.material.uniforms.env.value=0};setLight(store('light')||'day');
 }
 const sky=new T.Mesh(new T.SphereGeometry(8000,48,24));sky.renderOrder=-20;sky.frustumCulled=false;scene.add(sky);
 class M3{                                                              // collects triangles into one mesh

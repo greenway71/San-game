@@ -22,8 +22,25 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #intro p{margin:0 0 16px;max-width:52ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button[aria-pressed=true]{background:#fff;color:var(--ink)}
-#go{background:var(--hot);color:#240600;font-size:19px;font-weight:800;min-height:54px;padding:12px 30px}
-#go:disabled{opacity:.7;cursor:wait}
+#race,#again{background:var(--hot);color:#240600;font-weight:800}
+#race,#go{font-size:19px;font-weight:800;min-height:54px;padding:12px 26px}
+#go:disabled,#race:disabled{opacity:.6;cursor:wait}
+#goal{font-size:15px;margin:10px 0 18px!important;min-height:1.45em}
+#lights{margin-left:18px}
+#clock{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center;display:none;white-space:nowrap;background:#0b1a28a6;border-radius:12px;padding:9px 18px 8px;text-shadow:none}
+#clock b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#clock span{font-size:15px;font-weight:600}
+.racing #clock{display:block}
+#fuel{position:absolute;left:50%;bottom:14px;width:180px;height:7px;margin-left:-90px;border-radius:4px;background:#0007;overflow:hidden}
+#fuel i{display:block;height:100%;background:var(--sea);transform-origin:0 50%}
+#pad{position:absolute;left:14px;right:14px;bottom:34px;display:none;justify-content:space-between}
+#pad button{pointer-events:auto;background:#0b1a28b0;min-height:60px;min-width:80px;padding:10px 14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch #pad{display:flex}.touch #keys{display:none}
+#done{position:fixed;inset:0;display:none;place-items:center;background:#0b1a2899;z-index:4;padding:16px}
+#done>div{background:#0b1a28f2;border-radius:16px;padding:28px 32px;max-width:460px}
+#done h2{font-size:76px;line-height:1;margin:0 0 10px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#done p{margin:0 0 18px}#done #medal{margin:0 0 6px;font-weight:800;font-size:20px}
+#medal.gold{color:#ffcf4a}#medal.silver{color:#d5dde4}#medal.bronze{color:#e59a62}
 #src{font-size:14px;margin:14px 0 0!important}
 #hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 6px #0009}
 #mini{position:absolute;left:18px;top:18px;width:124px;height:124px;border-radius:50%;border:3px solid #fffd;pointer-events:auto;cursor:pointer;background:#ccc}
@@ -37,7 +54,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 #big canvas{display:block;margin:auto;border-radius:12px;cursor:crosshair}
 #big p{margin:8px 0 0;text-align:center}
 #credit{position:fixed;right:10px;bottom:6px;font-size:13px;text-shadow:0 1px 4px #000b}#credit a{color:inherit}
-@media(max-width:700px){#mini{width:92px;height:92px}#street{left:122px;top:36px}#keys{display:none}#credit{bottom:auto;top:118px;left:14px;right:auto}#bike{width:128vw}}
+@media(max-width:700px){#mini{width:92px;height:92px}#street{left:122px;top:36px}#keys{display:none}#lights{margin-left:0}#clock{top:142px}#clock b{font-size:36px}#toast{top:30%}#done h2{font-size:60px}#credit{bottom:auto;top:118px;left:14px;right:auto}#bike{width:128vw}}
 </style>
 <!--ASSETS-->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
@@ -45,14 +62,17 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <body>
 <canvas id="view"></canvas>
 <div id="bike"><img id="cockpit" alt=""><b><span>0</span><small>km/h</small></b></div>
-<div id="hud"><div id="street"></div><canvas id="mini" width="264" height="264"></canvas><div id="keys"></div><div id="toast" role="status"></div></div>
+<div id="hud"><div id="street"></div><canvas id="mini" width="264" height="264"></canvas><div id="keys"></div><div id="clock"><b id="time">0:00.0</b><span id="gate"></span></div><div id="fuel" title="Sprint energy"><i></i></div><div id="pad"><button id="stop">Stop</button><button id="uturn">Turn</button><button id="fast">Hold to sprint</button></div><div id="toast" role="status"></div></div>
 <section id="intro">
   <h1>Ride the Gold Coast</h1>
-  <p>Fly in over the beach, land on a bike and ride wherever you like.</p>
-  <div class="row"><button id="go" disabled>Loading</button><span id="places" class="row"></span></div>
+  <p>Race the clock through eight arches, or just ride wherever you like.</p>
+  <div class="row"><button id="race" disabled>Start the timed ride</button><button id="go" disabled>Loading</button></div>
+  <p id="goal"></p>
+  <div class="row"><span id="places" class="row"></span><span id="lights" class="row"></span></div>
   <p id="src"></p>
 </section>
-<div id="big"><div><canvas></canvas><p>Click a spot to jump there. Click outside the map or press M to close.</p></div></div>
+<section id="done"><div><p id="medal"></p><h2></h2><p id="note"></p><div class="row"><button id="again">Ride again</button><button id="share">Share my time</button><button id="free">Just ride</button></div></div></section>
+<div id="big"><div><canvas></canvas><p>Pick a spot to jump there. Pick anywhere outside the map to close it.</p></div></div>
 <div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 <script type="module" src="game.js"></script>
 </body>

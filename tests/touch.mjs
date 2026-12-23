@@ -1,0 +1,17 @@
+/* Phone-sized run with real taps and drags, then every new button: node touch.mjs */
+import {createServer} from 'http';import {readFileSync,existsSync,mkdirSync} from 'fs';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
+const ROOT=fileURLToPath(new URL('..',import.meta.url));mkdirSync(ROOT+'tests/pictures',{recursive:true});
+const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':f.endsWith('json')?'application/json':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--ignore-gpu-blocklist',...(process.platform=='win32'?['--use-angle=d3d11']:[])]}),c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2}),p=await c.newPage(),cdp=await c.newCDPSession(p);
+p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&console.log(m.text().slice(0,300)));p.on('pageerror',e=>console.log('PAGE ERROR',e.stack.slice(0,400)));
+const pic=n=>p.screenshot({path:`${ROOT}tests/pictures/M_${n}.png`}),v=()=>p.evaluate(()=>({v:+game.bike.v.toFixed(1),h:+game.bike.h.toFixed(2),t:+(game.race?.t??-1).toFixed(1),mode:game.mode,race:!!game.race})),say=async n=>console.log(n,JSON.stringify(await v()));
+const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type=='touchEnd'?[]:[{x,y}]});
+await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#race').disabled,null,{timeout:90000});await p.waitForTimeout(800);await pic(0);
+await p.tap('#race');await p.waitForFunction(()=>game.mode=='ride'&&game.race.hold<=0,null,{timeout:30000});await p.waitForTimeout(3500);await say('pedals by itself');await pic(1);
+await touch('touchStart',200,450);await touch('touchMove',150,450);await p.waitForTimeout(700);await say('dragged left (h goes up)');await touch('touchEnd');
+await p.tap('#stop');await p.waitForTimeout(2500);await say('stop');await p.tap('#stop');await p.waitForTimeout(2500);await say('go');await p.tap('#uturn');await p.waitForTimeout(1200);await say('turned round');await p.tap('#uturn');await p.waitForTimeout(1200);
+const f=await p.locator('#fast').boundingBox();await touch('touchStart',f.x+30,f.y+20);await p.waitForTimeout(3000);await say('sprint');await touch('touchEnd');
+await p.evaluate(()=>{const r=game.race;r.g=7;r.i=r.run.gates[7]-3;const q=r.run.pts[r.i];Object.assign(game.bike,{x:q.x,z:q.z,h:q.h})});await p.waitForSelector('#done',{state:'visible',timeout:15000});await p.waitForTimeout(500);await pic(2);console.log((await p.innerText('#done')).replace(/\s+/g,' '));
+await p.tap('#again');await p.waitForTimeout(600);await say('ride again');await p.keyboard.press('l');await p.waitForTimeout(300);await p.keyboard.press('m');await p.waitForTimeout(400);await pic(3);await p.keyboard.press('m');
+await p.evaluate(()=>{const r=game.race;r.hold=0;r.g=7;r.i=r.run.gates[7]-3;const q=r.run.pts[r.i];Object.assign(game.bike,{x:q.x,z:q.z,h:q.h})});await p.waitForSelector('#done',{state:'visible',timeout:15000});await p.tap('#free');await p.waitForTimeout(400);await say('just ride');
+console.log('saved',await p.evaluate(()=>JSON.stringify({...localStorage}).slice(0,160)));await b.close();web.close();
