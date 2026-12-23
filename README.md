@@ -16,12 +16,18 @@ The first load of the real map can take up to a minute. With no map access, it u
 | R | turn around |
 | M | map |
 | B | bell |
+| T | start the timed ride |
+| L | change the light |
 | Q | picture quality |
 | Drag | look around |
 
 ## Online
 
-Cloudflare serves the `play/` folder, set up in `wrangler.jsonc`. Once the repo is linked in Cloudflare, every push to `main` updates the live game. Only `play/` is public, not the rest of the repo.
+Play it at https://greenway71.github.io/San-game/
+
+GitHub Pages serves the `play/` folder. Every push to `main` publishes it through `.github/workflows/publish.yml`. This needs Settings > Pages > Source set to GitHub Actions, once.
+
+`wrangler.jsonc` is for hosting the same folder on Cloudflare.
 
 ## What is where
 
