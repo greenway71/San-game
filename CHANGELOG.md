@@ -2,6 +2,12 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v8 - 23 December 2026
+Clearer streets, things that break, and surfers.
+- About two thirds fewer parked cars, less than half the people (and no more tight crowds), and far fewer trees, spaced well apart.
+- Cars knock over cafe tables, chairs and umbrellas, bins, seats, signs, lamp posts, tram poles, beach umbrellas and flags. They tumble or topple and stay where they land. Lamp posts, tram poles and seats are too heavy for a motorbike.
+- People surf at all three beaches: they paddle out, sit and wait, then ride a wave in.
+
 ## v7 - 23 December 2026
 The game is now an open-world street game called Glitter Strip.
 - You see your character from behind. Walk, run, jump, shove, and get into any car or onto any motorbike.

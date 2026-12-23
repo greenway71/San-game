@@ -66,17 +66,17 @@ function drawFolk(P,folk,ps,dt,cx,cz){
     const every=f.hero?1:!seen?4:D>85?2:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
       let A;if(f.mix>0){A=motion(PA,c,f.ph);if(f.mix<1){motion(PZ,PB.clips[f.idle],f.it);mixMotion(A,PZ,1-f.mix)}}else A=motion(PA,PB.clips[f.idle],f.it);
       if(f.act=='sit'){setD(A,4,.13,-.10,1);setD(A,5,.02,-1,.06);setD(A,6,-.16,-.10,1);setD(A,7,.0,-1,-.10);for(const k of[7,8,9,10])A[k*4]=A[k*4+1]=A[k*4+2]=0,A[k*4+3]=1;setD(A,0,.10,-.9,.30);setD(A,1,-.25,-.45,.9);setD(A,2,-.10,-.9,.30);setD(A,3,.25,-.45,.9)}
-      if(f.act=='moto')rideMoto(A,B);if(f.punch>0)swing(A,B,f.punch);
+      if(f.act=='moto')rideMoto(A,B);if(f.surfer)surfPose(f,A);if(f.punch>0)swing(A,B,f.punch);
       if(f.act=='lie'||f.act=='down'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
       if(f.phone){setD(A,2,-.05,-.95,.22);setD(A,3,.28,.42,.86);for(const[k,a]of[[3,.10],[4,.24]]){yq[0]=Math.sin(a);yq[1]=yq[2]=0;yq[3]=Math.cos(a);qm(tq,yq,0,A,k*4);A.set(tq,k*4)}}
       if(f.boardOn){setD(A,2,-.42,-.9,.02);setD(A,3,-.02,-.98,.18)}
-      let lk=0;if(D<9&&!f.phone&&f.act!='lie'&&f.act!='down'&&f.act!='moto'&&!f.hero){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
+      let lk=0;if(D<9&&!f.phone&&f.act!='lie'&&f.act!='down'&&f.act!='moto'&&!f.hero&&!f.surfer){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.act=='surf')lk=.9;else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
       pose(B,A,P.data,f.i*ROW*4,f.look,f.act=='moto'?0:f.clip==4&&f.mix>.5?flyBase(B,4)+A[PF-2]*0:null);P.dirty=true;
       if(f.phone){const p=BP[12];f.hand=[p[0]+.02,p[1]+B.leg*0+P.data[f.i*ROW*4+7]*0,p[2]+.10]}}
     const L=D<13?0:D<46?1:2,o=P.sets[f.who][L],k=n[f.who][L];if(k>=P.CAP[L])continue;n[f.who][L]++;
-    DM.position.set(f.x,f.y,f.z);DM.rotation.set(0,f.h,0);if(f.act=='moto')DM.rotation.set(f.rx||0,f.h,f.rz||0);DM.scale.setScalar(f.sz);if(f.act=='lie'||f.act=='down'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
+    DM.position.set(f.x,f.y,f.surfer?f.dz:f.z);DM.rotation.set(f.act=='paddle'?Math.PI/2:0,f.h,0);if(f.act=='moto')DM.rotation.set(f.rx||0,f.h,f.rz||0);DM.scale.setScalar(f.sz);if(f.act=='lie'||f.act=='down'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
     if(f.act=='lie'){if(nt<60){M4.compose(V3.set(f.x-Math.sin(f.h)*.86,f.y+.012,f.z-Math.cos(f.h)*.86),Q4.setFromAxisAngle(UP,f.h),S3.set(1,1,1));P.towel.setMatrixAt(nt,M4);P.towel.setColorAt(nt++,cc.set(TOPS[f.i%14]))}continue}
-    if(f.act!='sit'&&f.act!='moto')setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
+    if(f.act!='sit'&&f.act!='moto'&&!f.surfer)setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
     if(D<70){const a=f.i*ROW*4,d=P.data,at=(b,x,y,z)=>V3.set(d[a+b*12]*x+d[a+b*12+1]*y+d[a+b*12+2]*z+d[a+b*12+3],d[a+b*12+4]*x+d[a+b*12+5]*y+d[a+b*12+6]*z+d[a+b*12+7],d[a+b*12+8]*x+d[a+b*12+9]*y+d[a+b*12+10]*z+d[a+b*12+11]);
       if(f.act=='moto'&&nh<14){const j=B.j.head;at(4,j[0],j[1]+.105,j[2]+.012);HM.identity();for(let r=0;r<3;r++)for(let c=0;c<3;c++)HM.elements[c*4+r]=d[a+48+r*4+c];HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.helmet.setMatrixAt(nh,M4);P.helmet.setColorAt(nh++,cc.set(f.hero?CREW[f.n].ui:['#f2f2f0','#1c1f24','#b3231c','#2b61a8'][f.i%4]))}
       if(f.phone&&np<40){const j=B.j.rtip,w=B.j.rwr;at(12,lerp(w[0],j[0],.55),lerp(w[1],j[1],.55),lerp(w[2],j[2],.55)+.035);HM.makeRotationX(-.75);HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.phone.setMatrixAt(np++,M4)}

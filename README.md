@@ -50,7 +50,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -78,6 +78,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     cd tests && npm install
     node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
     node story.mjs broadbeach       # a robot plays the whole mission
+    node smash.mjs burleigh day     # drives into one of each breakable thing, watches the surfers
     node drive.mjs                  # real speed of the street game (opens a window)
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone
     node cars.mjs                   # pictures of every vehicle
@@ -103,6 +104,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - No guns, and the police stay in their cars.
 - Crashed cars slow down and stop working but do not bend.
+- Trees, planters, tram stops and lifeguard towers do not break. You cannot surf yourself.
 - The mission robot sometimes gets wedged between parked cars and has to reverse out.
 - Hands look stiff close up.
 - Two cars can very briefly overlap, and people sometimes stand close to the tram.
