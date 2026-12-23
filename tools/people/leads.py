@@ -107,7 +107,16 @@ def build(name):
 # ---------- layers ----------
 def island():
     """which piece of the picture sheet a face belongs to: 0 skin, 1 head, -1 hidden insides"""
-    c=VT[F0['body'][...,1]].mean(1);r=np.zeros(len(c),int);r[(c[:,0]>.636)&(c[:,1]>.145)]=1;hd=SW[F0['body'][...,0]][...,4].mean(1)>.6;r[(c[:,0]>.75)&(c[:,1]<.145)]=-1;r[(c[:,0]<.156)&(c[:,1]>.54)&(c[:,1]<.64)&hd]=-1;return r
+    F=F0['body'][...,1];g_=np.arange(len(VT))   # pieces that hang together on the sheet
+    while 1:
+        m=g_[F].min(1);n_=g_.copy();np.minimum.at(n_,F.ravel(),np.repeat(m,3));n_=n_[n_]
+        if (n_==g_).all():break
+        g_=n_
+    c=VT[F].mean(1);k=g_[F[:,0]];r=np.zeros(len(c),int)
+    for q in np.unique(k):
+        o=k==q;m=c[o].mean(0)
+        if m[0]>.70 and m[1]>.3 and o.sum()>800:r[o]=1
+    hd=SW[F0['body'][...,0]][...,4].mean(1)>.6;r[(c[:,0]>.75)&(c[:,1]<.145)]=-1;r[(c[:,0]<.156)&(c[:,1]>.54)&(c[:,1]<.64)&hd]=-1;return r
 ISL=island();EAR=np.array([[.845,1-.375],[.845,1-.657]])
 VUV=np.zeros((13380,2));VUV[F0['body'][...,0].ravel()]=VT[F0['body'][...,1].ravel()];HEADV=np.zeros(13380,bool);HEADV[F0['body'][ISL==1][...,0].ravel()]=True
 def head_uv(t):return np.stack([(t[...,0]-.638)/.360,(t[...,1]-.146)/.675],-1)*np.array([1,.985])   # the head gets a sheet of its own
@@ -195,7 +204,7 @@ def dress(name):
         for s_,e in(('l',1),('r',-1)):
             q=F_&(x*e>0)&(y<J['lan'][1]);an,te=J[s_+'an'],J[s_+'te'];z0,z1=z[q].min()-.008,z[q].max()+.012;ya=J['lan'][1]+.012;cx=lambda zz:np.interp(zz,[z0,z1],[an[0]-(te[0]-an[0])*.35,te[0]*1.0-e*.004]);wd=.050 if name=='marco' else .042;R=[];ww=[]
             for i in range(RN):
-                t=.5-.5*np.cos(np.pi*i/(RN-1));zz=z0+t*(z1-z0);W_=wd*np.interp(t,[0,.03,.12,.35,.68,.85,.95,1],[.28,.58,.80,.84,1.02,.92,.64,.25]);hh=ya*np.interp(t,[0,.04,.16,.34,.46,.62,.82,.94,1],[.80,1.12,1.22,1.15,.98,.76,.58,.46,.25])
+                t=.5-.5*np.cos(np.pi*i/(RN-1));zz=z0+t*(z1-z0);W_=wd*np.interp(t,[0,.03,.12,.35,.68,.85,.95,1],[.28,.58,.80,.84,1.02,.92,.64,.25]);hh=ya*np.interp(t,[0,.04,.16,.34,.46,.62,.82,.94,1],[.72,.92,.98,.97,.90,.74,.57,.46,.25])
                 for k_ in range(KN):
                     a_=2*np.pi*k_/KN;c_,q_=np.cos(a_),np.sin(a_);R.append([cx(zz)+np.sign(c_)*abs(c_)**.6*W_*(1.04 if q_<-.05 else 1),0 if q_<-.35 else .020 if q_<-.05 else .020+(hh-.020)*max(0,q_)**.75,zz]);w1=np.zeros(21);tw=np.clip((zz-J[s_+'ba'][2]+.012)/.03,0,1);w1[bi[s_+'foot']]=1-tw;w1[bi[s_+'toe']]=tw;ww.append(w1)
             P.setdefault('more',[]).append((np.array(R).reshape(RN,KN,3),np.array(ww).reshape(RN,KN,21),None,3))
@@ -278,3 +287,70 @@ def clay(P,name):
 if __name__=='__main__' and sys.argv[1]=='shape':
     for n in sys.argv[2:] or CAST:
         P=dress(n);pickle.dump(P,open(os.environ.get('TEMP','/tmp')+f'/lead_{n}.pkl','wb'));print(n,len(P['p']),'points',len(P['f']),'faces');clay(P,n)
+
+# ---------- painting: the pictures go onto the body ----------
+def fgmask(im):
+    bg=np.median(np.concatenate([im[:30].reshape(-1,3),im[-6:].reshape(-1,3)]),0);return cv2.morphologyEx((np.abs(im.astype(int)-bg).max(2)>20).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)))
+def fill(c,w):
+    """spread the known colours into the gaps, coarse to fine"""
+    if min(w.shape)<4:return c/np.maximum(w,1e-6)[...,None]
+    h=cv2.resize(c,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA);hw=cv2.resize(w,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA);g_=cv2.resize(fill(h,hw),(w.shape[1],w.shape[0]),interpolation=cv2.INTER_LINEAR);k=np.clip(w,0,1)[...,None];return np.where(w[...,None]>1e-4,c/np.maximum(w,1e-6)[...,None],0)*k+g_*(1-k)
+def sheet(P,name):return np.where((P['fpart']==2)&(name!='kai'),0,np.where(np.isin(P['fpart'],[1,2,3]),2,np.where(np.isin(P['fpart'],[4,6]),3,P['isl'].clip(0,1))))
+def bake(P,name,N=1024):
+    Q=sheets(P);PIC={k:cv2.imread(f'{ART}{name}_{k}.png') for k in('body','head')};CL={k:cv2.imread(f'{ART}{name}_{k}_clay.png') for k in('body','head')};V={}
+    for k,q in Q.items():   # what each view can see, and a small correction so the picture sits exactly on the shape
+        x0,y0,wd,ht=q[4:8];pic=PIC[q[0]][y0:y0+ht,x0:x0+wd];U,z=project(P['p'],q);d=np.array(DIR[q[1]],float);pf=P['p'][P['f']];FR=np.nonzero(np.cross(pf[:,1]-pf[:,0],pf[:,2]-pf[:,0])@d>-1e-7)[0];tri,_,zb=raster(U,P['f'][FR],wd,ht,z)
+        a=(tri>=0).astype(np.uint8);b=fgmask(PIC[q[0]])[y0:y0+ht,x0:x0+wd]|((tri>=0)&(P['fpart'][FR][tri]==3)).astype(np.uint8);M=np.float32([[1,0,0],[0,1,0]])
+        if k!='ht':
+            try:_,M=cv2.findTransformECC(cv2.GaussianBlur(a*255,(0,0),5),cv2.GaussianBlur(b*255,(0,0),5),M,cv2.MOTION_AFFINE,(3,60,1e-5),None,5)
+            except cv2.error:print(name,k,'no fit')
+        pic=cv2.warpAffine(pic,M,(wd,ht),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE);b=cv2.warpAffine(b,M,(wd,ht),flags=cv2.INTER_NEAREST|cv2.WARP_INVERSE_MAP);R=5 if q[0]=='body' else 9;print(name,k,'fit',round(float((a&b).sum()/(a|b).sum()),3),'shift',M[:,2].round(1).tolist())
+        V[k]=(pic.astype(np.float32),cv2.erode(a&b,np.ones((R,R)),borderValue=1).astype(np.float32),np.where(tri>=0,zb,-9).astype(np.float32),cv2.dilate(np.where(tri>=0,zb,-9).astype(np.float32),np.ones((5,5))))
+    out=[];neck=P['J']['neck'][1];SH=sheet(P,name)
+    for sh in range(4):   # skin of the body, skin of the head, clothes, hair
+        I=np.nonzero(SH==sh)[0];I=I[np.argsort(P['fpart'][I]==0,kind='stable')];uv=P['uv'][I].copy();uv[...,1]=1-uv[...,1];tri,bc,_=raster(uv*N,P['f'][I],N,N);o=tri>=0;f=I[tri[o]];F=P['f'][f];B_=bc[o][...,None];p=(P['p'][F]*B_).sum(1);n=unit((P['n'][F]*B_).sum(1));part=P['fpart'][f];C=np.zeros((len(p),3),np.float32);S=np.zeros(len(p),np.float32)
+        for k,q in Q.items():
+            pic,ok,_,zm=V[k];d=np.array(DIR[q[1]],float)
+            for mir in((1,-1) if q[1]=='side' else (1,)):
+                pp=p*np.array([mir,1,1]);nn_=n*np.array([mir,1,1]);u,z=project(pp,q);mx,my=(u[:,0]-.5).astype(np.float32)[None],(u[:,1]-.5).astype(np.float32)[None];sm_=lambda im,fl=cv2.INTER_LINEAR:cv2.remap(im,mx[:, :30000],my[:, :30000],fl,borderMode=cv2.BORDER_CONSTANT) if mx.shape[1]<=30000 else np.concatenate([cv2.remap(im,mx[:,i:i+30000],my[:,i:i+30000],fl,borderMode=cv2.BORDER_CONSTANT) for i in range(0,mx.shape[1],30000)],1)
+                face=nn_@d;see=(z>sm_(zm)[0]-.012-.02*(1-np.clip(face,0,1)))*sm_(ok)[0];w=np.clip(face-.12,0,1)**(4 if q[1]!='top' else 7)*see
+                if q[0]=='head':w=w*sm(neck-.01,neck+.035,p[:,1])*40
+                if q[0]=='head' and q[1]=='front':w=w*(1+3*(part==0))   # the face comes from the front picture
+                if q[1]=='top':w=w*(part==4)*.6
+                w=np.where(np.isin(part,[3]) & (q[1]=='side'),w*2,w)
+                cc=sm_(pic,cv2.INTER_CUBIC)[0];b_,g_,r_=cc.T.astype(float);top=(r_>g_+55) if name=='jess' else (r_>b_+75)&(g_>b_+45)&(g_>r_*.62)   # shirt colours only on the shirt
+                if name!='kai':w=np.where((part==1)&~top|(part==2)&(top if name=='jess' else (r_>b_+75)&(r_>130)),0,w)
+                C+=cc*w[:,None].astype(np.float32);S+=w.astype(np.float32)
+        img=np.zeros((N,N,3),np.float32)
+        lab=np.full((N,N),-1);lab[o]=part;CC=np.zeros((N,N,3),np.float32);SS=np.zeros((N,N),np.float32);k_=np.clip(S/.004,0,1);CC[o]=C/np.maximum(S,1e-6)[:,None]*k_[:,None];SS[o]=k_
+        done=np.zeros((N,N),np.float32)
+        for t in np.unique(part):   # gaps are filled from the same material only
+            m=lab==t;r=fill(CC*m[...,None],SS*m);e=(cv2.dilate(m.astype(np.uint8),np.ones((9,9)))>0)&((lab<0)|m);img[e&((done==0)|m)]=r[e&((done==0)|m)];done[e]=1
+        q0=fill(img*(done>0)[...,None],(done>0).astype(np.float32));img=np.where((done>0)[...,None],img,q0)
+        if sh==1:   # eyeballs
+            col=EYES[name];yy,xx=np.mgrid[0:N,0:N]+.5
+            for cy in(.93,.07):
+                dx,dy=(xx/N-.90)/.055,((1-yy/N)-cy)/.055-.035;r=np.hypot(dx,dy);a=np.arctan2(dy,dx);w0=np.array([172,184,196.])-np.array([40,52,30.])*np.clip(r-.45,0,1)[...,None];w0=w0*(1-.32*sm(.05,.6,dy))[...,None];ir=np.array(col,float)*(.75+.35*np.sin(a*23)[...,None]*.25+.45*g(r,.24,.10)[...,None]);ir=ir*(1-.6*sm(.38,.50,r))[...,None]*(1-.25*sm(.0,.4,dy))[...,None]
+                e=w0*sm(.46,.53,r)[...,None]+ir*(1-sm(.46,.53,r))[...,None];e*=(sm(.18,.23,r)*.93+.07)[...,None];e+=np.array([215,215,215.])*(np.exp(-((dx+.14)**2+(dy-.17)**2)/.0045))[...,None];b_=r<1.12;img[b_]=e[b_]
+        out.append(np.clip(img,0,255).astype(np.uint8))
+    return out
+EYES={'kai':(52,82,92),'jess':(112,108,78),'marco':(30,46,70)}
+def cluster(p,uv,n,w,isl,part,F,cell):
+    """a lighter copy for further away"""
+    key=np.c_[np.floor(p/cell).astype(int),np.floor(uv*np.array([4,1])*(9 if cell<.04 else 5)).astype(int),isl,part];_,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();m=len(ix);c=np.bincount(inv,minlength=m)[:,None];cen=np.stack([np.bincount(inv,p[:,i],m) for i in range(3)],1)/c;d=((p-cen[inv])**2).sum(1);o=np.lexsort((d,inv));pick=o[np.r_[True,inv[o][1:]!=inv[o][:-1]]];f=inv[F];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];_,u=np.unique(np.sort(f,1),axis=0,return_index=True);f=f[u];q,r=np.unique(f,return_inverse=True);pick=pick[q];nn=np.stack([np.bincount(inv,n[:,i],m) for i in range(3)],1)[q];return p[pick],uv[pick],unit(nn),w[pick],r.reshape(-1,3)
+if __name__=='__main__' and sys.argv[1]=='paint':   # one at a time: python leads.py paint kai
+    for n in sys.argv[2:]:
+        P=pickle.load(open(os.environ.get('TEMP','/tmp')+f'/lead_{n}.pkl','rb'))
+        for im,e in zip(bake(P,n),('','_h','_c','_t')):cv2.imwrite(A+f'p_{n}{e}.webp',im,[cv2.IMWRITE_WEBP_QUALITY,90])
+if __name__=='__main__' and sys.argv[1]=='pack':   # after all three are painted
+    js=json.load(open(D));raw=open(A+'people.bin','rb').read();base=[c for c in js['c'] if c['n'] not in CAST];buf=bytearray(raw[:max(o[7]+o[1]*2 for c in base for o in c['l'])]);new=[]
+    def put(a):
+        while len(buf)%4:buf.append(0)
+        o=len(buf);buf.extend(a.tobytes());return o
+    for n in CAST:
+        P=pickle.load(open(os.environ.get('TEMP','/tmp')+f'/lead_{n}.pkl','rb'));c=P['f'].ravel();uv=P['uv'].reshape(-1,2).copy();uv[:,1]=1-uv[:,1];s=np.repeat(sheet(P,n),3);uv[:,0]=(np.clip(uv[:,0],.002,.998)+s)/4;_,ix,inv=np.unique(np.c_[c,np.round(uv*16384).astype(int)],axis=0,return_index=True,return_inverse=True);v=c[ix];p,nn,w,t,part=P['p'][v],P['n'][v],P['w'][v],uv[ix],P['part'][v];F=inv.reshape(-1,3);L=[]
+        for q in((p,t,nn,w,F),cluster(p,t,nn,w,s[ix],part,F,.022),cluster(p,t,nn,w,s[ix],part,F,.05)):
+            p_,t_,n_,w_,f_=q;k=np.argsort(-w_,1)[:,:4];ww=np.take_along_axis(w_,k,1);ww=np.round(ww/ww.sum(1,keepdims=True)*255).astype(int);ww[:,0]+=255-ww.sum(1)
+            L.append([len(p_),f_.size,put(np.clip(p_*1e4,-32767,32767).round().astype('<i2')),put(np.clip(n_*127,-127,127).round().astype('i1')),put((np.clip(t_,0,1)*65535).round().astype('<u2')),put(k.astype('u1')),put(ww.astype('u1')),put(f_.ravel().astype('<u2'))])
+        J={a:[round(float(x),4) for x in b] for a,b in P['J'].items() if a!='eye'};new.append(dict(n=n,j=J,l=L,r=[0,0]));print(n,[(l[0],l[1]//3) for l in L])
+    js['c']=base+new;js['t']=[c['n'] for c in base]+[x for n in CAST for x in(n,n+'_h',n+'_c',n+'_t')];open(A+'people.bin','wb').write(buf);json.dump(js,open(D,'w'),separators=(',',':'));print(len(buf)//1024,'KB bodies')

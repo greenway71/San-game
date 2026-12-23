@@ -2,7 +2,7 @@
 const CREW=[
   {name:'Kai',who:10,size:1.03,job:'Surfer. Fastest on a motorbike',top:null,legs:null,run:1.12,bike:1.12,car:1,tough:1,ui:'#2ec4b6'},
   {name:'Jess',who:11,size:1.02,job:'Street racer. Best behind the wheel',top:null,legs:null,run:1,bike:1,car:1.14,tough:1,ui:'#ff5a36'},
-  {name:'Marco',who:12,size:1.05,job:'Mechanic. Hard to knock down',top:'#d9a441',legs:'#2b3240',run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
+  {name:'Marco',who:12,size:1.05,job:'Mechanic. Hard to knock down',top:null,legs:null,run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
 const street={on:false,i:2,yaw:0,pit:.16,still:0,cash:0,stars:0,hid:0,bust:0,cops:[],out:null,swap:null,way:null,gps:null,gpsT:0,shake:0,rude:0,near:null,zoom:1,cam:null,dist:4,crash:0};
 const me=()=>life.heroes[street.i],stick={x:0,y:0,gas:0,brake:0,run:0},spd2=v=>Math.hypot(v.vx||0,v.vz||0);
 

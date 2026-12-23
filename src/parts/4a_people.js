@@ -5,8 +5,8 @@ let PB=null;
 /* read the bodies straight out of the page: no network request, so previews that block requests still work */
 async function unpack(n){const a=asset(n);if(!a.startsWith('data:'))return(await fetch(a)).arrayBuffer();const b=atob(a.slice(a.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 async function loadPeople(){
-  const n=PPL.c.length,s=innerWidth<700||R.capabilities.maxTextureSize<8192?512:1024,[bin,mask,...im]=await Promise.all([unpack('people.bin'),img('p_mask.png'),...PPL.c.map(c=>img('p_'+c.n+'.webp'))]);
-  const d=new Uint8Array(s*s*4*n);im.forEach((a,i)=>d.set(pix(a,s,s),i*s*s*4));TEX.ppl=arr(d,s,n,true);TEX.pplM=arr(pix(mask),256,n,false);TEX.ppl.wrapS=TEX.ppl.wrapT=TEX.pplM.wrapS=TEX.pplM.wrapT=T.ClampToEdgeWrapping;
+  const n=PPL.c.length,s=innerWidth<700||R.capabilities.maxTextureSize<8192?512:1024,[bin,mask,...im]=await Promise.all([unpack('people.bin'),img('p_mask.png'),...PPL.t.map(n=>img('p_'+n+'.webp'))]);
+  const d=new Uint8Array(s*s*4*PPL.t.length);im.forEach((a,i)=>d.set(pix(a,s,s),i*s*s*4));TEX.ppl=arr(d,s,PPL.t.length,true);TEX.pplM=arr(pix(mask),256,n,false);TEX.ppl.wrapS=TEX.ppl.wrapT=TEX.pplM.wrapS=TEX.pplM.wrapT=T.ClampToEdgeWrapping;
   const V=(j,a,b)=>[j[b][0]-j[a][0],j[b][1]-j[a][1],j[b][2]-j[a][2]],len=a=>Math.hypot(...a),SEG=[['lsh','lel'],['lel','lwr'],['rsh','rel'],['rel','rwr'],['lhip','lkn'],['lkn','lan'],['rhip','rkn'],['rkn','ran']];
   const bodies=PPL.c.map(c=>({n:c.n,j:c.j,r:c.r,f:/active|linen|yellow|coral|guard|jess/.test(c.n),wide:{hat:.15,cap:.10,surfer:.07,kai:.125,marco:.15,jess:.075}[c.n]||.055,leg:len(V(c.j,'lhip','lkn'))+len(V(c.j,'lkn','lan')),seg:SEG.map(([a,b])=>{const v=V(c.j,a,b),l=len(v);return v.map(x=>x/l)}),low:{},
     lods:c.l.map(([nv,ni,p,nm,u,b,w,ix])=>{const g=new T.InstancedBufferGeometry(),f=(k,A,o,q,z)=>g.setAttribute(k,new T.BufferAttribute(new A(bin,o,nv*q),q,z));f('position',Int16Array,p,3,false);f('normal',Int8Array,nm,3,true);f('puv',Uint16Array,u,2,true);f('bi',Uint8Array,b,4,false);f('bw',Uint8Array,w,4,true);g.setIndex(new T.BufferAttribute(new Uint16Array(bin,ix,ni),1));return g})}));
@@ -17,7 +17,8 @@ const SKIN=`attribute float rig;attribute vec4 bi,bw;attribute vec2 puv;uniform 
 function makePeople(){
   const u={uBones:{value:null},uPpl:{value:TEX.ppl},uMsk:{value:TEX.pplM}},V='{mat4x3 m=bone(0);transformed=m*vec4(position*1e-4,1.);objectNormal=normalize(mat3(m)*normal);int y=int(rig+.5);vTA=texelFetch(uBones,ivec2(63,y),0);vTB=texelFetch(uBones,ivec2(64,y),0).rgb;vPU=puv;}';
   MAT.folk=patch(new T.MeshStandardMaterial({roughness:.8}),{mover:'.16',uniforms:u,vpars:SKIN,vert:V,pars:'uniform mediump sampler2DArray uPpl,uMsk;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB;',color:`
-    float L=floor(vTA.a+.5);vec3 c=texture(uPpl,vec3(vPU,L),-.7).rgb;vec2 k=smoothstep(.35,.75,texture(uMsk,vec3(vPU,L)).rg);float l=lum(c);
+    float L=floor(vTA.a+.5),hd=floor(vPU.x*4.);vec3 pu=L>9.5?vec3(vPU.x*4.-hd,vPU.y,L*4.-30.+hd):vec3(vPU,L);   /* the three leads have four sheets each: body, head, clothes, hair */
+    vec3 c=texture(uPpl,pu,-.7).rgb;vec2 k=smoothstep(.35,.75,texture(uMsk,vec3(vPU,L)).rg);float l=lum(c);
     if(vTA.x>=0.)c=mix(c,vTA.rgb*l,k.x);if(vTB.x>=0.)c=mix(c,vTB*l,k.y);diffuseColor.rgb=min(c,vec3(.92));R0=.78;WN=normalize(vWN);`});MAT.folk.userData.u=u;
   MAT.folkDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});MAT.folkDepth.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=SKIN+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=bone(0)*vec4(position*1e-4,1.);')};
 }
