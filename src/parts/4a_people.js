@@ -2,8 +2,10 @@
 const PPL=/*PEOPLE*/{},NBONE=21,ROW=NBONE*3+2,PQ=11,PD=8,PF=PQ*4+PD*3+3;   // each motion frame: 11 joint turns, 8 limb directions, hip position
 const TOPS=['#f4f4f0','#1f2933','#2f4b6e','#b23a33','#dfe3e2','#5f7f6a','#e5b64a','#7a93ad','#c98f7a','#3c3c40','#9a5b7c','#efe3cf','#3f8f95','#e98a6a'],PANTS=['#2b3240','#22242a','#5b6b80','#a89a80','#e4ded0','#4c5a48','#7b7f86','#39506e'],BOARD=['#f6f4ec','#f3d9a2','#bfe0e4','#f6f4ec','#e9725a','#f2f2f2'];
 let PB=null;
+/* read the bodies straight out of the page: no network request, so previews that block requests still work */
+async function unpack(n){const a=asset(n);if(!a.startsWith('data:'))return(await fetch(a)).arrayBuffer();const b=atob(a.slice(a.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 async function loadPeople(){
-  const n=PPL.c.length,s=innerWidth<700||R.capabilities.maxTextureSize<8192?512:1024,[bin,mask,...im]=await Promise.all([fetch(asset('people.bin')).then(r=>r.arrayBuffer()),img('p_mask.png'),...PPL.c.map(c=>img('p_'+c.n+'.webp'))]);
+  const n=PPL.c.length,s=innerWidth<700||R.capabilities.maxTextureSize<8192?512:1024,[bin,mask,...im]=await Promise.all([unpack('people.bin'),img('p_mask.png'),...PPL.c.map(c=>img('p_'+c.n+'.webp'))]);
   const d=new Uint8Array(s*s*4*n);im.forEach((a,i)=>d.set(pix(a,s,s),i*s*s*4));TEX.ppl=arr(d,s,n,true);TEX.pplM=arr(pix(mask),256,n,false);TEX.ppl.wrapS=TEX.ppl.wrapT=TEX.pplM.wrapS=TEX.pplM.wrapT=T.ClampToEdgeWrapping;
   const V=(j,a,b)=>[j[b][0]-j[a][0],j[b][1]-j[a][1],j[b][2]-j[a][2]],len=a=>Math.hypot(...a),SEG=[['lsh','lel'],['lel','lwr'],['rsh','rel'],['rel','rwr'],['lhip','lkn'],['lkn','lan'],['rhip','rkn'],['rkn','ran']];
   const bodies=PPL.c.map(c=>({n:c.n,j:c.j,r:c.r,f:/active|linen|yellow|coral|guard/.test(c.n),wide:{hat:.15,cap:.10,surfer:.07}[c.n]||.055,leg:len(V(c.j,'lhip','lkn'))+len(V(c.j,'lkn','lan')),seg:SEG.map(([a,b])=>{const v=V(c.j,a,b),l=len(v);return v.map(x=>x/l)}),low:{},
