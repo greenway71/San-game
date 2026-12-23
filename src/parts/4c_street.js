@@ -1,9 +1,9 @@
 /* ===== 4c. ON THE STREET: three characters, walking, driving, crashes, police. The player is seen from behind. ===== */
 const CREW=[
-  {name:'Kai',who:8,job:'Surfer. Fastest on a motorbike',top:'#1f8a8c',legs:'#22303f',run:1.12,bike:1.12,car:1,tough:1,ui:'#2ec4b6'},
-  {name:'Jess',who:1,job:'Street racer. Best behind the wheel',top:null,legs:null,run:1,bike:1,car:1.14,tough:1,ui:'#ff5a36'},
-  {name:'Marco',who:6,job:'Mechanic. Hard to knock down',top:'#d9a441',legs:'#2b3240',run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
-const street={on:false,i:2,yaw:0,pit:.16,still:0,cash:0,stars:0,hid:0,bust:0,cops:[],out:null,swap:null,way:null,gps:null,gpsT:0,shake:0,near:null,zoom:1,cam:null,dist:4,crash:0};
+  {name:'Kai',who:10,size:1.03,job:'Surfer. Fastest on a motorbike',top:null,legs:null,run:1.12,bike:1.12,car:1,tough:1,ui:'#2ec4b6'},
+  {name:'Jess',who:11,size:1.02,job:'Street racer. Best behind the wheel',top:null,legs:null,run:1,bike:1,car:1.14,tough:1,ui:'#ff5a36'},
+  {name:'Marco',who:12,size:1.05,job:'Mechanic. Hard to knock down',top:'#d9a441',legs:'#2b3240',run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
+const street={on:false,i:2,yaw:0,pit:.16,still:0,cash:0,stars:0,hid:0,bust:0,cops:[],out:null,swap:null,way:null,gps:null,gpsT:0,shake:0,rude:0,near:null,zoom:1,cam:null,dist:4,crash:0};
 const me=()=>life.heroes[street.i],stick={x:0,y:0,gas:0,brake:0,run:0},spd2=v=>Math.hypot(v.vx||0,v.vz||0);
 
 /* ---- finding the way: one road network for the map line, the police and the mission ---- */
@@ -33,7 +33,7 @@ function spotNear(x,z,lo,hi,seed=1,want){const L=[];for(const r of W.roads){if(r
   L.sort((a,b)=>b.q-a.q);return L[0]||(hi<4000?spotNear(x,z,lo*.5,hi*1.6+40,seed,want):null)}
 
 /* ---- the cast ---- */
-function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:1,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+63*4,B=PB.bodies[k.who];
+function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:k.size,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+63*4,B=PB.bodies[k.who];
     const set=(q,col,ref)=>{if(!col||!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};set(o,k.top,B.r[0]);pm.data[o+3]=k.who;set(o+4,k.legs,B.r[1]);return f});
   const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});return{H,riders}}
 /* bend an arm or leg so that the hand or foot reaches a point */
@@ -138,18 +138,18 @@ function playerStep(dt){
   if(U.t.value-p.hurt>5&&p.hp<100)p.hp=Math.min(100,p.hp+7*dt);
   const go=(press('KeyW')||press('ArrowUp'))-(press('KeyS')||press('ArrowDown')),sd=(press('KeyA')||press('ArrowLeft'))-(press('KeyD')||press('ArrowRight')),frozen=s.out||story.freeze;
   if(p.car){const v=p.car;let I=frozen?{on:1,t:0,b:Math.abs(v.v)>.4?1:0,s:0}:{on:1,t:Math.max(go,stick.gas,0),b:Math.max(-go,stick.brake,0),s:clamp(sd-stick.x,-1,1),hand:!!keys.Space};if(s.bot&&!frozen)I=s.bot(v,dt)||I;
-    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=light=='day'?.15:1;if(hit>3.5){s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down'}}
+    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=light=='day'?.15:1;if(hit>3.5){s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down';p.fx=v.vx*.5;p.fz=v.vz*.5}}
     if(v.hp<=0&&!v.told){v.told=1;toast('This one is wrecked','Find another ride')}
     if(p.car){p.x=v.x;p.z=v.z;p.h=v.h;p.hide=!KINDS[v.kind].moto;if(!p.hide){sit(p,v)}mow(v)}
     s.near=null}
   else{
-    let mx=0,mz=0,want=0;if(p.down>0){p.down-=dt;p.act='down';if(p.down<=0)p.act='stand'}
+    let mx=0,mz=0,want=0;if(p.down>0){p.down-=dt;p.act='down';if(p.fx||p.fz){const q=Math.exp(-3*dt),X=p.x+p.fx*dt,Z=p.z+p.fz*dt;if(!W.inside(X,Z)&&!deep(X,Z)){p.x=X;p.z=Z}p.fx*=q;p.fz*=q}if(p.down<=0){p.act='stand';p.fx=p.fz=0}}
     else if(!frozen){const f=go-stick.y,l=sd-stick.x,m=Math.min(1,Math.hypot(f,l));if(m>.08){const a=s.yaw+Math.atan2(l,f);mx=Math.sin(a);mz=Math.cos(a);want=(keys.ShiftLeft||keys.ShiftRight||stick.run?6.3:m>.75?3.3:1.7)*c.run}if(s.bot){const b=s.bot(p,dt);if(b){mx=b[0];mz=b[1];want=b[2]}}if(keys.Space&&p.air<=0&&!p.held){p.vy=4.3;p.air=.001;p.held=1}if(!keys.Space)p.held=0}
     p.go=lerp(p.go,want,Math.min(1,dt*(want>p.go?6:9)));if(p.go<.05)p.go=0;if(want){p.h=turn(p.h,Math.atan2(mx,mz),Math.min(1,dt*11))}
-    const vx=Math.sin(p.h)*p.go,vz=Math.cos(p.h)*p.go,ox=p.x,oz=p.z;p.x+=vx*dt;p.z+=vz*dt;for(let q=0;q<2;q++){walls(p.x,p.z,.32,(nx,nz,d)=>{d=Math.min(d,.8);p.x+=nx*d;p.z+=nz*d});carsNear(p.x,p.z,5,(u,kind)=>{if(u.gone)return;for(const[o,r]of circles(u)){const ax=p.x-u.x-Math.sin(u.h)*o,az=p.z-u.z-Math.cos(u.h)*o,d=Math.hypot(ax,az)||.01,R0=r+.26;if(d<R0&&p.air<.9){p.x+=ax/d*(R0-d);p.z+=az/d*(R0-d);const cv=kind==1?u.v:spd2(u);if(q==0&&cv>5&&p.down<=0){p.down=2;p.act='down';hurt(cv*2.6);sfx('crash',cv*.6)}}}})}if(deep(p.x,p.z)){p.x=ox;p.z=oz;p.go*=.5}
+    const vx=Math.sin(p.h)*p.go,vz=Math.cos(p.h)*p.go,ox=p.x,oz=p.z;p.x+=vx*dt;p.z+=vz*dt;for(let q=0;q<2;q++){walls(p.x,p.z,.32,(nx,nz,d)=>{d=Math.min(d,.8);p.x+=nx*d;p.z+=nz*d});carsNear(p.x,p.z,5,(u,kind)=>{if(u.gone)return;for(const[o,r]of circles(u)){const ax=p.x-u.x-Math.sin(u.h)*o,az=p.z-u.z-Math.cos(u.h)*o,d=Math.hypot(ax,az)||.01,R0=r+.26;if(d<R0&&p.air<.9){p.x+=ax/d*(R0-d);p.z+=az/d*(R0-d);const cv=kind==1?u.v:spd2(u);if(q==0&&cv>5&&p.down<=0){p.down=1.6+Math.min(1.6,cv*.08);p.act='down';p.go=0;p.fx=Math.sin(u.h)*cv*.55+ax/d*2;p.fz=Math.cos(u.h)*cv*.55+az/d*2;hurt(cv*2.6);sfx('crash',cv*.6)}}}})}if(deep(p.x,p.z)){p.x=ox;p.z=oz;p.go*=.5}
     p.gy=lerp(p.gy??0,ground(p.x,p.z),Math.min(1,dt*13));if(p.air>0||p.vy>0){p.vy-=12.5*dt;p.air+=p.vy*dt;if(p.air<=0){p.air=0;p.vy=0}}p.y=p.gy+p.air;if(p.punch>0)p.punch-=dt;s.near=p.down>0?null:nearestRide(p)}
   Object.assign(bike,{x:p.x,z:p.z,h:p.car?p.car.h:p.h,v:p.car?p.car.v:p.go});
-  for(const f of life.heroes)if(f!=p&&!f.car){f.go=0;if(f.act=='down')f.act='stand';f.gy=ground(f.x,f.z);f.y=f.gy}
+  for(const f of life.heroes)if(f!=p&&!f.car){f.go=0;if(f.down>0){f.down-=dt;const q=Math.exp(-3*dt),X=f.x+(f.fx||0)*dt,Z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!W.inside(X,Z)){f.x=X;f.z=Z}}if(f.act=='down'&&!(f.down>0))f.act='stand';f.gy=ground(f.x,f.z);f.y=f.gy}
   for(const v of life.extraCars)if(!v.driver)loose(v,dt);const E=life.extraCars;for(let i=E.length-1;i>=0;i--){const v=E[i];if(v.gone||!v.own&&!v.keep&&!v.driver&&Math.hypot(v.x-bike.x,v.z-bike.z)>(E.length>24?60:240)&&!inView(v.x,v.z,bike.x,bike.z)){if(v!=p.car)E.splice(i,1)}}
   police(dt);if(!race){for(const o of W.finds)if(!o.got&&Math.hypot(o.sx-bike.x,o.sz-bike.z)<11){o.got=true;s.cash+=250;const n=W.finds.filter(f=>f.got).length;toast(o.name+'  +$250',`Landmark ${n} of ${W.finds.length}`);ring()}}}
 const sit=(f,v)=>{f.act='moto';f.rz=v.rz;f.rx=v.rx;f.h=v.h;f.x=v.x+Math.sin(v.h)*SEATZ;f.z=v.z+Math.cos(v.h)*SEATZ;f.y=v.y+SEATY;f.go=0};

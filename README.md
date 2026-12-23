@@ -50,7 +50,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4d_story` mission, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -69,6 +69,7 @@ Only needed when changing the art or people:
     python3 tools/people/loops.py
     python3 tools/people/people.py
     python3 tools/people/pack.py
+    python3 tools/people/heroes.py   # sculpts the three characters, can be run on its own
     python3 build.py
 
 ## Test
@@ -79,6 +80,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
     node story.mjs broadbeach       # a robot plays the whole mission
     node smash.mjs burleigh day     # drives into one of each breakable thing, watches the surfers
+    node bump.mjs broadbeach        # walks, runs and drives into people
+    node hero.mjs                   # close pictures of the three characters
     node drive.mjs                  # real speed of the street game (opens a window)
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone
     node cars.mjs                   # pictures of every vehicle

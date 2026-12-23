@@ -83,7 +83,7 @@ function live(dt,cx,cz){
         if(onRoad(x,z)||w.inside(x,z)||!fresh(x,z,2.5)||taken(x,z,f,4)||crowd(x,z,f,15,3)||w.near2(x,z,.55)||rail(x,z))continue;
         const jog=f.kind==0&&f.i%6==0&&(/esplanade|oceanway/i.test(r.t.name||'')||r.half<2.2&&w.shoreAt(z)-x<140);wrap(f,{r,s:n.s,sd,o,x,z,jog,h:f.kind?Math.atan2(p.x-x,p.z-z)+(Math.random()-.5)*2.4:p.h,d:Math.random()>.5?1:-1,y:r.mall?.05:.15});f.rv=jog?2.5+Math.random()*.6:f.v;
         if(f.kind==1&&Math.random()<.4){const m=folk.find(g=>g!=f&&g.kind==1&&!g.hide&&g.act=='stand'&&!g.pal&&!g.guard&&Math.hypot(g.x-cx,g.z-cz)<125&&(big||!inView(g.x,g.z,cx,cz)));if(m)pair(f,m)}}}
-    if(f.hide){f.x=f.z=1e6;continue}if(f.down>0){f.down-=dt;f.go=0;const q=Math.exp(-3*dt),X=f.x+(f.fx||0)*dt,Z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!w.inside(X,Z)){f.x=X;f.z=Z}if(f.down<=0)f.act=f.was||'stand';continue}const x0=f.x,z0=f.z;
+    if(f.hide){f.x=f.z=1e6;continue}if(f.down>0){f.down-=dt;f.go=0;const q=Math.exp(-3*dt),X=f.x+(f.fx||0)*dt,Z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!w.inside(X,Z)){f.x=X;f.z=Z}if(f.down<=0)f.act=f.was||'stand';continue}if(f.trip>0)f.trip-=dt;const x0=f.x,z0=f.z;
     if(f.kind==0){const p=w.at(f.r,f.s),k=f.r.mall?1:f.sd,X=p.x-Math.cos(p.h)*k*f.o,Z=p.z+Math.sin(p.h)*k*f.o,dx=X-f.x,dz=Z-f.z,lag=Math.hypot(dx,dz),mx=f.rv*1.3*dt;
       if((life.tick+f.i)%8==0&&f.s>12&&f.s<f.r.L-12){const p2=w.at(f.r,f.s+f.d*4),X2=p2.x-Math.cos(p2.h)*k*f.o,Z2=p2.z+Math.sin(p2.h)*k*f.o,n2=w.near(X2,Z2,r=>r.k>=2);if(n2&&n2.edge<-.25){f.d*=-1;if((f.back=(f.back||0)+1)>1&&!inView(f.x,f.z,cx,cz)){f.back=0;f.set=false}}}   // the path ahead runs onto a road: turn back
       let stop=false;const e=(life.tick+f.i)%4==0?w.near(f.x+Math.sin(f.h)*1.1,f.z+Math.cos(f.h)*1.1,r=>r.k>=2):f.e;f.e=e;const here=w.near(f.x,f.z,r=>r.k>=2);
@@ -93,9 +93,9 @@ function live(dt,cx,cz){
         if(lag>.001){const m=Math.min(1,mx/lag);f.x+=dx*m;f.z+=dz*m;if(lag>.02)f.h=turn(f.h,Math.atan2(dx,dz),Math.min(1,dt*7))}}
       f.stop=stop;f.ty=f.r.mall?.05:here&&here.edge<0?.03:.15;f.y=lerp(f.y,f.ty,Math.min(1,dt*10));if(w.inside(f.x,f.z)){f.set=false;f.hide=true;f.again=now;continue}}
     else if(f.act=='walk'){const v=f.jog?2.7:f.v,nz=f.z+f.d*v*dt,nx=lerp(f.x,w.shoreAt(nz)-f.off,Math.min(1,dt));if(Math.abs(nz)>w.hz-30||w.inside(nx,nz)||w.wet(nx,nz))f.d*=-1;else{f.x=nx;f.z=nz}f.h=turn(f.h,f.d>0?0:Math.PI,Math.min(1,dt*3))}
-    if(mode=='ride'&&!(street.on&&me().car)&&f.act!='sit'&&f.act!='lie'){const dx=f.x-cx,dz=f.z-cz,d=Math.hypot(dx,dz)||1,R0=street.on?.62:1.7;if(d<R0){const sx=Math.cos(bike.h),sz=-Math.sin(bike.h),sd=dx*sx+dz*sz>=0?1:-1,k=Math.min(R0-d,3*dt);if(!w.inside(f.x+sx*sd*k,f.z+sz*sd*k)){f.x+=sx*sd*k;f.z+=sz*sd*k}}}
+    if(mode=='ride'&&!street.on&&f.act!='sit'&&f.act!='lie'){const dx=f.x-cx,dz=f.z-cz,d=Math.hypot(dx,dz)||1,R0=1.7;if(d<R0){const sx=Math.cos(bike.h),sz=-Math.sin(bike.h),sd=dx*sx+dz*sz>=0?1:-1,k=Math.min(R0-d,3*dt);if(!w.inside(f.x+sx*sd*k,f.z+sz*sd*k)){f.x+=sx*sd*k;f.z+=sz*sd*k}}}
     const g=dt>0?Math.min(4,Math.hypot(f.x-x0,f.z-z0)/dt):0;f.go=big?0:lerp(f.go,g,Math.min(1,dt*12))}
-  surfers(dt,cx,cz,big);smashStep(dt);riders();drawFleet([cars,life.lot,life.extraCars]);drawFolk(pm,life.drawn,ps,dt,cx,cz);
+  if(!big&&dt>0)jostle(dt,cx,cz);surfers(dt,cx,cz,big);smashStep(dt);riders();drawFleet([cars,life.lot,life.extraCars]);drawFolk(pm,life.drawn,ps,dt,cx,cz);
   if(tram){const e=26,dir=Math.sign(tram.v)||1;tram.dir=dir;let sp=10;const hd=tram.cars[dir>0?3:0].position,h=tram.cars[dir>0?3:0].rotation.y+(dir>0?0:Math.PI),seen=(x,z)=>{const a=x-hd.x,b=z-hd.z,f=a*Math.sin(h)+b*Math.cos(h);if(f>3&&f<26&&Math.abs(a*Math.cos(h)-b*Math.sin(h))<2.4)sp=Math.min(sp,Math.max(.01,(f-9)*.6))};
     if(!big){if(mode!='intro')seen(bike.x,bike.z);for(const k of cars)if(k.r)seen(k.x,k.z);for(const f of folk)if(!f.hide&&f.kind==0)seen(f.x,f.z)}
     const to=Math.min(sp,Math.max(1.2,(dir>0?tram.L-e-tram.s:tram.s-e)*.35));tram.v=dir*Math.max(.01,Math.abs(tram.v)+clamp(to-Math.abs(tram.v),-4*dt,1.2*dt));tram.s+=tram.v*dt;if(tram.s>tram.L-e||tram.s<e){tram.v=-dir*.01;tram.s=clamp(tram.s,e,tram.L-e)}

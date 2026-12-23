@@ -2,6 +2,12 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v9 - 23 December 2026
+Stronger characters, and nobody walks through anybody.
+- Kai, Jess and Marco have their own sculpted bodies: broader shoulders, bigger arms and chest, slimmer waist, muscle shading and cleaner faces. Kai is now a shirtless surfer in board shorts, Jess wears a coral top.
+- People, the three characters and cars all take up room. Walk into someone and they step back, run into them and they fall.
+- Slow cars nudge people aside, fast ones knock them down. Cars can hit you and the other two characters, and you are thrown.
+
 ## v8 - 23 December 2026
 Clearer streets, things that break, and surfers.
 - About two thirds fewer parked cars, less than half the people (and no more tight crowds), and far fewer trees, spaced well apart.
