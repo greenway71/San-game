@@ -2,6 +2,12 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v12 - 24 December 2026
+Night, rain and real city sound.
+- Night: moon and stars, lit windows, glowing shops, pools of light under every street lamp, and headlights that light the road. Press L, or pick Night on the start screen.
+- Rain: falling drops, grey skies, puddles, wet streets that mirror lamps, shops and cars, and now and then thunder. Roads are a little more slippery. Press K, or pick Rain on the start screen.
+- Real sounds for the sea, traffic, birds, night insects, crowds, rain, engines, tyres, crashes, doors, horn and siren. Cars are heard going past on the left or right, and footsteps differ on sand and paving.
+
 ## v11 - 24 December 2026
 Film scenes, voices and a car radio.
 - Every chapter opens and ends with a scene made inside the game: black bars, moving cameras, titles, and the characters talking. Shorter scenes play at key moments. Space, Enter, a tap on Skip leaves a scene.

@@ -22,7 +22,9 @@ The first load of the real map can take up to a minute. With no map access, it u
 | V / C | camera distance / look back |
 | G | start the side job you are standing in |
 | J | stop a mission |
-| H / L / Q | horn / light / picture quality |
+| H / Q | horn / picture quality |
+| L | morning, sunrise or night |
+| K | rain on or off |
 | R | car radio: next station or off |
 | Space or Enter | skip a film scene |
 
@@ -72,7 +74,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -121,6 +123,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node speed.mjs                  # real speed on this computer's graphics card (opens a window)
     node real.mjs burleigh          # pictures from the real streets
     node race.mjs broadbeach sunrise # a robot rides the whole timed ride
+    node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
+    node city_sound.mjs             # city, engine and weather sounds load and follow the game
     node touch.mjs                  # phone-sized run with taps and drags
     node motion.mjs                 # measures flicker while riding
                                     # options: page file, name, speed in metres per second

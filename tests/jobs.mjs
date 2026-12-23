@@ -6,7 +6,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore
 const cd=await b.newBrowserCDPSession();await cd.send('Target.setDiscoverTargets',{discover:true});cd.on('Target.targetCrashed',e=>console.log('BROWSER CRASH',e.status,'0x'+(e.errorCode>>>0).toString(16)));let bad=0;p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&bad++<5&&console.log(m.text().slice(0,400)));p.on('pageerror',e=>bad++<5&&console.log('PAGE ERROR',e.stack.slice(0,600)));
 await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:100000});await ready();
 if(id!='surfers'){await p.click(`#places button[data-id=${id}]`);await p.waitForTimeout(300);await ready()}
-await p.evaluate(()=>game.pause(true));await p.click('#lights button[data-light=day]');await p.click('#go');await p.evaluate(()=>{for(let i=0;i<8;i++)game.frame(1);game.settle(8)});
+await p.evaluate(()=>game.pause(true));await p.click('#lights button[data-light=day]');if(process.env.RAIN)await p.click('#lights button[data-rain]');await p.click('#go');await p.evaluate(()=>{for(let i=0;i<8;i++)game.frame(1);game.settle(8)});
 await p.evaluate(()=>{const g=game,S=g.street,st=g.story;g.log=[];
   S.bot=(v,dt)=>{const G=st.goal,ty=st.type;if(v.kind===undefined||v.guest!==undefined||v.ride){ // on foot
       if(st.freeze||!st.on)return[0,0,0];const foot=ty=='run'||ty=='go'&&G&&(st.s.foot||/Walk|Take the money/.test(document.querySelector('#obj').textContent)||Math.hypot(G.x-v.x,G.z-v.z)<14),car=st.s?.job.c.v,take=ty=='take'||ty=='bring',r=take&&Math.hypot(car.x-v.x,car.z-v.z)<60?car:v.ride;

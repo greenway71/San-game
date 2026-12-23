@@ -74,7 +74,7 @@ function loosen(v,kind){if(kind==2)return v;const o=newCar({kind:v.kind,col:v.co
 
 /* ---- driving ---- */
 function drive(v,I,dt){
-  const k=KINDS[v.kind],boost=v.boost||1,soft=W.sand(v.x,v.z)&&!((W.near(v.x,v.z)?.edge??9)<0),top=k.top*.70*boost*(soft?k.name=='Ute'||k.name=='SUV'?.75:.5:1),grip=k.grip*(soft?.7:1)*(boost>1?1.06:1);let sh=Math.sin(v.h),ch=Math.cos(v.h),f=v.vx*sh+v.vz*ch,s=v.vx*ch-v.vz*sh;const f0=f,dead=v.hp<=0;
+  const k=KINDS[v.kind],boost=v.boost||1,soft=W.sand(v.x,v.z)&&!((W.near(v.x,v.z)?.edge??9)<0),top=k.top*.70*boost*(soft?k.name=='Ute'||k.name=='SUV'?.75:.5:1),grip=k.grip*(soft?.7:1)*(boost>1?1.06:1)*(NU.uWet.value?.86:1);let sh=Math.sin(v.h),ch=Math.cos(v.h),f=v.vx*sh+v.vz*ch,s=v.vx*ch-v.vz*sh;const f0=f,dead=v.hp<=0;
   if(I.t>0&&!dead)f+=(f<-.5?15:k.power*.66*boost*Math.max(0,1-(f/top)**2))*I.t*dt;else f-=Math.sign(f)*Math.min(Math.abs(f),(I.on?1.4:3.2)*dt);
   if(f>top)f-=(f-top)*1.2*dt;if(I.b>0)f=f>.4?Math.max(0,f-(k.moto?14:16)*I.b*dt):dead?f:Math.max(-8,f-5.5*I.b*dt);f-=f*.035*dt;if(I.hand)f-=Math.sign(f)*Math.min(Math.abs(f),5*dt);
   const a=Math.abs(f),mx=lerp(k.moto?.62:.56,k.moto?.055:.062,Math.pow(clamp(a/36,0,1),.55));v.steer=(v.steer||0)+(I.s*mx-(v.steer||0))*Math.min(1,dt*(k.moto?8:9));
@@ -138,7 +138,7 @@ function playerStep(dt){
   if(U.t.value-p.hurt>5&&p.hp<100)p.hp=Math.min(100,p.hp+7*dt);
   const go=(press('KeyW')||press('ArrowUp'))-(press('KeyS')||press('ArrowDown')),sd=(press('KeyA')||press('ArrowLeft'))-(press('KeyD')||press('ArrowRight')),frozen=s.out||story.freeze;
   if(p.car){const v=p.car;let I=frozen?{on:1,t:0,b:Math.abs(v.v)>.4?1:0,s:0}:{on:1,t:Math.max(go,stick.gas,0),b:Math.max(-go,stick.brake,0),s:clamp(sd-stick.x,-1,1),hand:!!keys.Space};if(s.bot&&!frozen)I=s.bot(v,dt)||I;
-    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=light=='day'?.15:1;if(hit>3.5){s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down';p.fx=v.vx*.5;p.fz=v.vz*.5}}
+    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=dim()?.9:light=='day'?.15:1;if(hit>3.5){s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down';p.fx=v.vx*.5;p.fz=v.vz*.5}}
     if(v.hp<=0&&!v.told){v.told=1;toast('This one is wrecked','Find another ride')}
     if(p.car){p.x=v.x;p.z=v.z;p.h=v.h;p.hide=!KINDS[v.kind].moto;if(!p.hide){sit(p,v)}mow(v)}
     s.near=null}

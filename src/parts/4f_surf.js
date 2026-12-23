@@ -23,7 +23,7 @@ function makeSurf(i0,N,pm){
 /* only off a real beach: sand on one side, open water on the other */
 function surfable(z){const m=W.surfOK||=new Map(),k=Math.round(z/12);if(m.has(k))return m.get(k);const q=k*12,e=W.shoreAt(q),ok=Math.abs(q)<W.hz-80&&e+112<W.hx&&(W.sand(e-8,q)||W.sand(e-14,q))&&[12,30,50,70,90,108].every(o=>W.wet(e+o,q))&&Math.abs(W.shoreAt(q+24)-W.shoreAt(q-24))<38;m.set(k,ok);return ok}
 function surfers(dt,cx,cz,big){
-  const S=life.surf;if(!S)return;const w=W,t=U.t.value,edge=z=>{let s=0;for(let i=-2;i<=2;i++)s+=w.shoreAt(z+i*9);return s/5},on=Math.abs(edge(clamp(cz,-w.hz,w.hz))-cx)<(PHONE?260:420);let nw=0,nb=0;
+  const S=life.surf;if(!S)return;const w=W,t=U.t.value,edge=z=>{let s=0;for(let i=-2;i<=2;i++)s+=w.shoreAt(z+i*9);return s/5},on=!NU.uNt.value&&Math.abs(edge(clamp(cz,-w.hz,w.hz))-cx)<(PHONE?260:420);let nw=0,nb=0;
   for(const f of S.L){
     if(!on){f.hide=true;continue}
     if(f.hide||big||Math.abs(f.z-cz)>230&&!inView(f.x,f.z,cx,cz)){let ok=false;for(let q=0;q<8&&!ok;q++){const z=cz+(Math.random()-.5)*300;if(!surfable(z)||!surfable(z+24)||!surfable(z-24)||S.L.some(g=>g!=f&&!g.hide&&Math.abs(g.z-z)<9))continue;ok=true;f.z=z}if(!ok){f.hide=true;continue}f.hide=false;f.posed=false;f.st=Math.random()<.35?'out':'wait';f.o=f.st=='out'?18+Math.random()*48:64+Math.random()*16;f.wait=Math.random()*9;f.goal=66+Math.random()*13;f.h=Math.PI/2;f.k=0}
