@@ -1,6 +1,6 @@
 {
   // Puts the play/ folder online with Cloudflare. No server code, just the game file.
-  "name": "ride-the-gold-coast",
+  "name": "san-game",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./play",
