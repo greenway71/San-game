@@ -2,6 +2,17 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v24 - 24 December 2026
+Three new story chapters against the Undertow gang. They follow chapter 5.
+- Chapter 6, Deep Water: Kai chases a courier's black speedboat along the beach. Ram it or shoot at it, then bring the bag ashore.
+- Chapter 7, Low Tide: Marco takes a boat to the gang's yacht, takes out the guards, finds the case in the cabin and gets away from the police boats.
+- Chapter 8, High Ground: Jess lands a helicopter on a guarded roof, frees Kai, and loses the police helicopter between the towers.
+- Ten new or longer film scenes, and a new enemy: Dominic Crane. The new lines are words on the screen, without recorded voices.
+- The gang has its own black speedboats.
+- If a part goes wrong you retry only that part. You always start a fight in chapters 7 and 8 with a pistol and bullets.
+- You can get out of a boat in shallow water and wade ashore.
+- On a phone held sideways, the radio button no longer covers the speed.
+
 ## v23 - 24 December 2026
 Inside the yacht, up on the roofs, and finer detail.
 - The yacht has a cabin you can walk into: lounge, bar, dining table, bookshelf, and the wheel at the front with the sea behind the windows. It is lit at night. The cash case lies on the low table, and two guards wait inside.

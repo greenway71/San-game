@@ -106,7 +106,7 @@ Object.assign(story,{film:null,
     const c=$('#card');c.classList.remove('on');if(S.card){c.firstChild.textContent=S.card[0];c.lastChild.textContent=S.card[1];void c.offsetWidth;c.classList.add('on')}},
   filmTick(dt){const F=this.film,S=F.shots[F.i],p=me();F.t+=dt;F.all+=dt;this.freeze=1;p.hp=100;street.bust=0;if(F.t>=S.s&&!this.lines.length&&!(this.line>0))this.nextShot()},
   /* take the scene apart; the game underneath is put in place by whoever asked for the film */
-  cut(){if(!this.film)return;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined},
+  cut(){if(!this.film)return;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined;{const b=life.gang&&BOSS();if(b){b.hide=true;b.x=b.z=9e5}}},
   endFilm(){const d=this.film?.done;this.cut();this.freeze=0;d?.()},
   skipFilm(){if(this.film&&this.film.all>.7)this.endFilm()}});
 function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6),k=r<1?r:1+(1-Math.exp(1-r))*.5,q=F.fn(k);F.fov=q[6]*(cam.aspect<1?1.5:1);cam.position.set(q[0],Math.max(.35,q[1]),q[2]);cam.lookAt(q[3],q[4],q[5])}
@@ -114,7 +114,7 @@ function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6)
 /* mouths follow the loudness of the voice */
 let talkF=null,voxT=0;
 function mouth(){const n=voxNow;if(!n?.buffer||!ac)return 0;const d=n.buffer.getChannelData(0),i=Math.floor((n.at+ac.currentTime-voxT)*n.buffer.sampleRate),w=n.buffer.sampleRate*.035|0;let s=0;for(let k=Math.max(0,i-w);k<Math.min(d.length,i+w);k+=4)s+=d[k]*d[k];return clamp(Math.sqrt(s/(w/2))*7.5-.08,0,1.15)}
-function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
+function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():who=='Crane'?BOSS():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
 addEventListener('keydown',e=>{if(!story.film||menu.on||askF||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
 $('#skip').onclick=()=>{story.skipFilm();$('#skip').blur()};
 
