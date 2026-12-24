@@ -11,6 +11,7 @@ The first load of the real map can take up to a minute. With no map access, it u
 
 | Key | Action |
 | --- | --- |
+| P or Esc | pause menu |
 | W A S D | walk or drive |
 | Mouse | look around (click the picture first) |
 | Shift | run |
@@ -26,7 +27,11 @@ The first load of the real map can take up to a minute. With no map access, it u
 | R | car radio: next station or off |
 | Space or Enter | skip a film scene |
 
-On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
+On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Menu is in the top right corner.
+
+**Pause menu:** the game stops and goes quiet. Six pages: Map (pick a spot to set a route), Missions (start anything that is open), Stats, Settings, Controls and Game (save, load the last save, restart the mission, new game, back to the start screen). Use the mouse, the arrow keys and Enter, or your thumbs. Q and E change the page.
+
+**Saving:** the game saves by itself every 30 seconds, after missions, and when you leave the page. It is kept in this browser on this device, and nothing is sent anywhere. Clearing the browser's data deletes it, and a private window forgets it when closed. Next time, press Continue on the start screen. New game asks first, then clears the save but keeps best times and settings. A mission you left half way has to be started again.
 
 **Time and weather:** they change by themselves. A whole day takes about 22 minutes: sunrise, midday, sunset, then night with street lamps and lit windows. Showers come and go. The game remembers the hour when you come back.
 
@@ -44,7 +49,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
 | 4. Long Shadow | Marco | follow Vince without being seen |
 | 5. Last Ride | Jess | stop his car, lose the police, reach the beach |
 
-Each chapter opens the next. Finished chapters can be replayed from the start screen. If a part goes wrong, you retry only that part.
+Each chapter opens the next. Finished chapters can be replayed from the pause menu. The story always waits at the first chapter you have not finished: look for the yellow light. If a part goes wrong, you retry only that part.
 
 **Film scenes:** each chapter opens and ends with a scene played inside the game, with voices and music.
 
@@ -68,7 +73,7 @@ Sound files sit in `play/audio/`, so voices, scene music and radio need the onli
 
 There is free surfing, a 5 minute heat against two rivals ($2,000 for first) and a practice that teaches each step. Choose the wave size, direction, light and how much help you want. Five judges score every wave, and you can watch it again.
 
-**Timed bike ride:** the earlier first-person ride is still on the start screen (W S A D, Shift, R to turn round, T to start again).
+**Timed bike ride:** the earlier first-person ride is still in the code but has no button for now. `RIDE_OPEN` in `4o_menu` puts it back in the menu.
 
 ## Online
 
@@ -90,7 +95,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -117,6 +122,7 @@ Only needed when changing the art or people:
 Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`.
 
     cd tests && npm install
+    node save.mjs desk              # saving, the menu, going back, damaged saves, every button (or: tall, wide; then parts: save,menu,home,bad)
     node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
     node story.mjs broadbeach       # a robot plays chapter 1
     node jobs.mjs burleigh          # a robot plays chapters 2 to 5 and every side job

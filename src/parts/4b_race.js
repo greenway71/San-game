@@ -1,6 +1,8 @@
 /* ===== 4b. THE TIMED RIDE: a route through real streets, arches to ride through, best times kept in this browser ===== */
 let race=null;const gateG=new T.Group;scene.add(gateG);
-const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('ride-'+k));localStorage.setItem('ride-'+k,JSON.stringify(v))}catch{return null}};
+/* kept in this browser; if the browser refuses (a private window), kept until the page closes */
+const memo={},store=(k,v)=>{if(v!==undefined){memo[k]=v;try{localStorage.setItem('ride-'+k,JSON.stringify(v));store.ok=true}catch{store.ok=false}return}try{const t=localStorage.getItem('ride-'+k);if(t!==null)return JSON.parse(t)}catch{}return memo[k]??null},forget=k=>{delete memo[k];try{localStorage.removeItem('ride-'+k)}catch{}};
+const bestRide=()=>{const b=store('best-'+cur+(W.isSketch?'-s':''));return Number.isFinite(b?.t)?{t:b.t,s:Array.isArray(b.s)?b.s:[]}:null};
 const clockText=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 /* pick the route once per suburb: always the same one, so times can be compared */
 function findRun(){
@@ -24,7 +26,7 @@ const beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.Doubl
 function clearRace(){race=null;gateG.traverse(o=>{if(o.isMesh&&o!=chevs&&o!=beam){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}});gateG.clear();document.body.classList.remove('racing');$('#done').style.display='none'}
 function startRace(){
   const run=findRun();clearRace();if(!run){toast('No timed ride here','This map is too small for one');return false}
-  race={run,g:0,i:0,t:0,hold:3.6,n:4,splits:[],best:store('best-'+cur+(W.isSketch?'-s':'')),lost:0,arch:[]};
+  race={run,g:0,i:0,t:0,hold:3.6,n:4,splits:[],best:bestRide(),lost:0,arch:[]};
   run.gates.forEach((gi,k)=>{const p=run.pts[gi],last=k==run.gates.length-1,G=new T.Group,w=p.half+.75,m=new T.MeshStandardMaterial({color:last?'#0fb9ae':'#ff5a36',roughness:.45}),a=new T.Mesh(ARCH(w,5.1),m);a.castShadow=a.receiveShadow=true;a.userData.mover=true;G.add(a);
     const s=new T.MeshStandardMaterial({map:sign(last?'FINISH':`${k+1} / ${run.gates.length}`,last?'#0b7f78':'#141a22'),roughness:.6});for(const f of[0,Math.PI]){const b=new T.Mesh(new T.PlaneGeometry(4.4,.96),s);b.position.set(0,4.35,f?-.06:.06);b.rotation.y=f;G.add(b)}
     G.position.set(p.cx,.05,p.cz);G.rotation.y=p.h;gateG.add(G);race.arch.push([G,m])});

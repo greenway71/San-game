@@ -6,7 +6,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore
 const cd=await b.newBrowserCDPSession();await cd.send('Target.setDiscoverTargets',{discover:true});cd.on('Target.targetCrashed',e=>console.log('BROWSER CRASH',e.status,'0x'+(e.errorCode>>>0).toString(16)));let bad=0;p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&bad++<5&&console.log(m.text().slice(0,400)));p.on('pageerror',e=>bad++<5&&console.log('PAGE ERROR',e.stack.slice(0,600)));
 await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:100000});await ready();
 if(id!='surfers'){await p.click(`#places button[data-id=${id}]`);await p.waitForTimeout(300);await ready()}
-await p.evaluate(()=>game.pause(true));await p.click('#lights button[data-light=day]');await p.click('#go');await p.evaluate(()=>{for(let i=0;i<8;i++)game.frame(1);game.settle(8)});
+await p.evaluate(()=>game.pause(true));await p.evaluate(()=>game.setLight('day'));await p.click('#go');await p.evaluate(()=>{for(let i=0;i<8;i++)game.frame(1);game.settle(8)});
 const out=await p.evaluate(async()=>{const g=game,st=g.story,L=[],d=1/30,O=[];const go=n=>{for(let i=0;i<n;i++)g.step(d)};
  const snap=(name)=>{g.settle(3);const c=document.createElement('canvas');c.width=480;c.height=270;const v=document.querySelector('#view');g.frame(0);c.getContext('2d').drawImage(v,0,0,480,270);O.push([name,c.toDataURL('image/jpeg',.8)])};
  const watch=n=>{let k=0;while(st.film&&k++<900){const F=st.film,i=F.i;go(1);if(st.film==F&&F.t>.9&&!F.seen?.[i]){(F.seen||={})[i]=1;snap(n+i)}if(st.film&&F.t>1.2&&F.i==i)st.nextShot()}L.push(n+(st.film?' STUCK':' ok'))};
