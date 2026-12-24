@@ -2,6 +2,13 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v17 - 24 December 2026
+A shorter start screen: press Play and find the story yourself.
+- The start screen has only Play (or Continue and New game) and the choice of suburb. The chapter names, the timed bike ride and the light and rain buttons are gone from it.
+- The story always waits at the first chapter you have not finished. Look for the yellow light.
+- The pause menu shows only the chapters you have reached, so later names stay a surprise. Finished chapters can still be played again.
+- Light, rain and the timed bike ride are gone from the pause menu too. The ride is hidden for now, not deleted.
+
 ## v16 - 24 December 2026
 Your game is saved, and there is a pause menu.
 - The game saves by itself on your own device: who you play, where all three friends stand, cash, chapters, suburb, light, rain, radio and picture quality. A small "Saving" sign shows when it does.

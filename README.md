@@ -47,7 +47,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 | 4. Long Shadow | Marco | follow Vince without being seen |
 | 5. Last Ride | Jess | stop his car, lose the police, reach the beach |
 
-Each chapter opens the next. Finished chapters can be replayed from the start screen or the pause menu. If a part goes wrong, you retry only that part.
+Each chapter opens the next. Finished chapters can be replayed from the pause menu. The story always waits at the first chapter you have not finished: look for the yellow light. If a part goes wrong, you retry only that part.
 
 **Film scenes:** each chapter opens and ends with a scene played inside the game, with voices and music.
 
@@ -71,7 +71,7 @@ Sound files sit in `play/audio/`, so voices, scene music and radio need the onli
 
 There is free surfing, a 5 minute heat against two rivals ($2,000 for first) and a practice that teaches each step. Choose the wave size, direction, light and how much help you want. Five judges score every wave, and you can watch it again.
 
-**Timed bike ride:** the earlier first-person ride is on the start screen and in the pause menu under Missions (W S A D, Shift, R to turn round, T to start again).
+**Timed bike ride:** the earlier first-person ride is still in the code but has no button for now. `RIDE_OPEN` in `4o_menu` puts it back in the menu.
 
 ## Online
 
