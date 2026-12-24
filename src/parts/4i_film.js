@@ -27,23 +27,21 @@ const mid=(p,h=0)=>({x:p.px??p.x,z:p.pz??p.z,h});
 /* the scenes themselves; each takes the places of its chapter */
 const SCENES={
   bag(){const H=W.spots,A=spotNear(H[2].x,H[2].z,340,720,11);let C,V;return[
-
-
-
-
-    {s:3,card:['Vince Harlow','The problem'],begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
+    {s:3,card:['Vince Harlow','Small man, loud car'],begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
     {s:3,at:()=>V,cam:CAM.face(()=>VIN(),{d:2.1}),say:[['Vince','Forty thousand dollars for the surf club? Please. That is a new set of wheels.',4.6]]},
-    {s:3,card:['Chapter 1','The Bag'],begin(){C=circle(H[2],[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:H[2].h}),{r:4.4}),say:[['Marco','He took it from the kids at the surf club.',2.6]]},
+    {s:3,card:['The Bag','Chapter 1. Nine days left'],begin(){C=circle(H[2],[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:H[2].h}),{r:4.4}),say:[['Marco','He took it from the kids at the surf club.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','So we take it back.',1.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','When do we start?',1.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.7}),say:[['Marco','Now.',1.2]]}]},
   bag_end(){const A=J.pts.A,F=J.pts.F;let V,C;return[
-    {s:4,begin(){C=circle(F,[1,0,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.6}),say:[['Marco','The surf club gets its money back. And a bit for us.',3.4]]},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Best wave all week.',2.4]]},
+    {s:4,begin(){C=circle(F,[1,0,2]);bagAt(C.x,C.z,ground(C.x,C.z))},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.6,look:1}),say:[['Marco','The surf club gets its money back. And a bit for us.',3.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Open it. I have never seen forty thousand dollars.',2.8]]},
+    {s:2.6,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.8}),say:[['Marco','You still have not.',1.8],['Marco','Two thousand on top. The rest is newspaper.',3]]},
+    {s:2.4,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','Then somebody else has the money.',2.4]]},
     {s:3,begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.face(()=>VIN(),{d:2.2}),say:[['Vince','Find out who they are. Nobody robs Vince Harlow.',3.4]]}]},
   rico(){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 2','Bad Company'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:110,y:60,end:.4,low:.45,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Vince wants that money back. He will not stop.',2.8]]},
+    {s:4.5,card:['Bad Company','Chapter 2. Eight days left'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:110,y:60,end:.4,low:.45,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Eight days. And all we have is a bag of old newspaper.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','His driver Rico talks when he loses. So let us make him lose.',3.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','And if you lose?',1.6]]},
     {s:2.4,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.6}),say:[['Jess','I do not know that word.',2]]}]},
@@ -52,35 +50,53 @@ const SCENES={
     {s:2,at:()=>V,cam:CAM.face(()=>RIC(),{d:2}),say:[['Rico','You are the one who took the bag? Cute car.',2.8]]},
     {s:2,at:()=>V,cam:CAM.low(car,{fov:40}),say:[['Jess','I win, you talk.',1.8]]},
     {s:2,at:()=>V,cam:CAM.face(()=>RIC(),{a:-.4}),say:[['Rico','You win, I tell you where Vince keeps his books.',3]]}]},
+  rico_win(){const car=()=>me().car||me().ride;return[
+    {s:2.6,begin(){beside(RIC(),car())},at:car,cam:CAM.orbit(car,{r:6,y:1.3,look:.9}),say:[['Rico','You killed my engine! And somebody called the police!',3]]},
+    {s:1.8,at:car,cam:CAM.low(car,{fov:40}),say:[['Jess','Then get in. And start talking.',2]]}]},
   rico_end(){const car=()=>me().car||me().ride;return[
     {s:2.6,begin(){beside(RIC(),car())},at:car,cam:CAM.orbit(car,{r:6,y:1.3,look:.9})},
     {s:2,at:car,cam:CAM.face(()=>RIC(),{d:2}),say:[['Rico','Okay, okay. He writes everything down. A black ledger.',3.2]]},
-    {s:2,at:car,cam:CAM.low(car),say:[['Jess','And I know just who can grab it.',2.4]]}]},
+    {s:2,at:car,cam:CAM.low(car),say:[['Jess','And I know just who can grab it.',2.4]]},
+    {s:2,at:car,cam:CAM.face(()=>RIC(),{a:-.4,d:1.8}),say:[['Rico','I never forget a driver. We have met before.',2.8]]},
+    {s:2.8,at:car,cam:CAM.low(car,{fov:34}),say:[['Jess','No. We have not.',1.6]]}]},
   paper(){const p=W.spots[0];let C;return[
-    {s:4.5,card:['Chapter 3','Paper Trail'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:55,end:.4,low:.4,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','The ledger is in a mailbox. Rico gave me the address.',3]]},
+    {s:4.5,card:['Paper Trail','Chapter 3. Seven days left'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:55,end:.4,low:.4,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','The ledger is in one of Vince\'s shops. Behind the counter.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','Make three copies. Newspaper, lawyer, police.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','And Vince?',1.2]]},
     {s:2,at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.2,a:-2.4}),say:[['Marco','Vince finds out in about ten minutes. So ride fast.',3]]},
     {s:1.6,at:()=>C,cam:CAM.face(()=>HH(0),{d:1.6}),say:[['Kai','On my way.',1.4]]}]},
-  paper_end(){const p=me(),at=()=>p.car||p,A=spotNear(W.spots[2].x,W.spots[2].z,340,720,11);let V;return[
-    {s:3,at,cam:CAM.orbit(at,{r:4.8,y:1.5}),say:[['Kai','Three copies out. He cannot bury this one.',3]]},
+  paper_end(){const p=W.spots[0],A=spotNear(W.spots[2].x,W.spots[2].z,340,720,11);let V,C;return[
+    {s:3,begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.4}),say:[['Kai','Three copies out. He cannot bury this one.',3]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','One page is missing. The night of the robbery.',2.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','It was all there when I gave it to Jess.',2.4]]},
+    {s:2.8,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.1,a:.3}),say:[['Jess','Then Vince tore it out.',1.8]]},
+    {s:2,at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:3.9,a:-2.4}),say:[['Kai','Every Friday he pays the same man. Only one letter. C.',3],['Kai','Who is C?',1.2]]},
+    {s:2.8,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.1,a:.3}),say:[['Marco','No idea.',1.2]]},
     {s:2.6,begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.orbit(()=>VIN(),{r:4.4}),say:[['Vince','My name. My name, on the front page!',2.8]]},
     {s:2.4,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.7}),say:[['Vince','Find those three. All of them.',2.4]]}]},
   shadow(){const p=W.spots[2];let C;return[
-    {s:4.5,card:['Chapter 4','Long Shadow'],begin(){C=circle(p,[2,1])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Long Shadow','Chapter 4. Six days left'],begin(){C=circle(p,[2,1])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Vince read the paper this morning. He is nervous.',2.8],['Marco','Nervous people check their hiding place.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','Do not let him see you.',1.8]]},
     {s:2.4,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.65}),say:[['Marco','I drive a ute. Nobody sees a ute.',2.6]]}]},
   shadow_mid(c){let V;return[
     {s:3,begin(){V=FILM.car({kind:0,col:'#c9962c'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.orbit(()=>VIN(),{r:5,y:1.4})},
     {s:2.2,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.8}),say:[['Vince','Nobody follows me. Nobody.',2.2]]}]},
-  shadow_end(c){let V;return[
-    {s:3,begin(){V=FILM.car({kind:1,col:'#17191d'},c.B);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V),say:[['Vince','Load everything. We leave tonight.',2.4]]},
-    {s:2.4,at:()=>V,cam:CAM.orbit(()=>VIN(),{r:4.6,y:2.2}),say:[['Marco','A black car, engine running, and bags to the roof.',3]]},
-    {s:2.4,at:()=>me(),cam:CAM.face(()=>me(),{d:1.7}),say:[['Marco','He is leaving town. Jess, it has to be now!',2.8]]}]},
+  shadow_meet(c){const p=c.B,at=()=>({x:p.px,z:p.pz,h:p.h+Math.PI/2});return[
+    {s:3.4,begin(){FILM.car({kind:1,col:'#17191d'},{...p,x:p.x+Math.sin(p.h)*6,z:p.z+Math.cos(p.h)*6});meeting(c)},at,cam:CAM.orbit(at,{r:6.5,y:1.9,turn:.6}),say:[['Marco','He did not come to check his money.',2.4]]},
+    {s:2.6,at,cam:CAM.face(()=>BOSS(),{d:2,a:.5}),say:[['Marco','He came to meet somebody.',2]]}]},
+  shadow_seen(c){const p=c.B,at=()=>({x:p.px,z:p.pz,h:p.h+Math.PI/2});return[
+    {s:2.4,begin(){for(const t of[0,.16,.8,.96])setTimeout(()=>beep(1180),t*1000)},at:()=>me(),cam:CAM.face(()=>me(),{d:1.8}),say:[['Jess','Marco? Hello? Did you find him?',2.2]]},
+    {s:2,begin(){meeting(c)},at,cam:CAM.face(()=>BOSS(),{d:2.2}),say:[['Crane','We are not alone.',1.6]]}]},
+  shadow_end(c){const p=W.spots[2];let V,C;return[
+    {s:3,begin(){V=FILM.car({kind:1,col:'#17191d'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V),say:[['Vince','Load everything. We leave tonight.',2.4]]},
+    {s:2.6,begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.2}),say:[['Marco','He is leaving town. Jess, it has to be now!',2.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','And the other man? Who was he?',2]]},
+    {s:3.2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.1,a:.3}),say:[['Marco','Too far away. I did not see his face.',2.6]]},
+    {s:3,begin(){meeting(c);VIN().hide=true},at:()=>({x:c.B.px,z:c.B.pz}),cam:CAM.face(()=>BOSS(),{d:1.9,a:.5}),say:[['Crane','An old blue ute. I know that ute.',2.8]]}]},
   last(){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 5','Last Ride'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Last Ride','Chapter 5. The same night'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','Black car, heading for the highway. Not today, Vince.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','What is the plan?',1.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.7}),say:[['Jess','I hit him until he stops.',1.8]]},
@@ -89,24 +105,29 @@ const SCENES={
   last_mid(c){let V;return[
     {s:2.8,begin(){V=FILM.car({kind:1,col:'#17191d'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
     {s:2.4,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','Ten minutes and I am gone. New name, new beach.',3.2]]}]},
-  last_wreck(c){const v=c.wreck;return[
-    {s:3.4,begin(){beside(VIN(),v,2)},at:()=>v,cam:CAM.orbit(()=>v,{r:6.5,y:1.2,turn:1,look:.8})},
-    {s:2,at:()=>v,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','My car. My beautiful car.',2.4]]}]},
-  last_end(c){const F=c.F;let C;return[
-    {s:4,begin(){C=circle(F,[1,0,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.8}),say:[['Kai','Every dollar back where it belongs.',2.6]]},
-    {s:1.6,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','And Vince?',1.4]]},
-    {s:2.4,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Explaining his ledger to a judge.',2.8]]},
-    {s:1.6,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','So, what now?',1.4]]},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.65}),say:[['Jess','Breakfast. Marco is paying.',2]]},
-    {s:7,card:['Glitter Strip','The end'],at:()=>C,cam:()=>k=>{const e=k*k*(3-2*k);return[C.x+lerp(5,190,e),lerp(2.2,110,e),C.z+lerp(6,150,e),C.x,lerp(1.4,20,e),C.z,46]}}]}};
+  last_wreck(c){const v=c.wreck,car=()=>me().car||me().ride;return[
+    {s:3.4,begin(){beside(VIN(),v,2)},at:()=>v,cam:CAM.orbit(()=>v,{r:6.5,y:1.2,turn:1,look:.8}),say:[['Vince','My car. My beautiful car.',2.4]]},
+    {s:2,at:()=>v,cam:CAM.low(car,{fov:40}),say:[['Jess','Where is the forty thousand?',2]]},
+    {s:2,at:()=>v,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','Not here. I only carried the bag.',2.4],['Vince','Wait. I know you.',1.8]]},
+    {s:1.8,at:()=>v,cam:CAM.low(car,{fov:34}),say:[['Jess','Get in the car.',1.4]]}]},
+  last_end(c){const F=c.F;let C;const all=()=>({...C,h:F.h});return[
+    {s:3.4,begin(){C=circle(F,[1,0,2]);const m=HH(2);setAt(VIN(),C.x-(m.x-C.x)*1.55,C.z-(m.z-C.z)*1.55,C.x,C.z)},at:()=>C,cam:CAM.orbit(all,{r:4.8}),say:[['Marco','Where is the money, Vince?',2]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>VIN()),say:[['Vince','Dominic Crane has it. He owns every block on this beach.',3.4],['Vince','All but one.',1.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','The surf club.',1.6]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>VIN(),{a:-.4}),say:[['Vince','He does not want the rent. He wants it late.',3]]},
+    {s:2.4,at:()=>C,cam:CAM.orbit(all,{r:4.2,a:-2.4}),say:[['Marco','You did not do it alone. Somebody drove the car.',2.8]]},
+    {s:2.6,at:()=>C,cam:CAM.face(()=>VIN(),{d:1.5}),say:[['Vince','You really do not know?',1.8],['Vince','Ask her who was driving.',2.2]]},
+    {s:3.6,begin(){HH(1).h+=Math.PI*.85},at:()=>C,cam:CAM.face(()=>HH(1),{d:1.1,a:.2})},
+    {s:2.2,at:()=>C,cam:CAM.face(()=>HH(0),{d:1,a:-.3}),say:[['Kai','Jess?',1.2]]},
+    {s:6.5,card:['Small Money','End of act one. Five days left'],at:()=>C,cam:()=>k=>{const e=k*k*(3-2*k);return[C.x+lerp(5,190,e),lerp(2.2,110,e),C.z+lerp(6,150,e),C.x,lerp(1.4,20,e),C.z,46]}}]}};
 
 Object.assign(story,{film:null,
   roll(shots,done){const s=street;if(s.swap)s.swap=null;this.cut();const p=me();if(p.car)p.car.vx=p.car.vz=p.car.w=0;s.stars=0;this.lines=[];this.line=0;stopVoice();this.obj('',null);this.meter=null;this.film={shots,i:-1,t:0,all:0,fov:42,done};this.freeze=1;document.body.classList.add('film');theme(true);this.nextShot()},
-  nextShot(){const F=this.film,S=F.shots[++F.i];if(!S){this.endFilm();return}F.t=0;S.begin?.();const a=S.at?.()||bike,o=F.at;F.at=a;F.fn=S.cam();for(const l of S.say||[])this.say(...l);if(!o||Math.hypot(o.x-a.x,o.z-a.z)>60)life.first=true;nearAt.x=wideAt.x=undefined;fresh=true;
+  nextShot(){const F=this.film,S=F.shots[++F.i];if(!S){this.endFilm();return}F.t=0;S.begin?.();const a=S.at?.()||bike,o=F.at;for(const f of life.folk)if(!f.hide&&Math.hypot(f.x-a.x,f.z-a.z)<5.5&&f.act!='sit'){f.hide=true;(F.away||=[]).push(f)}F.at=a;F.fn=S.cam();for(const l of S.say||[])this.say(...l);if(!o||Math.hypot(o.x-a.x,o.z-a.z)>60)life.first=true;nearAt.x=wideAt.x=undefined;fresh=true;
     const c=$('#card');c.classList.remove('on');if(S.card){c.firstChild.textContent=S.card[0];c.lastChild.textContent=S.card[1];void c.offsetWidth;c.classList.add('on')}},
   filmTick(dt){const F=this.film,S=F.shots[F.i],p=me();F.t+=dt;F.all+=dt;this.freeze=1;p.hp=100;street.bust=0;if(F.t>=S.s&&!this.lines.length&&!(this.line>0))this.nextShot()},
   /* take the scene apart; the game underneath is put in place by whoever asked for the film */
-  cut(){if(!this.film)return;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined;{const b=life.gang&&BOSS();if(b){b.hide=true;b.x=b.z=9e5}}},
+  cut(){if(!this.film)return;for(const f of this.film.away||[])f.hide=false;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined;{const b=life.gang&&BOSS();if(b){b.hide=true;b.x=b.z=9e5}}},
   endFilm(){const d=this.film?.done;this.cut();this.freeze=0;d?.()},
   skipFilm(){if(this.film&&this.film.all>.7)this.endFilm()}});
 function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6),k=r<1?r:1+(1-Math.exp(1-r))*.5,q=F.fn(k);F.fov=q[6]*(cam.aspect<1?1.5:1);cam.position.set(q[0],Math.max(.35,q[1]),q[2]);cam.lookAt(q[3],q[4],q[5])}

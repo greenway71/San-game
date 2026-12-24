@@ -63,22 +63,22 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **The opening:** a new game starts in the middle of a police chase in a storm, then goes back nine days. It can be skipped at any point. The five second video of Marco (`play/video/storm.mp4`) was made with Kling 3 Pro in ElevenLabs from a picture of the game. If it cannot load, the picture is shown instead.
 
-**The story:** walk into the yellow light. Vince Harlow has robbed the surf club, and the three friends want the money back.
+**The story:** walk into the yellow light. The surf club's rent is gone and due in nine days. Chapters 1 to 5 are act one of the new story, "Small Money". Chapters 6 to 8 are still the older story and will be rewritten.
 
 | Chapter | You play | What you do |
 | --- | --- | --- |
-| 1. The Bag | all three | take back the money |
-| 2. Bad Company | Jess | beat Vince's driver in a race |
-| 3. Paper Trail | Kai | deliver three copies of the ledger in time |
-| 4. Long Shadow | Marco | follow Vince without being seen |
-| 5. Last Ride | Jess | stop his car, lose the police, reach the beach |
+| 1. The Bag | all three | take the bag back from Vince |
+| 2. Bad Company | Jess | beat Rico in a race, then lose the police with him in the car |
+| 3. Paper Trail | Kai | take the ledger from a shop, shake off a black car, deliver three copies |
+| 4. Long Shadow | Marco | follow Vince, listen in on a secret meeting, get away |
+| 5. Last Ride | Jess | stop Vince's car and bring him to the beach |
 | 6. Deep Water | Kai | chase a speedboat and bring back the bag |
 | 7. Low Tide | Marco | raid the yacht, take the case, get away from the police boats |
 | 8. High Ground | Jess | land on a guarded roof, free Kai, lose the police helicopter |
 
 Each chapter opens the next. Finished chapters can be replayed from the pause menu. The story always waits at the first chapter you have not finished: look for the yellow light. If a part goes wrong, you retry only that part.
 
-**Film scenes:** each chapter opens and ends with a scene played inside the game, with music. Chapters 1 to 5 have voices, chapters 6 to 8 have words on the screen.
+**Film scenes:** each chapter opens and ends with a scene played inside the game, with music. Older lines in chapters 1 to 5 have voices. New lines and chapters 6 to 8 have words on the screen.
 
 **Car radio:** Coast FM (beach house), Block 95 (hip hop) and Rip Rock (surf rock). It plays in cars, not on motorbikes. The songs, the voices and the stations were made for this game with ElevenLabs.
 

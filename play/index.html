@@ -1908,7 +1908,7 @@ function spotNear(x,z,lo,hi,seed=1,want){const L=[];for(const r of W.roads){if(r
 /* ---- the cast ---- */
 function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:k.size,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+RB*4,B=PB.bodies[k.who];
     const set=(q,col,ref)=>{if(!col||!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};set(o,k.top,B.r[0]);pm.data[o+3]=k.who;set(o+4,k.legs,B.r[1]);return f});
-  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});const guests=[0,1,2].map(n=>{const f={i:NP+10+n,guest:true,x:9e5,y:0,z:9e5,h:0,kind:1,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,idle:5,clip:4,look:0};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;if(n){f.who=PB.bodies.findIndex(b=>b.n==(n==1?'blond':'denim'));f.sz=n==1?1.03:1;const o=f.i*ROW*4+RB*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who}return f});return{H,riders,guests}}
+  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});const guests=[0,1,2].map(n=>{const f={i:NP+10+n,guest:true,x:9e5,y:0,z:9e5,h:0,kind:1,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,idle:5,clip:4,look:0};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;if(n){f.who=PB.bodies.findIndex(b=>b.n==(n==1?'blond':'afro'));f.sz=n==1?1.03:1;const o=f.i*ROW*4+RB*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who}return f});return{H,riders,guests}}
 /* bend an arm or leg so that the hand or foot reaches a point */
 function reach(A,k,S,to,l1,l2,px,py,pz,wide){let x=to[0]-S[0],y=to[1]-S[1],z=to[2]-S[2],D=Math.hypot(x,y,z)||1e-3;const ux=x/D,uy=y/D,uz=z/D,L=Math.min(D,(l1+l2)*.996),a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a)),q=px*ux+py*uy+pz*uz;px-=q*ux;py-=q*uy;pz-=q*uz;const pl=Math.hypot(px,py,pz)||1;px/=pl;py/=pl;pz/=pl;
   const ex=ux*a+px*h,ey=uy*a+py*h,ez=uz*a+pz*h,s=k<4?(k<2?1:-1)*wide:0,w=(i,x,y,z,c)=>{const l=Math.hypot(x,y,z)||1,o=LD(i);A[o]=x/l-c;A[o+1]=y/l;A[o+2]=z/l};w(k,ex,ey,ez,s);w(k+1,ux*L-ex,uy*L-ey,uz*L-ez,s*.55)}
@@ -2084,7 +2084,7 @@ const story={on:false,step:0,freeze:0,t:0,lines:[],line:0,grab:0,lost:0,vince:nu
     const own=f=>{f.ride.gone=false;f.ride.hp=100;f.ride.told=0;if(!life.extraCars.includes(f.ride))life.extraCars.push(f.ride)};for(const f of H){if(f.car){f.car.driver=null;f.car.hero=!!f.car.own;f.car=null}f.hide=false;f.act='stand';f.hp=100;f.down=0;own(f)}
     const board=(f,v)=>{f.car=v;v.driver='me';v.hero=true;v.boost=CREW[f.n][KINDS[v.kind].moto?'bike':'car'];f.x=v.x;f.z=v.z;f.h=v.h;f.hide=!KINDS[v.kind].moto;if(!f.hide)sit(f,v)};
     if(n<2){let v=this.vince;if(!v||v.gone||!life.extraCars.includes(v))v=this.vince=newCar({kind:0,col:'#c9962c',keep:true,lock:true,hero:true});park(v,A);v.keep=v.lock=true;v.path=null;v.jam=v.back=v.tries=0}
-    if(n==0){const p=W.spots[2];park(H[2].ride,p);stand(H[2],p,-.6);if(s.i!=2)s.i=2;this.say('Marco','Vince Harlow robbed the surf club. Forty grand of charity money.');this.say('Jess','He is moving it today. Go and watch his office.',3.2);this.obj('Get in your ute',{x:H[2].ride.x,z:H[2].ride.z},2.5)}
+    if(n==0){const p=W.spots[2];park(H[2].ride,p);stand(H[2],p,-.6);if(s.i!=2)s.i=2;this.say('Jess','He is moving it today. Go and watch his office.',3.2);this.say('Marco','How do you know that?',1.6);this.say('Jess','People talk.',1.4);this.obj('Get in your ute',{x:H[2].ride.x,z:H[2].ride.z},2.5)}
     if(n==1){park(H[0].ride,K);board(H[0],H[0].ride);s.i=0;this.vince.hold=2.2;this.say('Kai','On him. Nobody outruns me on two wheels.',3);this.obj('Chase Vince and stay close to grab the bag',this.vince,9)}
     if(n==2){if(!this.pick){const n1=W.near(H[0].x,H[0].z,r=>r.k>=2)||K;this.pick=spotNear(n1.x,n1.z,0,130,19,p=>-Math.hypot(p.x-n1.x,p.z-n1.z)/12)}const P=this.pick,J=this.jess||=spotNear(P.x,P.z,170,360,23);park(H[1].ride,J);board(H[1],H[1].ride);stand(H[0],P,0);park(H[0].ride,P);H[0].ride.x-=Math.sin(P.h)*4;H[0].ride.z-=Math.cos(P.h)*4;s.i=1;s.stars=2;s.next=2;if(this.vince){this.vince.driver=null;this.vince.keep=false;this.vince.lock=false}this.say('Jess','Two minutes, Kai. Stay where you are.',3);this.obj('Pick up Kai',P,8)}
     if(n==3){}focus(true)},
@@ -2106,13 +2106,13 @@ const story={on:false,step:0,freeze:0,t:0,lines:[],line:0,grab:0,lost:0,vince:nu
       if(this.phase==0&&near(this.pick,13)&&p.car&&!KINDS[p.car.kind].moto&&Math.abs(p.car.v)<3){this.phase=1;k.hide=true;this.rider=true;k.x=k.z=9e5;sfx('door');s.stars=Math.max(3,s.stars);s.hid=0;this.say('Kai','Go, go, go!',2);this.obj('Lose the police',null)}
       else if(this.phase==1&&!s.stars){this.phase=2;this.say('Jess','Clear. Marco, meet us at the beach.',3);this.obj('Drive to the beach',F,9)}
       else if(this.phase==2){if(s.stars){this.phase=1;this.obj('Lose the police',null)}else if(near(F,14)&&(!p.car||Math.abs(p.car.v)<4)){this.phase=3;this.win()}}}},
-  win(){const s=street,H=life.heroes,F=this.pts.F,p=me();this.freeze=1;this.obj('',null);if(p.car){p.car.vx=p.car.vz=0;getOut(true)}this.over=true;stand(H[1],F,0);stand(H[0],F,1.5);stand(H[2],F,-1.4);H[0].h+=.5;H[2].h-=.5;s.yaw=H[1].h+Math.PI-.35;s.pit=.06;s.zoom=1.15;s.party=1;focus(false);s.yaw=H[1].h+Math.PI-.4;s.cash+=25000;this.rider=false;for(const[i,f]of[523,659,784,1047,1319].entries())setTimeout(()=>beep(f),i*140);
-    this.roll(SCENES.bag_end(),()=>{this.freeze=1;this.party(F);this.panel(25000,0)})},
+  win(){const s=street,H=life.heroes,F=this.pts.F,p=me();this.freeze=1;this.obj('',null);if(p.car){p.car.vx=p.car.vz=0;getOut(true)}this.over=true;stand(H[1],F,0);stand(H[0],F,1.5);stand(H[2],F,-1.4);H[0].h+=.5;H[2].h-=.5;s.yaw=H[1].h+Math.PI-.35;s.pit=.06;s.zoom=1.15;s.party=1;focus(false);s.yaw=H[1].h+Math.PI-.4;s.cash+=CHAPTERS[0].pay;this.rider=false;for(const[i,f]of[523,659,784,1047,1319].entries())setTimeout(()=>beep(f),i*140);
+    this.roll(SCENES.bag_end(),()=>{this.freeze=1;this.party(F);this.panel(CHAPTERS[0].pay,0)})},
   close(){$('#win').style.display='none';street.zoom=SET.zoom;street.party=0;this.idle()}};
 
 /* the yellow light, and an arrow over people you need to find */
 const lightM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:U.t},vertexShader:'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float y;uniform float t;void main(){gl_FragColor=vec4(1.9,1.25,.12,pow(1.-y,1.2)*(.85+.12*sin(t*3.)));}'}),spotL=new T.Mesh(new T.CylinderGeometry(1,1,1,40,1,true).translate(0,.5,0),lightM),tall=new T.Mesh(new T.CylinderGeometry(.5,.5,60,16,1,true).translate(0,30,0),lightM),tick3=new T.Mesh(new T.ConeGeometry(.42,.8,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:new T.Color(1.8,1.2,.1)}));spotL.renderOrder=tall.renderOrder=4;for(const o of[spotL,tall,tick3]){o.visible=false;scene.add(o)}
-function marks(){const g=street.on&&mode=='ride'&&!street.swap?story.goal:null,ch=(story.step==1||story.arrow)&&story.on;sideMarks();spotL.visible=tall.visible=!!g&&!g.free&&!ch;tick3.visible=!!g&&!g.free&&ch;if(!g)return;const r=Math.max(1.3,Math.min(g.r*.5,4));spotL.scale.set(r,r>2?2.2:1.7,r);spotL.position.set(g.x,(g.y||0)+.05,g.z);tall.position.set(g.x,g.y||0,g.z);tall.visible=tall.visible&&Math.hypot(g.x-bike.x,g.z-bike.z)>18;tick3.position.set(g.x,(g.y||0)+(J.type=='board'&&KINDS[J.s?.v?.kind]?.craft=='heli'?4.2:2.5)+Math.sin(U.t.value*4)*.15,g.z);tick3.rotation.y=U.t.value*2}
+function marks(){const g=street.on&&mode=='ride'&&!street.swap?story.goal:null,ch=(story.step==1||story.arrow)&&story.on;sideMarks();spotL.visible=tall.visible=!!g&&!g.free&&!ch;tick3.visible=!!g&&!g.free&&ch;if(!g)return;const r=g.r2||Math.max(1.3,Math.min(g.r*.5,4));spotL.scale.set(r,r>2?2.2:1.7,r);spotL.position.set(g.x,(g.y||0)+.05,g.z);tall.position.set(g.x,g.y||0,g.z);tall.visible=tall.visible&&Math.hypot(g.x-bike.x,g.z-bike.z)>18;tick3.position.set(g.x,(g.y||0)+(J.type=='board'&&KINDS[J.s?.v?.kind]?.craft=='heli'?4.2:2.5)+Math.sin(U.t.value*4)*.15,g.z);tick3.rotation.y=U.t.value*2}
 
 /* ---- screen ---- */
 const crewEl=$('#crew');CREW.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`<i></i><span></span>`;b.querySelector('i').textContent=i+1;b.querySelector('span').textContent=c.name;b.style.setProperty('--c',c.ui);b.title=c.job;b.onclick=()=>{switchTo(i);b.blur()};crewEl.append(b)});
@@ -2301,6 +2301,14 @@ function seat(q){const p=JP(),v=p.ride;v.gone=false;v.hp=100;v.told=0;if(!life.e
 /* a clock that counts down; true once the time is up */
 function countdown(s,dt,why){s.left-=dt;J.meter={f:Math.max(0,s.left/s.sec),text:Math.ceil(Math.max(0,s.left))+' seconds left',bad:s.left<12};if(s.left<11&&Math.ceil(s.left)!=s.beep&&s.left>0){s.beep=Math.ceil(s.left);beep(660)}if(s.left<=0){J.fail(why);return true}return false}
 const speak=L=>{for(const l of L||[])J.say(...l)};
+/* every chapter has its own time of day */
+const setHour=h=>{raining=false;DAY.wet=0;DAY.next=260;DAY.h=h;skyAt(h,0,true);DAY.was=null;skyBake();DAY.near=0;dayKeep();nearAt.x=wideAt.x=undefined};
+/* what a passenger says on the way: [second, who, text, how long] */
+const chatter=(s,L)=>{while(L?.[s.n|0]&&s.t>L[s.n|0][0]){J.say(...L[s.n|0].slice(1));s.n=(s.n|0)+1}};
+/* a shop to break into: a laundromat if there is one, not too close and not too far */
+function shopFor(h,lo,hi){let best=null,low=1e9;for(const U of W.shopL.L){if(U.alt||U.shut)continue;const d=Math.hypot(U.dr[0]-h.x,U.dr[1]-h.z),c=(U.hit?.length?300:0)+Math.abs(d-(lo+hi)/2)*.4+(d<lo||d>hi?900:0)+(W.near(U.dr[0],U.dr[1],r=>r.k>=2)?0:500);if(c<low){low=c;best=U}}return best}
+/* the secret meeting in chapter 4: Vince and his boss on the footpath */
+function meeting(c){const p=c.B,s=Math.sin(p.h),q=Math.cos(p.h),at=a=>[p.px+s*a,p.pz+q*a],V=VIN(),B=BOSS();setAt(V,...at(-.75),...at(1));if(B){setAt(B,...at(.75),...at(-1));B.gy=B.y;B.top=null;B.hp=100}return{V,B,at}}
 
 const STEP={
   /* drive or walk to one place */
@@ -2328,8 +2336,32 @@ const STEP={
   ram:(o={})=>({type:'ram',film:o.film,quiet:true,begin(s){const c=s.job.c,v=s.v=newCar({kind:1,col:'#17191d',keep:true,lock:true,hero:true});J.extra.push(v);park(v,c.A);v.pi=0;s.dmg=0;s.lost=0;s.wait=2;s.leg=0;s.gap=0;J.arrow=true;J.obj('Ram the black car until it stops',v,8);speak(o.say);J.hit=(t,hit)=>{if(t!=v||s.gap>0)return;s.gap=.45;s.dmg=Math.min(1,s.dmg+clamp(hit*.028,.07,.3));if(s.dmg<1&&!s.told&&s.dmg>.5){s.told=1;J.say('Vince','You are crazy!',1.8)}}},
     tick(s,dt){const v=s.v,d=far2(v,bike);s.gap-=dt;if((s.wait-=dt)>0)return;v.driver='vince';v.hp=100;if(!v.path||v.pi>v.path.length-9){s.leg++;const q=spotNear(v.x,v.z,350,1100,60+s.leg);v.path=q&&route(v.x,v.z,q.x,q.z,v.h);v.pi=0}
       computerDrive(v,v.path,d<16?15:d>120?7:12,dt,.2);J.goal.x=v.x;J.goal.z=v.z;$('#obj').textContent=JP().car?'Ram the black car until it stops':'Get in a car and catch Vince';if((v.tries||0)>4&&d>40){const n=v.path?.[Math.min(v.path.length-1,(v.pi||0)+3)];if(n&&!inView(n[0],n[1],bike.x,bike.z)){v.x=n[0];v.z=n[1];v.tries=0}}
-      J.meter={f:s.dmg,text:'Damage to his car'};s.lost=d>260?s.lost+dt:0;if(s.lost>10){J.fail('Vince got away');return}if(s.dmg>=1){v.driver=null;v.w=2;v.hp=0;J.hit=null;J.arrow=false;J.meter=null;s.job.c.wreck=v;sfx('crash',12);return true}}}),
-  lose:(n,text='Lose the police',o={})=>({type:'lose',begin(s){street.stars=Math.max(n,street.stars);street.hid=0;street.met=false;street.next=1;J.obj(text,null);s.t=0;speak(o.say)},tick(s,dt){s.t+=dt;if(!street.met&&s.t<22)street.hid=0;return!street.stars}})   /* no getting away before they have even seen you */,
+      J.meter={f:s.dmg,text:'Damage to his car'};s.lost=d>260?s.lost+dt:0;if(s.lost>10){J.fail('Vince got away');return}if(s.dmg>=1){v.driver=null;v.w=2;v.vx*=.3;v.vz*=.3;v.hp=0;J.hit=null;J.arrow=false;J.meter=null;s.job.c.wreck=v;sfx('crash',12);return true}}}),
+  lose:(n,text='Lose the police',o={})=>({type:'lose',film:o.film,begin(s){street.stars=Math.max(n,street.stars);street.hid=0;street.met=false;street.next=1;J.obj(text,null);s.t=0;speak(o.say)},tick(s,dt){s.t+=dt;chatter(s,o.talk);if(!street.met&&s.t<22)street.hid=0;return!street.stars}})   /* no getting away before they have even seen you */,
+  /* walk into a shop and take something from behind the counter */
+  shop:(text,what,o={})=>({type:'shop',film:o.film,quiet:true,begin(s){const U=s.job.c.U,P=PLAN[U.t].order,q=shopAtW(U,P.x,P.z);s.in={x:q[0],z:q[1]};s.out={x:U.dr[0],z:U.dr[1]};s.k=0;J.obj(`${text} ${U.name}`,s.out,2);speak(o.say)},
+    tick(s,dt){const U=s.job.c.U,p=JP(),on=IN.u==U,g=on?s.in:s.out,d=far2(s.in,p);if(s.was!==on){s.was=on;J.goal.x=g.x;J.goal.z=g.z;J.goal.y=on?FL*U.sy:0;J.goal.r=on?1.5:2;J.goal.r2=on?.7:1;street.gpsT=0}
+      const busy=on&&!p.car&&d<1.5;s.k=clamp(s.k+(busy?dt/3.2:-dt/4),0,1);$('#obj').textContent=on?what:p.car&&far2(s.out,p)<22?'Get out and walk in':`${text} ${U.name}`;J.meter=s.k>0?{f:s.k,text:'Searching behind the counter'}:null;
+      if(busy&&!s.told&&s.k>.35){s.told=1;for(const f of life.staff.L)if(!f.hide&&f.U==U&&f.act!='sit')f.scared=UT()+12;speak(o.hey)}if(s.k>=1){J.meter=null;sfx('cash');return true}}}),
+  /* black cars hunt you: get out of their sight */
+  chase:(n,text,o={})=>({type:'chase',film:o.film,quiet:true,begin(s){foesOff();s.t=0;s.far=s.held=0;s.L=[];for(let i=0;i<n;i++){const q=spotNear(bike.x,bike.z,45+i*25,150,5+i*6);if(!q)continue;const v=newCar({kind:i?0:1,col:i?'#2b1440':'#121317',keep:true,lock:true,hero:true});clearLot(q.x,q.z,5);park(v,q);J.extra.push(v);s.L.push(v)}J.obj(text,null);speak(o.say)},
+    tick(s,dt){const p=JP(),c=p.car;if(c||s.t<(o.wait||2.5)+.1)s.t+=dt;chatter(s,o.talk);const m=c||p,X=bike.x,Z=bike.z,sp=c?Math.abs(c.v):p.go,wait=o.wait||2.5;let near=1e9;for(const v of s.L){const D=far2(v,bike);near=Math.min(near,D);if(s.t<wait)continue;v.driver='vince';v.hp=100;const los=D<34&&visible(v.x,v.z,X,Z);v.plan=(v.plan||0)-dt;
+        if(los){v.path=[[v.x,v.z,4],[lerp(v.x,X,.5),lerp(v.z,Z,.5),4],[X+(m.vx||0)*.4,Z+(m.vz||0)*.4,4]];v.pi=0}else if(v.plan<=0||v.los){v.plan=1.4+Math.random()*.5;v.path=route(v.x,v.z,X+(m.vx||0),Z+(m.vz||0),v.h);v.pi=0}v.los=los;v.prey=c;
+        if(D<8&&sp<4){drive(v,{on:1,t:0,b:Math.abs(v.v)>.3?1:0,s:0},dt);move(v,dt,false)}else computerDrive(v,v.path,los?clamp(sp+3.5,8,24):o.pace||21,dt,.12);
+        if((v.tries||0)>4&&!inView(v.x,v.z,X,Z)){const q=spotNear(X,Z,70,170,9+(s.t|0));if(q&&!inView(q.x,q.z,X,Z)){park(v,q);v.path=null}v.tries=0}}
+      s.far=near>130&&s.t>wait+4&&c?s.far+dt:0;s.held=near<10&&sp<2.5&&s.t>wait?s.held+dt:Math.max(0,s.held-dt*(c?1:.3));$('#obj').textContent=c?text:IN.u?'Get out of the shop':'Get back to your '+KINDS[p.ride.kind].name.toLowerCase();
+      J.meter=s.held>1?{f:s.held/(c?5:8),text:'They have you! Move!',bad:true}:{f:clamp(near/130,0,1),text:near>130?'Almost gone':'Get away from the black '+(s.L.length>1?'cars':'car')};
+      if(s.held>(c?5:8)){J.fail(o.why||'They caught you');return}if(s.far>3||s.t>85||!s.L.length){for(const v of s.L){v.driver=null;v.lock=v.keep=false}J.meter=null;return true}}}),
+  /* sneak up on two people and hear what they say. Guards look around; low down they see you much later */
+  listen:(o={})=>({type:'listen',film:o.film,quiet:true,begin(s){const c=s.job.c,p=c.B,M=meeting(c);Object.assign(s,M,{t:0,h:0,n:0,hot:0});const put=(v,a)=>{const q={...p,x:p.x+Math.sin(p.h)*a,z:p.z+Math.cos(p.h)*a};clearLot(q.x,q.z,4);park(v,q);v.driver=null;return v},mk=(kind,col)=>{const v=newCar({kind,col,keep:true,lock:true,hero:true});J.extra.push(v);return v};
+      put(J.extra[0]||mk(0,'#c9962c'),-6);put(mk(1,'#17191d'),6);foesOff();Object.assign(s,meeting(c));s.G=borrow(2);s.G.forEach((f,k)=>{const a=k?7.5:-7.5;setAt(f,...M.at(a),...M.at(a*2));f.gy=f.y;f.top=null;f.mad=false;f.base=f.h;f.clip=1});
+      J.arrow=true;J.obj('Get close and listen',M.V,3);toast('Stay out of sight',kb('Press C to stay low. The guards look left and right','Tap Cover to stay low. The guards look left and right'));speak(o.say)},
+    tick(s,dt){const p=JP(),V=s.V,d=far2(V,p);s.t+=dt;let seen=d<4.4,q=p.car&&d<24;
+      const behind=g=>{if(!p.low)return false;let hid=false;const L=Math.hypot(p.x-g.x,p.z-g.z)||1,ux=(p.x-g.x)/L,uz=(p.z-g.z)/L;carsNear(p.x,p.z,9,v=>{const t=(v.x-g.x)*ux+(v.z-g.z)*uz;if(t>1&&t<L-.4&&Math.abs((v.x-g.x)*uz-(v.z-g.z)*ux)<1.5)hid=true});return hid};
+      s.G.forEach((g,k)=>{g.h=g.base+Math.sin(s.t*.6+k*2.1)*1.5;g.go=0;const e=far2(g,p),a=Math.abs(wrapA(Math.atan2(p.x-g.x,p.z-g.z)-g.h));if(e<(p.low?6:17)&&a<.85&&visible(g.x,g.z,p.x,p.z)&&!behind(g)||e<1.8)seen=true});
+      s.hot=clamp(s.hot+(seen||q?dt/(d<6?.6:p.low?1.8:1.1):-dt/2.5),0,1);const ok=d<13.5&&!p.car&&visible(V.x,V.z,p.x,p.z);if(ok&&s.hot<.6)s.h+=dt;while(o.lines[s.n]&&s.h>o.lines[s.n][0])J.say(...o.lines[s.n++].slice(1));
+      $('#obj').textContent=p.car?d<60?'Stop here and get out':'Get closer':ok?p.low?'Stay low and listen':kb('Press C to stay low','Tap Cover to stay low'):'Get close and listen';J.meter=s.hot>.02?{f:s.hot,text:q?'They hear your engine!':'They are looking at you!',bad:true}:{f:s.h/o.secs,text:ok?'Listening':'Too far away to hear them'};
+      if(s.hot>=1){J.fail('They saw you');return}if([V,s.B,...s.G].some(f=>f&&(f.hp<100||f.down>0))){J.fail('Now they know you are here');return}if(s.h>=o.secs){J.meter=null;J.arrow=false;return true}}}),
   /* somebody waits at the kerb and gets in */
   pick:(at,text,o={})=>({type:'pick',begin(s){s.P=at(s.job.c);s.f=life.guests[0];const p=s.P;Object.assign(s.f,{x:p.px,z:p.pz,y:ground(p.px,p.pz),h:p.h-Math.PI/2,hide:false,act:'stand',go:0,down:0});J.obj(text,s.P,6);speak(o.say)},tick(s){const c=JP().car,ok=c&&!KINDS[c.kind].moto;$('#obj').textContent=c&&!ok?'You need a car for this one':text;if(ok&&far2(s.P,bike)<11&&Math.abs(c.v)<2.5){s.f.hide=true;s.f.x=s.f.z=9e5;sfx('door');J.riding=1;return true}}}),
   drop:(at,text,o={})=>({type:'drop',begin(s){s.P=at(s.job.c);const r=route(bike.x,bike.z,s.P.x,s.P.z);s.sec=s.left=secs(r?r.length*5:far2(s.P,bike)*1.4,o.speed||9.5,14);J.obj(text,s.P,6);speak(o.say)},tick(s,dt){if(countdown(s,dt,'Your passenger is late'))return false;$('#obj').textContent=JP().car?text:'Get back in a car';if(JP().car&&far2(s.P,bike)<11&&Math.abs(JP().car.v)<2.5){const f=life.guests[0],p=s.P;Object.assign(f,{x:p.px,z:p.pz,h:p.h+Math.PI/2,hide:false});sfx('cash');J.meter=null;J.riding=0;return true}}}),
@@ -2344,32 +2376,35 @@ function trackFrom(S,lo,hi,seed){let best=null;for(let k=0;k<9;k++){const e=spot
 const beachSpot=p=>clamp(1-(W.shoreAt(p.z)-p.x)/260,0,1)*3;
 
 const CHAPTERS=[
-  {id:'bag',name:'The Bag',who:2,pay:25000,line:'Get the surf club money back from Vince.'},
-  {id:'rico',name:'Bad Company',who:1,pay:8000,line:'Beat Rico in a race to find out what Vince is hiding.',
+  /* Act one, Small Money. hour: time of day. left: days until the rent is due. out: the chapter ends with a scene somewhere else, then everybody is back home */
+  {id:'bag',name:'The Bag',who:2,pay:2000,hour:10,left:'Eight',line:'Get the surf club rent back from Vince.'},
+  {id:'rico',name:'Bad Company',who:1,pay:3000,hour:15.5,left:'Seven',line:'Beat Rico in a race and make him talk.',
     make(h){const S=reachable(h,220,520,31);return{S,track:trackFrom(S,520,950,33)}},
     steps:[STEP.go(c=>c.S,'Drive to the start line',{}),
-      STEP.race(2,['Rico','Dutch'],{pace:18.5,film:'rico_mid'})],
+      STEP.race(2,['Rico','Dutch'],{pace:18.5,film:'rico_mid'}),
+      STEP.lose(2,'Lose the police with Rico in the car',{film:'rico_win',talk:[[1.5,'Rico','Go, go! I have a record!',2.2],[6,'Jess','Where is the forty thousand?',2],[9,'Rico','Vince only carried the bag. Somebody else wanted it.',3],[13.5,'Jess','Who?',1.2],[15.5,'Rico','I drive. I do not ask.',2.2],[20,'Rico','You take corners like somebody I know.',2.6],[24,'Jess','Look at the road, Rico.',2]]})],
     },
-  {id:'paper',name:'Paper Trail',who:0,pay:10000,line:'Collect the ledger and deliver three copies before Vince finds out.',
-    make(h){const A=reachable(h,260,560,41),D1=reachable(A,220,480,43),D2=reachable(D1,220,480,47),D3=reachable(D2,220,480,53);return{A,L:[D1,D2,D3]}},
-    steps:[STEP.go(c=>c.A,'Collect the ledger'),
+  {id:'paper',name:'Paper Trail',who:0,pay:3000,hour:9,left:'Six',out:true,line:'Take the ledger from Vince\'s shop and send out three copies.',
+    make(h){const U=shopFor(h,170,480),a={x:U.dr[0],z:U.dr[1]},D1=reachable(a,300,560,43),D2=reachable(D1,220,480,47),D3=reachable(D2,220,480,53);return{U,L:[D1,D2,D3]}},
+    steps:[STEP.shop('Go into','Search behind the counter',{say:[['Jess','Nobody knows it belongs to Vince. Walk in like a customer.',3]],hey:[['Kai','Do not mind me. Just looking.',1.8]]}),
+      STEP.chase(1,'Get away from Vince\'s men',{wait:4,why:'They took the ledger back',say:[['Kai','Got it. A black ledger.',1.8],['Kai','And a black car. Of course.',2]]}),
       STEP.drops(c=>c.L,'Deliver copy','Vince found out',{speed:10.5,say:[['Kai','Names, dates, bribes. Everybody needs to read this.',3]],each:[[['Kai','One for the newspaper.',2]],[['Kai','One for the lawyer. Last stop, a friend in the police.',2.8]]]}),
       STEP.lose(2,'Lose the police',{say:[['Marco','Kai, not every cop is a friend. Get out of there!',2.8]]})],
     },
-  {id:'shadow',name:'Long Shadow',who:2,pay:12000,line:'Follow Vince to the place where he hides the rest of the money.',
+  {id:'shadow',name:'Long Shadow',who:2,pay:4000,hour:16.6,left:'Six',out:true,line:'Follow Vince and find out who he works for.',
     make(h){const A=reachable(h,240,560,61),B=reachable(A,520,950,67);return{A,B}},
     steps:[STEP.go(c=>({x:c.A.x-Math.sin(c.A.h)*38,z:c.A.z-Math.cos(c.A.h)*38}),"Drive to Vince's office",{}),
       STEP.tail({film:'shadow_mid',say:[['Marco','There he is. Slow and steady.',2.2]]}),
-      STEP.go(c=>({x:c.B.px,z:c.B.pz}),'Walk to the yellow light and look inside',{foot:true,r:2,say:[['Marco','He went inside. Time for a quiet look.',2.6]]})],
+      STEP.listen({film:'shadow_meet',secs:21,say:[['Marco','Closer. I need to hear this.',2]],lines:[[.6,'Vince','My name is in the newspaper! My name!',2.4],[3.6,'Crane','And mine is not. Good.',2],[6.2,'Vince','Forty thousand dollars. What do you even want it for?',3],[9.8,'Crane','Nothing. I spend that on lunch.',2.4],[12.8,'Crane','But when the rent is late, the beach is mine.',3],[16.6,'Crane','Six more days. Leave town, Vince. Tonight.',3]]}),
+      STEP.chase(2,'Get away from the black cars',{film:'shadow_seen',wait:7,pace:19,why:'They caught you',say:[['Marco','Thank you, Jess. Perfect timing.',2.2]],talk:[[14,'Jess','Who is chasing you?',1.6],[16.5,'Marco','Everybody!',1.4]]})],
     },
-  {id:'last',name:'Last Ride',who:1,pay:50000,line:'Stop Vince before he leaves the Gold Coast.',
+  {id:'last',name:'Last Ride',who:1,pay:5000,hour:18.4,left:'Five',out:true,line:'Stop Vince before he leaves the Gold Coast.',
     make(h){const A=reachable(h,200,460,71),F=reachable(W.home,60,900,17,beachSpot);return{A,F}},
     steps:[STEP.go(c=>({x:c.A.x-Math.sin(c.A.h)*30,z:c.A.z-Math.cos(c.A.h)*30}),'Find Vince before he leaves',{r:12,sec:c=>secs(c.A.len,10,30)}),
       STEP.ram({film:'last_mid',say:[['Vince','Out of my way!',1.6],['Jess','No chance.',1.4]]}),
-      STEP.go(c=>c.wreck,'Take the money from the wreck',{r:7,film:'last_wreck',say:[['Jess','Got you. Now open the boot.',2.2]]}),
-      STEP.lose(3,'Lose the police',{say:[['Kai','The whole city heard that crash. Drive!',2.4]]}),
-      STEP.go(c=>c.F,'Drive to the beach',{r:9})],
-    party:true}];
+      STEP.go(c=>({x:c.wreck.x,z:c.wreck.z}),'Go to the wreck',{r:7,say:[['Jess','Got you. Now open the boot.',2.2]]}),
+      STEP.lose(3,'Lose the police with Vince in the car',{film:'last_wreck',say:[['Kai','The whole city heard that crash. Drive!',2.4]],talk:[[5,'Vince','You drive well. You drove well that night, too.',3],[9.5,'Jess','Be quiet, Vince.',1.6],[13,'Vince','They do not know. Do they?',2.2],[16.5,'Jess','I said be quiet.',1.6],[20,'Vince','Oh, this is going to be fun.',2.2]]}),
+      STEP.go(c=>c.F,'Bring Vince to the beach',{r:9,say:[['Jess','Kai, Marco. The beach. I have him.',2.6]]})]}];
 
 const SIDES=[
   {id:'taxi',name:'Taxi ride',pay:900,line:'Pick up a passenger and drive them across town.',make(h){const A=reachable(h,130,330,81),B=reachable(A,380,760,83);return{A,B}},steps:[STEP.pick(c=>c.A,'Pick up the passenger'),STEP.drop(c=>c.B,'Drive the passenger home',{speed:8.5,say:[['Passenger','Hurry please, I am late!',2.2]]})]},
@@ -2382,7 +2417,7 @@ const SIDES=[
 function sidePlaces(){const H=W.home,used=W.spots.map(p=>({x:p.x,z:p.z})),out=[];SIDES.forEach((j,n)=>{let p=null;if(j.id=='beach'){let most=3;for(const q of[60,-90,150,-190,0,260,-300,380,-420,520,-560,680,-720]){const z=H.z+q,x=W.shoreAt(z)-22;if(deep(x,z)||W.inside(x,z))continue;const c={x,z,h:0,px:x,pz:z},n=beachLights(c).length;if(n>most){most=n;p=c;if(n>5)break}}}
     else p=spotNear(H.x,H.z,120,720,121+n*9,q=>{const d=Math.min(...used.map(u=>far2(u,q)));return d<170?-9:Math.min(1,d/600)});if(!p)return;used.push(p);out.push({job:j,x:p.px??p.x,z:p.pz??p.z,P:p})});W.sides=out}
 /* the nearest blue light you could start now */
-function sideHere(){const shop=shopHere();if(shop)return shop;if(IN.u||J.on||street.out||street.swap||!W.sides)return null;const p=JP(),r=p.car?7.5:2.4;if(p.car?.craft||DEAL.on||street.arrest||p.car&&Math.abs(p.car.v)>3)return null;return W.sides.find(o=>Math.hypot(o.x-bike.x,o.z-bike.z)<r)||dealHere()||surfHere()}
+function sideHere(){if(J.on&&J.type=='shop')return null;const shop=shopHere();if(shop)return shop;if(IN.u||J.on||street.out||street.swap||!W.sides)return null;const p=JP(),r=p.car?7.5:2.4;if(p.car?.craft||DEAL.on||street.arrest||p.car&&Math.abs(p.car.v)>3)return null;return W.sides.find(o=>Math.hypot(o.x-bike.x,o.z-bike.z)<r)||dealHere()||surfHere()}
 const blueM=lightM.clone();blueM.uniforms={t:U.t};blueM.fragmentShader=lightM.fragmentShader.replace('vec4(1.9,1.25,.12,','vec4(.12,.75,2.2,');
 const blueL=Array.from({length:SIDES.length},()=>{const o=new T.Mesh(spotL.geometry,blueM);o.renderOrder=4;o.visible=false;o.scale.set(1.3,1.9,1.3);scene.add(o);return o});
 function sideMarks(){const on=street.on&&mode=='ride'&&!street.swap&&!J.on&&W?.sides;blueL.forEach((o,i)=>{const s=on&&W.sides[i];o.visible=!!s&&Math.hypot(s.x-bike.x,s.z-bike.z)<260;if(s)o.position.set(s.x,.05,s.z)})}
@@ -2392,17 +2427,17 @@ Object.assign(J,{chapters:CHAPTERS,sides:SIDES,ch:0,job:null,extra:[],meter:null
   /* put everything a job made away again */
   clean(){for(const v of this.extra){if(me()?.car!=v){v.gone=true;v.driver=null}v.keep=v.lock=false}this.extra=[];this.meter=null;this.arrow=this.quiet=false;this.hit=this.bump=null;this.riding=0;this.air=false;foesOff();for(const f of life.guests||[]){f.hide=true;f.x=f.z=9e5}{const k=life.heroes[0];if((k.top!=null||k.hide&&!k.car)&&k!=me()&&!this.film)stand(k,k.home,-.6)}},
   crewHome(){for(const f of life.heroes){if(f.car){f.car.driver=null;f.car.hero=!!f.car.own;f.car=null}f.hide=false;f.act='stand';f.hp=100;f.down=0;f.ride.gone=false;f.ride.hp=100;f.ride.told=0;if(!life.extraCars.includes(f.ride))life.extraCars.push(f.ride);park(f.ride,f.home);stand(f,f.home,-.6)}},
-  play(job,at){if(job.shop)return openShop(job.shop);if(job.seat)return sitDown(...job.seat);if(job.id=='surf')return surfOpen();if(job.deal)return openDeal(job.deal);this.clean();this.job=job;Object.assign(this,{on:true,goal:null,freeze:0});const go=()=>{if(job.who!==undefined)this.crewHome();if(job.id=='bag'){this.step=0;this.roll(SCENES.bag(),()=>{this.crewHome();this.start()});return}const p=me(),h=job.who!==undefined?p.home:at?.P||this.sideAt||{x:bike.x,z:bike.z,h:bike.h};if(at)this.sideAt=at.P;job.c=job.make(h);Object.assign(this,{step:10,si:0,t:0,fails:0,rider:false,pick:null,phase:0});focus(job.who!==undefined);if(job.who!==undefined)this.roll(SCENES[job.id](job.c),()=>{this.crewHome();focus(true);this.enter(0);toast(job.name,job.line)});else this.roll([{s:3,card:[job.name,job.line],at:()=>me(),cam:CAM.orbit(()=>me().car||me(),{r:p.car?6.5:4,y:1.6,turn:.9})}],()=>{focus(false);this.enter(0)})};
+  play(job,at){if(job.shop)return openShop(job.shop);if(job.seat)return sitDown(...job.seat);if(job.id=='surf')return surfOpen();if(job.deal)return openDeal(job.deal);OPEN.close();this.clean();this.job=job;Object.assign(this,{on:true,goal:null,freeze:0});const go=()=>{if(job.hour)setHour(job.hour);if(job.who!==undefined)this.crewHome();if(job.id=='bag'){this.step=0;this.roll(SCENES.bag(),()=>{this.crewHome();this.start()});return}const p=me(),h=job.who!==undefined?p.home:at?.P||this.sideAt||{x:bike.x,z:bike.z,h:bike.h};if(at)this.sideAt=at.P;job.c=job.make(h);Object.assign(this,{step:10,si:0,t:0,fails:0,rider:false,pick:null,phase:0});focus(job.who!==undefined);if(job.who!==undefined)this.roll(SCENES[job.id](job.c),()=>{this.crewHome();focus(true);this.enter(0);toast(job.name,job.line)});else this.roll([{s:3,card:[job.name,job.line],at:()=>me(),cam:CAM.orbit(()=>me().car||me(),{r:p.car?6.5:4,y:1.6,turn:.9})}],()=>{focus(false);this.enter(0)})};
     if(job.who!==undefined&&street.i!=job.who){switchTo(job.who,true);if(street.swap)street.swap.after=go;else go()}else go()},
   enter(i,retry,seen){const p=me();if(!retry&&!seen&&this.job.steps[i].film){this.si=i;this.roll(SCENES[this.job.steps[i].film](this.job.c),()=>{focus(false);this.enter(i,false,true)});return}if(retry){this.clean();street.stars=0;lawOff();p.hp=100;p.down=0;p.act='stand';const m=this.mark,q=m.car&&spotNear(m.x,m.z,0,90,1,a=>-Math.hypot(a.x-m.x,a.z-m.z)/12),v=p.ride;if(p.car){p.car.driver=null;p.car=null}p.hide=false;v.gone=false;v.hp=100;v.told=0;if(!life.extraCars.includes(v))life.extraCars.push(v);
       if(q)seat(q);else{p.x=m.x;p.z=m.z;p.h=m.h}Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:0});focus(true)}
     else this.mark={x:p.x,z:p.z,h:p.h,car:!!p.car};this.si=i;Object.assign(this,{freeze:0,wait:[],meter:null,arrow:false,hit:null});if(retry){this.lines=[];this.line=0}const d=this.job.steps[i];this.quiet=!!d.quiet;this.air=!!d.air;this.bump=null;this.s={job:this.job,retry:!!retry};this.type=d.type;if(d.type=='drop')this.riding=1;d.begin(this.s)},
   jobTick(dt){if(!this.s||this.over)return;const d=this.job.steps[this.si];if(d.tick(this.s,dt)!==true||street.out)return;if(this.si+1<this.job.steps.length)this.enter(this.si+1);else this.finish()},
-  finish(){const j=this.job,s=street,ch=CHAPTERS.indexOf(j);this.over=true;this.meter=null;this.arrow=false;this.obj('',null);s.stars=0;const bonus=this.s.left>0?Math.round(this.s.left)*10:0,pay=j.pay+bonus;s.cash+=pay;for(const[i,f]of[523,659,784,1047].entries())setTimeout(()=>beep(f),i*140);if(SCENES[j.id+'_end']){if(j.party){const q=me();if(q.car){q.car.vx=q.car.vz=0;getOut(true)}}this.roll(SCENES[j.id+'_end'](j.c),()=>{this.freeze=1;if(j.party)this.party(j.c.F);this.panel(pay,ch)});return}speak(j.end);
+  finish(){const j=this.job,s=street,ch=CHAPTERS.indexOf(j);this.over=true;this.meter=null;this.arrow=false;this.obj('',null);s.stars=0;const bonus=this.s.left>0?Math.round(this.s.left)*10:0,pay=j.pay+bonus;s.cash+=pay;for(const[i,f]of[523,659,784,1047].entries())setTimeout(()=>beep(f),i*140);if(SCENES[j.id+'_end']){if(j.party||j.out){const q=me();if(q.car){q.car.vx=q.car.vz=0;getOut(true)}}this.roll(SCENES[j.id+'_end'](j.c),()=>{this.freeze=1;if(j.party)this.party(j.c.F);if(j.out){this.clean();this.crewHome();focus(true)}this.panel(pay,ch)});return}speak(j.end);
     if(j.party)this.party(j.c.F);else this.freeze=1;const left=(j.end||[]).reduce((a,l)=>a+(l[2]||3.6),0);this.later(Math.max(ch<0?1.2:2.4,left+.4),()=>this.panel(pay,ch))},
   party(F){const s=street,H=life.heroes,p=me();this.freeze=1;if(p.car){p.car.vx=p.car.vz=0;getOut(true)}stand(H[1],F,0);stand(H[0],F,1.5);stand(H[2],F,-1.4);H[0].h+=.5;H[2].h-=.5;s.zoom=1.15;s.party=1;focus(false);s.yaw=H[1].h+Math.PI-.4;s.pit=.06},
   panel(pay,ch){const j=this.job,t=this.t,k='job-'+cur+(j.id=='bag'?'':'-'+j.id),old=store(k),best=!(old>0&&old<=t);if(best)store(k,t);if(ch>=0&&ch+1>this.done())store('story',ch+1);else if(ch<0)store('side-'+j.id,1);this.ch=this.next();this.last=ch;
-    const all=ch==CHAPTERS.length-1,sides=SIDES.filter(q=>store('side-'+q.id)).length;$('#win h2').textContent=all?'The end':ch>=0?`Chapter ${ch+1} done`:'Job done';$('#winCash').textContent='$'+pay.toLocaleString('en-AU');$('#winT').textContent=`${clockText(t)}${best?', your best time':`. Your best is ${clockText(old)}`}. ${this.fails?this.fails+(this.fails==1?' retry.':' retries.'):'No retries.'}`+(ch<0?` ${sides} of ${SIDES.length} side jobs done.`:all?' Thank you for playing. Side jobs are still open.':'');
+    const all=ch==CHAPTERS.length-1,sides=SIDES.filter(q=>store('side-'+q.id)).length;$('#win h2').textContent=all?'The end':ch>=0?`Chapter ${ch+1} done`:'Job done';$('#winCash').textContent='$'+pay.toLocaleString('en-AU');$('#winT').textContent=`${clockText(t)}${best?', your best time':`. Your best is ${clockText(old)}`}. ${this.fails?this.fails+(this.fails==1?' retry.':' retries.'):'No retries.'}`+(j.left?` ${j.left} days left.`:'')+(ch<0?` ${sides} of ${SIDES.length} side jobs done.`:all?' Thank you for playing. Side jobs are still open.':'');
     const more=ch>=0&&this.done()<CHAPTERS.length;$('#winNext').style.display=more?'':'none';if(more)$('#winNext').textContent=`Next: ${CHAPTERS[this.ch].name}`;$('#winAgain').textContent=ch>=0?'Play this chapter again':'Do it again';$('#win').style.display='grid';freeMouse();saveGame()},
   /* leave a job half way */
   quit(){if(OPEN.on)return OPEN.skip();if(this.film&&this.film.all<.7)return;if(!this.on||street.out||street.swap||this.over||$('#win').style.display=='grid')return;this.drop();toast('Mission stopped','Start it again any time from its light')},
@@ -2442,23 +2477,21 @@ const mid=(p,h=0)=>({x:p.px??p.x,z:p.pz??p.z,h});
 /* the scenes themselves; each takes the places of its chapter */
 const SCENES={
   bag(){const H=W.spots,A=spotNear(H[2].x,H[2].z,340,720,11);let C,V;return[
-
-
-
-
-    {s:3,card:['Vince Harlow','The problem'],begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
+    {s:3,card:['Vince Harlow','Small man, loud car'],begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
     {s:3,at:()=>V,cam:CAM.face(()=>VIN(),{d:2.1}),say:[['Vince','Forty thousand dollars for the surf club? Please. That is a new set of wheels.',4.6]]},
-    {s:3,card:['Chapter 1','The Bag'],begin(){C=circle(H[2],[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:H[2].h}),{r:4.4}),say:[['Marco','He took it from the kids at the surf club.',2.6]]},
+    {s:3,card:['The Bag','Chapter 1. Nine days left'],begin(){C=circle(H[2],[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:H[2].h}),{r:4.4}),say:[['Marco','He took it from the kids at the surf club.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','So we take it back.',1.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','When do we start?',1.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.7}),say:[['Marco','Now.',1.2]]}]},
   bag_end(){const A=J.pts.A,F=J.pts.F;let V,C;return[
-    {s:4,begin(){C=circle(F,[1,0,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.6}),say:[['Marco','The surf club gets its money back. And a bit for us.',3.4]]},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Best wave all week.',2.4]]},
+    {s:4,begin(){C=circle(F,[1,0,2]);bagAt(C.x,C.z,ground(C.x,C.z))},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.6,look:1}),say:[['Marco','The surf club gets its money back. And a bit for us.',3.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Open it. I have never seen forty thousand dollars.',2.8]]},
+    {s:2.6,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.8}),say:[['Marco','You still have not.',1.8],['Marco','Two thousand on top. The rest is newspaper.',3]]},
+    {s:2.4,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','Then somebody else has the money.',2.4]]},
     {s:3,begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.face(()=>VIN(),{d:2.2}),say:[['Vince','Find out who they are. Nobody robs Vince Harlow.',3.4]]}]},
   rico(){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 2','Bad Company'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:110,y:60,end:.4,low:.45,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Vince wants that money back. He will not stop.',2.8]]},
+    {s:4.5,card:['Bad Company','Chapter 2. Eight days left'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:110,y:60,end:.4,low:.45,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','Eight days. And all we have is a bag of old newspaper.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','His driver Rico talks when he loses. So let us make him lose.',3.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','And if you lose?',1.6]]},
     {s:2.4,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.6}),say:[['Jess','I do not know that word.',2]]}]},
@@ -2467,35 +2500,53 @@ const SCENES={
     {s:2,at:()=>V,cam:CAM.face(()=>RIC(),{d:2}),say:[['Rico','You are the one who took the bag? Cute car.',2.8]]},
     {s:2,at:()=>V,cam:CAM.low(car,{fov:40}),say:[['Jess','I win, you talk.',1.8]]},
     {s:2,at:()=>V,cam:CAM.face(()=>RIC(),{a:-.4}),say:[['Rico','You win, I tell you where Vince keeps his books.',3]]}]},
+  rico_win(){const car=()=>me().car||me().ride;return[
+    {s:2.6,begin(){beside(RIC(),car())},at:car,cam:CAM.orbit(car,{r:6,y:1.3,look:.9}),say:[['Rico','You killed my engine! And somebody called the police!',3]]},
+    {s:1.8,at:car,cam:CAM.low(car,{fov:40}),say:[['Jess','Then get in. And start talking.',2]]}]},
   rico_end(){const car=()=>me().car||me().ride;return[
     {s:2.6,begin(){beside(RIC(),car())},at:car,cam:CAM.orbit(car,{r:6,y:1.3,look:.9})},
     {s:2,at:car,cam:CAM.face(()=>RIC(),{d:2}),say:[['Rico','Okay, okay. He writes everything down. A black ledger.',3.2]]},
-    {s:2,at:car,cam:CAM.low(car),say:[['Jess','And I know just who can grab it.',2.4]]}]},
+    {s:2,at:car,cam:CAM.low(car),say:[['Jess','And I know just who can grab it.',2.4]]},
+    {s:2,at:car,cam:CAM.face(()=>RIC(),{a:-.4,d:1.8}),say:[['Rico','I never forget a driver. We have met before.',2.8]]},
+    {s:2.8,at:car,cam:CAM.low(car,{fov:34}),say:[['Jess','No. We have not.',1.6]]}]},
   paper(){const p=W.spots[0];let C;return[
-    {s:4.5,card:['Chapter 3','Paper Trail'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:55,end:.4,low:.4,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','The ledger is in a mailbox. Rico gave me the address.',3]]},
+    {s:4.5,card:['Paper Trail','Chapter 3. Seven days left'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:55,end:.4,low:.4,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','The ledger is in one of Vince\'s shops. Behind the counter.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','Make three copies. Newspaper, lawyer, police.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','And Vince?',1.2]]},
     {s:2,at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.2,a:-2.4}),say:[['Marco','Vince finds out in about ten minutes. So ride fast.',3]]},
     {s:1.6,at:()=>C,cam:CAM.face(()=>HH(0),{d:1.6}),say:[['Kai','On my way.',1.4]]}]},
-  paper_end(){const p=me(),at=()=>p.car||p,A=spotNear(W.spots[2].x,W.spots[2].z,340,720,11);let V;return[
-    {s:3,at,cam:CAM.orbit(at,{r:4.8,y:1.5}),say:[['Kai','Three copies out. He cannot bury this one.',3]]},
+  paper_end(){const p=W.spots[0],A=spotNear(W.spots[2].x,W.spots[2].z,340,720,11);let V,C;return[
+    {s:3,begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.4}),say:[['Kai','Three copies out. He cannot bury this one.',3]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','One page is missing. The night of the robbery.',2.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','It was all there when I gave it to Jess.',2.4]]},
+    {s:2.8,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.1,a:.3}),say:[['Jess','Then Vince tore it out.',1.8]]},
+    {s:2,at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:3.9,a:-2.4}),say:[['Kai','Every Friday he pays the same man. Only one letter. C.',3],['Kai','Who is C?',1.2]]},
+    {s:2.8,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.1,a:.3}),say:[['Marco','No idea.',1.2]]},
     {s:2.6,begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.orbit(()=>VIN(),{r:4.4}),say:[['Vince','My name. My name, on the front page!',2.8]]},
     {s:2.4,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.7}),say:[['Vince','Find those three. All of them.',2.4]]}]},
   shadow(){const p=W.spots[2];let C;return[
-    {s:4.5,card:['Chapter 4','Long Shadow'],begin(){C=circle(p,[2,1])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Long Shadow','Chapter 4. Six days left'],begin(){C=circle(p,[2,1])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Vince read the paper this morning. He is nervous.',2.8],['Marco','Nervous people check their hiding place.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','Do not let him see you.',1.8]]},
     {s:2.4,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.65}),say:[['Marco','I drive a ute. Nobody sees a ute.',2.6]]}]},
   shadow_mid(c){let V;return[
     {s:3,begin(){V=FILM.car({kind:0,col:'#c9962c'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.orbit(()=>VIN(),{r:5,y:1.4})},
     {s:2.2,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.8}),say:[['Vince','Nobody follows me. Nobody.',2.2]]}]},
-  shadow_end(c){let V;return[
-    {s:3,begin(){V=FILM.car({kind:1,col:'#17191d'},c.B);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V),say:[['Vince','Load everything. We leave tonight.',2.4]]},
-    {s:2.4,at:()=>V,cam:CAM.orbit(()=>VIN(),{r:4.6,y:2.2}),say:[['Marco','A black car, engine running, and bags to the roof.',3]]},
-    {s:2.4,at:()=>me(),cam:CAM.face(()=>me(),{d:1.7}),say:[['Marco','He is leaving town. Jess, it has to be now!',2.8]]}]},
+  shadow_meet(c){const p=c.B,at=()=>({x:p.px,z:p.pz,h:p.h+Math.PI/2});return[
+    {s:3.4,begin(){FILM.car({kind:1,col:'#17191d'},{...p,x:p.x+Math.sin(p.h)*6,z:p.z+Math.cos(p.h)*6});meeting(c)},at,cam:CAM.orbit(at,{r:6.5,y:1.9,turn:.6}),say:[['Marco','He did not come to check his money.',2.4]]},
+    {s:2.6,at,cam:CAM.face(()=>BOSS(),{d:2,a:.5}),say:[['Marco','He came to meet somebody.',2]]}]},
+  shadow_seen(c){const p=c.B,at=()=>({x:p.px,z:p.pz,h:p.h+Math.PI/2});return[
+    {s:2.4,begin(){for(const t of[0,.16,.8,.96])setTimeout(()=>beep(1180),t*1000)},at:()=>me(),cam:CAM.face(()=>me(),{d:1.8}),say:[['Jess','Marco? Hello? Did you find him?',2.2]]},
+    {s:2,begin(){meeting(c)},at,cam:CAM.face(()=>BOSS(),{d:2.2}),say:[['Crane','We are not alone.',1.6]]}]},
+  shadow_end(c){const p=W.spots[2];let V,C;return[
+    {s:3,begin(){V=FILM.car({kind:1,col:'#17191d'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V),say:[['Vince','Load everything. We leave tonight.',2.4]]},
+    {s:2.6,begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:p.h}),{r:4.2}),say:[['Marco','He is leaving town. Jess, it has to be now!',2.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','And the other man? Who was he?',2]]},
+    {s:3.2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.1,a:.3}),say:[['Marco','Too far away. I did not see his face.',2.6]]},
+    {s:3,begin(){meeting(c);VIN().hide=true},at:()=>({x:c.B.px,z:c.B.pz}),cam:CAM.face(()=>BOSS(),{d:1.9,a:.5}),say:[['Crane','An old blue ute. I know that ute.',2.8]]}]},
   last(){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 5','Last Ride'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Last Ride','Chapter 5. The same night'],begin(){C=circle(p,[1,0,2])},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','Black car, heading for the highway. Not today, Vince.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','What is the plan?',1.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.7}),say:[['Jess','I hit him until he stops.',1.8]]},
@@ -2504,24 +2555,29 @@ const SCENES={
   last_mid(c){let V;return[
     {s:2.8,begin(){V=FILM.car({kind:1,col:'#17191d'},c.A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
     {s:2.4,at:()=>V,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','Ten minutes and I am gone. New name, new beach.',3.2]]}]},
-  last_wreck(c){const v=c.wreck;return[
-    {s:3.4,begin(){beside(VIN(),v,2)},at:()=>v,cam:CAM.orbit(()=>v,{r:6.5,y:1.2,turn:1,look:.8})},
-    {s:2,at:()=>v,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','My car. My beautiful car.',2.4]]}]},
-  last_end(c){const F=c.F;let C;return[
-    {s:4,begin(){C=circle(F,[1,0,2])},at:()=>C,cam:CAM.orbit(()=>({...C,h:F.h}),{r:4.8}),say:[['Kai','Every dollar back where it belongs.',2.6]]},
-    {s:1.6,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','And Vince?',1.4]]},
-    {s:2.4,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Explaining his ledger to a judge.',2.8]]},
-    {s:1.6,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','So, what now?',1.4]]},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{d:1.65}),say:[['Jess','Breakfast. Marco is paying.',2]]},
-    {s:7,card:['Glitter Strip','The end'],at:()=>C,cam:()=>k=>{const e=k*k*(3-2*k);return[C.x+lerp(5,190,e),lerp(2.2,110,e),C.z+lerp(6,150,e),C.x,lerp(1.4,20,e),C.z,46]}}]}};
+  last_wreck(c){const v=c.wreck,car=()=>me().car||me().ride;return[
+    {s:3.4,begin(){beside(VIN(),v,2)},at:()=>v,cam:CAM.orbit(()=>v,{r:6.5,y:1.2,turn:1,look:.8}),say:[['Vince','My car. My beautiful car.',2.4]]},
+    {s:2,at:()=>v,cam:CAM.low(car,{fov:40}),say:[['Jess','Where is the forty thousand?',2]]},
+    {s:2,at:()=>v,cam:CAM.face(()=>VIN(),{d:1.9}),say:[['Vince','Not here. I only carried the bag.',2.4],['Vince','Wait. I know you.',1.8]]},
+    {s:1.8,at:()=>v,cam:CAM.low(car,{fov:34}),say:[['Jess','Get in the car.',1.4]]}]},
+  last_end(c){const F=c.F;let C;const all=()=>({...C,h:F.h});return[
+    {s:3.4,begin(){C=circle(F,[1,0,2]);const m=HH(2);setAt(VIN(),C.x-(m.x-C.x)*1.55,C.z-(m.z-C.z)*1.55,C.x,C.z)},at:()=>C,cam:CAM.orbit(all,{r:4.8}),say:[['Marco','Where is the money, Vince?',2]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>VIN()),say:[['Vince','Dominic Crane has it. He owns every block on this beach.',3.4],['Vince','All but one.',1.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','The surf club.',1.6]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>VIN(),{a:-.4}),say:[['Vince','He does not want the rent. He wants it late.',3]]},
+    {s:2.4,at:()=>C,cam:CAM.orbit(all,{r:4.2,a:-2.4}),say:[['Marco','You did not do it alone. Somebody drove the car.',2.8]]},
+    {s:2.6,at:()=>C,cam:CAM.face(()=>VIN(),{d:1.5}),say:[['Vince','You really do not know?',1.8],['Vince','Ask her who was driving.',2.2]]},
+    {s:3.6,begin(){HH(1).h+=Math.PI*.85},at:()=>C,cam:CAM.face(()=>HH(1),{d:1.1,a:.2})},
+    {s:2.2,at:()=>C,cam:CAM.face(()=>HH(0),{d:1,a:-.3}),say:[['Kai','Jess?',1.2]]},
+    {s:6.5,card:['Small Money','End of act one. Five days left'],at:()=>C,cam:()=>k=>{const e=k*k*(3-2*k);return[C.x+lerp(5,190,e),lerp(2.2,110,e),C.z+lerp(6,150,e),C.x,lerp(1.4,20,e),C.z,46]}}]}};
 
 Object.assign(story,{film:null,
   roll(shots,done){const s=street;if(s.swap)s.swap=null;this.cut();const p=me();if(p.car)p.car.vx=p.car.vz=p.car.w=0;s.stars=0;this.lines=[];this.line=0;stopVoice();this.obj('',null);this.meter=null;this.film={shots,i:-1,t:0,all:0,fov:42,done};this.freeze=1;document.body.classList.add('film');theme(true);this.nextShot()},
-  nextShot(){const F=this.film,S=F.shots[++F.i];if(!S){this.endFilm();return}F.t=0;S.begin?.();const a=S.at?.()||bike,o=F.at;F.at=a;F.fn=S.cam();for(const l of S.say||[])this.say(...l);if(!o||Math.hypot(o.x-a.x,o.z-a.z)>60)life.first=true;nearAt.x=wideAt.x=undefined;fresh=true;
+  nextShot(){const F=this.film,S=F.shots[++F.i];if(!S){this.endFilm();return}F.t=0;S.begin?.();const a=S.at?.()||bike,o=F.at;for(const f of life.folk)if(!f.hide&&Math.hypot(f.x-a.x,f.z-a.z)<5.5&&f.act!='sit'){f.hide=true;(F.away||=[]).push(f)}F.at=a;F.fn=S.cam();for(const l of S.say||[])this.say(...l);if(!o||Math.hypot(o.x-a.x,o.z-a.z)>60)life.first=true;nearAt.x=wideAt.x=undefined;fresh=true;
     const c=$('#card');c.classList.remove('on');if(S.card){c.firstChild.textContent=S.card[0];c.lastChild.textContent=S.card[1];void c.offsetWidth;c.classList.add('on')}},
   filmTick(dt){const F=this.film,S=F.shots[F.i],p=me();F.t+=dt;F.all+=dt;this.freeze=1;p.hp=100;street.bust=0;if(F.t>=S.s&&!this.lines.length&&!(this.line>0))this.nextShot()},
   /* take the scene apart; the game underneath is put in place by whoever asked for the film */
-  cut(){if(!this.film)return;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined;{const b=life.gang&&BOSS();if(b){b.hide=true;b.x=b.z=9e5}}},
+  cut(){if(!this.film)return;for(const f of this.film.away||[])f.hide=false;this.film=null;document.body.classList.remove('film');$('#card').classList.remove('on');for(const v of FILM.cars){v.gone=true;v.driver=null;v.keep=v.lock=false}FILM.cars=[];for(const f of life.guests){f.hide=true;f.x=f.z=9e5}for(const f of life.heroes)if(f.idle0){f.idle=f.idle0;f.idle0=0}this.lines=[];this.line=0;$('#talk').textContent='';stopVoice();theme(false);fresh=true;nearAt.x=wideAt.x=undefined;{const b=life.gang&&BOSS();if(b){b.hide=true;b.x=b.z=9e5}}},
   endFilm(){const d=this.film?.done;this.cut();this.freeze=0;d?.()},
   skipFilm(){if(this.film&&this.film.all>.7)this.endFilm()}});
 function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6),k=r<1?r:1+(1-Math.exp(1-r))*.5,q=F.fn(k);F.fov=q[6]*(cam.aspect<1?1.5:1);cam.position.set(q[0],Math.max(.35,q[1]),q[2]);cam.lookAt(q[3],q[4],q[5])}
@@ -2599,7 +2655,7 @@ function foeSail(v,tx,tz,want,dt){if(v.gone)return;const men=v.men.filter(f=>f.t
   for(const f of men){if(!f.seat||!f.tub)continue;if((f.seeT-=dt)<0){f.seeT=.35;f.see=d<100&&visible(f.x,f.z,X,Z)}f.kick=Math.max(0,(f.kick||0)-dt*8);f.gun=d<80&&!story.freeze?f.arm:0;f.h=turn(f.h,f.gun?Math.atan2(X-f.x,Z-f.z):v.h,Math.min(1,dt*8));f.aimK=lerp(f.aimK||0,f.gun?1:0,Math.min(1,dt*7));f.aimP=clamp(((c?c.y+.9:p.y+1.15)-f.y-1.42)/Math.max(d,1),-.6,.6);if(f.gun&&f.see&&f.aimK>.9&&(f.cool-=dt)<0)gangShot(f)}}
 /* the bag that floats where the courier stopped */
 let bagM=null;
-function bagAt(x,z){if(!bagM||bagM.parent!=W.group){const M=new M3;put3(M,brick(0,.16,0,.86,.36,.44),'#ff6a1f',7,.6);put3(M,brick(0,.20,0,.90,.10,.48),'#1c1e22',7,.6);for(const s of[-1,1])put3(M,pipe([[s*.18,.34,-.12],[s*.18,.47,-.06],[s*.18,.47,.06],[s*.18,.34,.12]],.02,8),'#1c1e22',7,.6);bagM=craftMesh(M.geo(),craftParts().plain)}bagM.visible=true;const t=U.t.value;M4.makeRotationFromEuler(VE.set(Math.sin(t*1.7)*.12,t*.15,Math.cos(t*1.3)*.12));M4.setPosition(x,seaUp(x,z,t)+.02,z);bagM.setMatrixAt(0,M4);bagM.instanceMatrix.needsUpdate=true}
+function bagAt(x,z,dry){if(!bagM||bagM.parent!=W.group){const M=new M3;put3(M,brick(0,.16,0,.86,.36,.44),'#ff6a1f',7,.6);put3(M,brick(0,.20,0,.90,.10,.48),'#1c1e22',7,.6);for(const s of[-1,1])put3(M,pipe([[s*.18,.34,-.12],[s*.18,.47,-.06],[s*.18,.47,.06],[s*.18,.34,.12]],.02,8),'#1c1e22',7,.6);bagM=craftMesh(M.geo(),craftParts().plain)}bagM.visible=true;const t=U.t.value;M4.makeRotationFromEuler(VE.set(Math.sin(t*1.7)*.12,t*.15,Math.cos(t*1.3)*.12));if(dry!==undefined)M4.makeRotationY(.6);M4.setPosition(x,dry??seaUp(x,z,t)+.02,z);bagM.setMatrixAt(0,M4);bagM.instanceMatrix.needsUpdate=true}
 
 /* ---- the roof crew: they stand, shift about and shoot. Nobody walks off the edge ---- */
 function roofMen(T0,dt,fight){const p=JP(),v=p.car,X=bike.x,Z=bike.z,py=v?v.y:p.y;for(const f of foes()){if(f.tub)continue;f.kick=Math.max(0,(f.kick||0)-dt*8);f.y=f.gy=T0.y;if(f.hp<=0){f.go=0;if(f.loot&&!v&&Math.abs(py-T0.y)<1.5&&Math.hypot(f.x-X,f.z-Z)<1.5){f.loot=false;const g=f.arm,n=g==2?20:12;if(GUN.own.includes(g)){GUN.res[g]=Math.min(GUNS[g].mag*12,GUN.res[g]+n);toast('Bullets',`${n} more for the ${GUNS[g].name}`)}else if(GUN.kits<3){GUN.kits++;fightHud();toast('First aid kit','Picked up')}clicks([[0,1500,.3]])}continue}
@@ -2680,13 +2736,13 @@ CAM.rail=(at,a,b,look,fov=44)=>()=>{const f=at(),s=Math.sin(f.h),c=Math.cos(f.h)
 const YF=()=>({x:W.yacht.x,z:W.yacht.z,h:W.yacht.h,y:0}),yachtMan=(f,a,b,h)=>{const[x,z]=spotOn(W.yacht,a,b);setAt(f,x,z,x+Math.sin(W.yacht.h+h),z+Math.cos(W.yacht.h+h));f.gy=f.y;f.top=null},crane=(a,b,h)=>()=>yachtMan(BOSS(),a,b,h);
 const byBoss=(o={})=>CAM.rail(()=>({...BOSS(),y:BOSS().y}),[o.a??.6,2.45,1.66],[o.a1??.4,2.0,1.64],[0,0,1.58],34);
 const roofBoss=c=>{const T0=c.T,k=T0.kai,s=Math.sin(T0.h),q=Math.cos(T0.h);onRoof(HH(0),k.x,k.z,T0.y,T0.h);let x=k.x+q*1.25,z=k.z-s*1.25;if(Math.abs(W.hitB0(x,z)-T0.y)>.1){x=k.x-q*1.25;z=k.z+s*1.25}if(Math.abs(W.hitB0(x,z)-T0.y)>.1){x=k.x+s*1.3;z=k.z+q*1.3}onRoof(BOSS(),x,z,T0.y,T0.h)},RF=c=>()=>({x:c.T.kai.x,z:c.T.kai.z,h:c.T.h,y:c.T.y});
-{const old=SCENES.last_end;SCENES.last_end=c=>{const L=old(c),e=L.pop();L.push({...e,s:5,card:['End of part one','But whose money was it?']});if(W.yacht&&life.gang)L.push(
-    {s:5,begin:crane(0,-12.6,Math.PI),at:()=>W.yacht,cam:CAM.rail(YF,[16,-46,9],[7,-34,5],[0,-10,3],46),say:[['Crane','Vince Harlow was only looking after that money.',3.2]]},
-    {s:3,card:['Dominic Crane','Runs the Undertow'],at:()=>W.yacht,cam:byBoss(),say:[['Crane','It is mine. Find those three.',2.6]]});return L}}
+
 Object.assign(SCENES,{
   deep(){const p=W.spots[0];let C;return[
-    {s:4.5,card:['Chapter 6','Deep Water'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','That money belonged to the Undertow. Now they are looking for us.',3.4]]},
+    {s:4.5,card:['Deep Water','Chapter 6'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','I drove one car, one night. Nobody told me what was in the bag.',3.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','You could have told us.',1.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Later. Crane has the rent, and Crane runs the Undertow.',3.2]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','A black boat goes past the surf every day. Same time, same bag.',3.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','And you want that bag.',1.8]]},
     {s:2.2,at:()=>C,cam:CAM.face(()=>HH(0),{d:1.65}),say:[['Kai','If we know what they hide, they leave us alone.',3]]},
@@ -2699,9 +2755,9 @@ Object.assign(SCENES,{
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','It is all in code. But one name is not: Low Tide.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','That is the big yacht out there.',2.2]]},
     {s:3.4,begin:crane(0,-12.6,Math.PI),at:()=>W.yacht,cam:CAM.rail(YF,[-9,-33,5],[-4,-25,4],[0,-11,3.2],44)},
-    {s:2.4,at:()=>W.yacht,cam:byBoss({a:-.5,a1:-.3}),say:[['Crane','A surfer took my bag. How hard is it to find a surfer?',3.4]]}]},
+    {s:2.4,card:['Dominic Crane','Runs the Undertow'],at:()=>W.yacht,cam:byBoss({a:-.5,a1:-.3}),say:[['Crane','A surfer took my bag. How hard is it to find a surfer?',3.4]]}]},
   low(){const p=W.spots[2];let C;return[
-    {s:4.5,card:['Chapter 7','Low Tide'],begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Low Tide','Chapter 7'],begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','The key to that code is in a case on the yacht.',2.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','With half the Undertow standing around it.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.7}),say:[['Marco','I fix things. This is a thing.',2.4]]},
@@ -2716,7 +2772,7 @@ Object.assign(SCENES,{
     if(T0)L.push({s:4,begin(){roofBoss({T:T0})},at:()=>T0,cam:CAM.rail(RF({T:T0}),[5.5,9,4.2],[3,6,2.4],[.5,0,1.3],46),say:[['Crane','You have my case. I have your surfer.',2.8]]},{s:2.4,at:()=>T0,cam:byBoss(),say:[['Crane','Lovely view up here. Come and get him.',2.8]]});
     L.push({s:2,begin(){C=circle(c.F,[2,1])},at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Jess. Can you fly a helicopter?',2.2]]},{s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4,d:1.65}),say:[['Jess','I can start one.',1.6]]});return L},
   high(c){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 8','High Ground'],begin(){C=circle(p,[1,2]);roofFill(c,PHONE?3:5)},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
+    {s:4.5,card:['High Ground','Chapter 8'],begin(){C=circle(p,[1,2]);roofFill(c,PHONE?3:5)},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','He is on a roof. The lift is locked and the stairs are full of Undertow.',3.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','Good. I hate stairs.',1.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','They want the case. Then they let him go.',2.6]]},
@@ -3821,7 +3877,7 @@ function craftSound(I,V,M,S,q){let hv=0,rate=1;for(const v of life.air?[...life.
    They warn you once, then they chase and shoot. When everybody is down their cash is yours. After five minutes a new crew stands there. */
 const NG=PHONE?8:12,GANGCOL='#d7263d',CREWS=[{id:'den',name:'Undertow corner',pay:2500,say:['This is our corner. Keep walking.','You lost? Move along.']},{id:'yacht',name:'Undertow yacht',pay:7000,say:['Private boat. Get off!','Wrong yacht, friend.']}];
 const GLOOK=[[4,'#17181c','#1b1d22'],[6,'#4b2470','#1b1d22'],[3,'#17181c','#2a2d33'],[0,'#4b2470','#17181c'],[6,'#202228','#17181c'],[4,'#4b2470','#22252b']];
-function makeGang(i0,pm){const c=new T.Color,n0=PHONE?4:6,L=[...Array(NG)].map((_,k)=>{const[who,top,legs]=k==NG-1?[PB.bodies.findIndex(b=>b.n=='tourist'),'#2b2c33','#1a1c21']:GLOOK[k%GLOOK.length],f={i:i0+k,gang:true,crew:k==NG-1?'boss':k<n0?'den':'yacht',kind:1,x:9e5,y:0,z:9e5,h:0,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,it:Math.random(),idle:5+k%2*4,clip:1,look:0,who,sz:1+(k*29%10)*.006,down:0,hp:100,arm:k%3==1?2:1},o=f.i*ROW*4+RB*4,B=PB.bodies[who],put=(q,col,ref)=>{if(!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};put(o,top,B.r[0]);pm.data[o+3]=who;put(o+4,legs,B.r[1]);return f});return{L}}
+function makeGang(i0,pm){const c=new T.Color,n0=PHONE?4:6,L=[...Array(NG)].map((_,k)=>{const[who,top,legs]=k==NG-1?[PB.bodies.findIndex(b=>b.n=='denim'),'#17181c','#121317']:GLOOK[k%GLOOK.length],f={i:i0+k,gang:true,crew:k==NG-1?'boss':k<n0?'den':'yacht',kind:1,x:9e5,y:0,z:9e5,h:0,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,it:Math.random(),idle:5+k%2*4,clip:1,look:0,who,sz:1+(k*29%10)*.006,down:0,hp:100,arm:k%3==1?2:1},o=f.i*ROW*4+RB*4,B=PB.bodies[who],put=(q,col,ref)=>{if(!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};put(o,top,B.r[0]);pm.data[o+3]=who;put(o+4,legs,B.r[1]);return f});return{L}}
 const crewL=id=>life.gang.L.filter(f=>f.crew==id),upright=f=>f.hp>0;
 function gangPlaces(){const H=W.home;
   if(!W.gangs){W.gangs=[];const used=[...W.spots,...(W.sides||[]),...(W.deals||[])],clear=p=>{let n=0;for(const[a,o]of[[-1.6,1.3],[.6,1],[1.4,2.5],[-.6,2.9],[3.4,1.5],[-4.4,1.4],[.2,2.2]]){const[x,z]=at4(p,a,o);if(W.inside(x,z)||W.wet(x,z))n+=3;else walls(x,z,.35,()=>n+=.6)}return n};

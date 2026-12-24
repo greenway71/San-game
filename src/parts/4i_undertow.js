@@ -40,7 +40,7 @@ function foeSail(v,tx,tz,want,dt){if(v.gone)return;const men=v.men.filter(f=>f.t
   for(const f of men){if(!f.seat||!f.tub)continue;if((f.seeT-=dt)<0){f.seeT=.35;f.see=d<100&&visible(f.x,f.z,X,Z)}f.kick=Math.max(0,(f.kick||0)-dt*8);f.gun=d<80&&!story.freeze?f.arm:0;f.h=turn(f.h,f.gun?Math.atan2(X-f.x,Z-f.z):v.h,Math.min(1,dt*8));f.aimK=lerp(f.aimK||0,f.gun?1:0,Math.min(1,dt*7));f.aimP=clamp(((c?c.y+.9:p.y+1.15)-f.y-1.42)/Math.max(d,1),-.6,.6);if(f.gun&&f.see&&f.aimK>.9&&(f.cool-=dt)<0)gangShot(f)}}
 /* the bag that floats where the courier stopped */
 let bagM=null;
-function bagAt(x,z){if(!bagM||bagM.parent!=W.group){const M=new M3;put3(M,brick(0,.16,0,.86,.36,.44),'#ff6a1f',7,.6);put3(M,brick(0,.20,0,.90,.10,.48),'#1c1e22',7,.6);for(const s of[-1,1])put3(M,pipe([[s*.18,.34,-.12],[s*.18,.47,-.06],[s*.18,.47,.06],[s*.18,.34,.12]],.02,8),'#1c1e22',7,.6);bagM=craftMesh(M.geo(),craftParts().plain)}bagM.visible=true;const t=U.t.value;M4.makeRotationFromEuler(VE.set(Math.sin(t*1.7)*.12,t*.15,Math.cos(t*1.3)*.12));M4.setPosition(x,seaUp(x,z,t)+.02,z);bagM.setMatrixAt(0,M4);bagM.instanceMatrix.needsUpdate=true}
+function bagAt(x,z,dry){if(!bagM||bagM.parent!=W.group){const M=new M3;put3(M,brick(0,.16,0,.86,.36,.44),'#ff6a1f',7,.6);put3(M,brick(0,.20,0,.90,.10,.48),'#1c1e22',7,.6);for(const s of[-1,1])put3(M,pipe([[s*.18,.34,-.12],[s*.18,.47,-.06],[s*.18,.47,.06],[s*.18,.34,.12]],.02,8),'#1c1e22',7,.6);bagM=craftMesh(M.geo(),craftParts().plain)}bagM.visible=true;const t=U.t.value;M4.makeRotationFromEuler(VE.set(Math.sin(t*1.7)*.12,t*.15,Math.cos(t*1.3)*.12));if(dry!==undefined)M4.makeRotationY(.6);M4.setPosition(x,dry??seaUp(x,z,t)+.02,z);bagM.setMatrixAt(0,M4);bagM.instanceMatrix.needsUpdate=true}
 
 /* ---- the roof crew: they stand, shift about and shoot. Nobody walks off the edge ---- */
 function roofMen(T0,dt,fight){const p=JP(),v=p.car,X=bike.x,Z=bike.z,py=v?v.y:p.y;for(const f of foes()){if(f.tub)continue;f.kick=Math.max(0,(f.kick||0)-dt*8);f.y=f.gy=T0.y;if(f.hp<=0){f.go=0;if(f.loot&&!v&&Math.abs(py-T0.y)<1.5&&Math.hypot(f.x-X,f.z-Z)<1.5){f.loot=false;const g=f.arm,n=g==2?20:12;if(GUN.own.includes(g)){GUN.res[g]=Math.min(GUNS[g].mag*12,GUN.res[g]+n);toast('Bullets',`${n} more for the ${GUNS[g].name}`)}else if(GUN.kits<3){GUN.kits++;fightHud();toast('First aid kit','Picked up')}clicks([[0,1500,.3]])}continue}
@@ -121,13 +121,13 @@ CAM.rail=(at,a,b,look,fov=44)=>()=>{const f=at(),s=Math.sin(f.h),c=Math.cos(f.h)
 const YF=()=>({x:W.yacht.x,z:W.yacht.z,h:W.yacht.h,y:0}),yachtMan=(f,a,b,h)=>{const[x,z]=spotOn(W.yacht,a,b);setAt(f,x,z,x+Math.sin(W.yacht.h+h),z+Math.cos(W.yacht.h+h));f.gy=f.y;f.top=null},crane=(a,b,h)=>()=>yachtMan(BOSS(),a,b,h);
 const byBoss=(o={})=>CAM.rail(()=>({...BOSS(),y:BOSS().y}),[o.a??.6,2.45,1.66],[o.a1??.4,2.0,1.64],[0,0,1.58],34);
 const roofBoss=c=>{const T0=c.T,k=T0.kai,s=Math.sin(T0.h),q=Math.cos(T0.h);onRoof(HH(0),k.x,k.z,T0.y,T0.h);let x=k.x+q*1.25,z=k.z-s*1.25;if(Math.abs(W.hitB0(x,z)-T0.y)>.1){x=k.x-q*1.25;z=k.z+s*1.25}if(Math.abs(W.hitB0(x,z)-T0.y)>.1){x=k.x+s*1.3;z=k.z+q*1.3}onRoof(BOSS(),x,z,T0.y,T0.h)},RF=c=>()=>({x:c.T.kai.x,z:c.T.kai.z,h:c.T.h,y:c.T.y});
-{const old=SCENES.last_end;SCENES.last_end=c=>{const L=old(c),e=L.pop();L.push({...e,s:5,card:['End of part one','But whose money was it?']});if(W.yacht&&life.gang)L.push(
-    {s:5,begin:crane(0,-12.6,Math.PI),at:()=>W.yacht,cam:CAM.rail(YF,[16,-46,9],[7,-34,5],[0,-10,3],46),say:[['Crane','Vince Harlow was only looking after that money.',3.2]]},
-    {s:3,card:['Dominic Crane','Runs the Undertow'],at:()=>W.yacht,cam:byBoss(),say:[['Crane','It is mine. Find those three.',2.6]]});return L}}
+
 Object.assign(SCENES,{
   deep(){const p=W.spots[0];let C;return[
-    {s:4.5,card:['Chapter 6','Deep Water'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
-    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','That money belonged to the Undertow. Now they are looking for us.',3.4]]},
+    {s:4.5,card:['Deep Water','Chapter 6'],begin(){C=circle(p,[0,1,2])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','I drove one car, one night. Nobody told me what was in the bag.',3.4]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(0),{a:-.4}),say:[['Kai','You could have told us.',1.8]]},
+    {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Later. Crane has the rent, and Crane runs the Undertow.',3.2]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(0)),say:[['Kai','A black boat goes past the surf every day. Same time, same bag.',3.4]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','And you want that bag.',1.8]]},
     {s:2.2,at:()=>C,cam:CAM.face(()=>HH(0),{d:1.65}),say:[['Kai','If we know what they hide, they leave us alone.',3]]},
@@ -140,9 +140,9 @@ Object.assign(SCENES,{
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','It is all in code. But one name is not: Low Tide.',3]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','That is the big yacht out there.',2.2]]},
     {s:3.4,begin:crane(0,-12.6,Math.PI),at:()=>W.yacht,cam:CAM.rail(YF,[-9,-33,5],[-4,-25,4],[0,-11,3.2],44)},
-    {s:2.4,at:()=>W.yacht,cam:byBoss({a:-.5,a1:-.3}),say:[['Crane','A surfer took my bag. How hard is it to find a surfer?',3.4]]}]},
+    {s:2.4,card:['Dominic Crane','Runs the Undertow'],at:()=>W.yacht,cam:byBoss({a:-.5,a1:-.3}),say:[['Crane','A surfer took my bag. How hard is it to find a surfer?',3.4]]}]},
   low(){const p=W.spots[2];let C;return[
-    {s:4.5,card:['Chapter 7','Low Tide'],begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
+    {s:4.5,card:['Low Tide','Chapter 7'],begin(){C=circle(p,[2,1,0])},at:()=>C,cam:CAM.drone(()=>C,{r:120,y:60,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','The key to that code is in a case on the yacht.',2.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4}),say:[['Jess','With half the Undertow standing around it.',2.6]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{d:1.7}),say:[['Marco','I fix things. This is a thing.',2.4]]},
@@ -157,7 +157,7 @@ Object.assign(SCENES,{
     if(T0)L.push({s:4,begin(){roofBoss({T:T0})},at:()=>T0,cam:CAM.rail(RF({T:T0}),[5.5,9,4.2],[3,6,2.4],[.5,0,1.3],46),say:[['Crane','You have my case. I have your surfer.',2.8]]},{s:2.4,at:()=>T0,cam:byBoss(),say:[['Crane','Lovely view up here. Come and get him.',2.8]]});
     L.push({s:2,begin(){C=circle(c.F,[2,1])},at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','Jess. Can you fly a helicopter?',2.2]]},{s:2,at:()=>C,cam:CAM.face(()=>HH(1),{a:-.4,d:1.65}),say:[['Jess','I can start one.',1.6]]});return L},
   high(c){const p=W.spots[1];let C;return[
-    {s:4.5,card:['Chapter 8','High Ground'],begin(){C=circle(p,[1,2]);roofFill(c,PHONE?3:5)},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
+    {s:4.5,card:['High Ground','Chapter 8'],begin(){C=circle(p,[1,2]);roofFill(c,PHONE?3:5)},at:()=>C,cam:CAM.drone(()=>C,{r:130,y:70,end:.4,low:.4,look:3})},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2)),say:[['Marco','He is on a roof. The lift is locked and the stairs are full of Undertow.',3.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(1)),say:[['Jess','Good. I hate stairs.',1.8]]},
     {s:2,at:()=>C,cam:CAM.face(()=>HH(2),{a:-.4}),say:[['Marco','They want the case. Then they let him go.',2.6]]},

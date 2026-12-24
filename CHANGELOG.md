@@ -2,6 +2,19 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v28 - 24 December 2026
+Act one, "Small Money": chapters 1 to 5 now tell the story that the opening begins.
+- The surf club's rent is due in nine days, and every chapter counts down. Each one has its own time of day, from morning to dusk.
+- Chapter 1: the bag is not what it seems.
+- Chapter 2: after the race Rico jumps in, and talks while you lose the police.
+- Chapter 3: walk into one of Vince's shops, take the ledger from behind the counter, and get away from the black car that waits outside.
+- Chapter 4: sneak up on a secret meeting. Stay low, keep out of the guards' sight and listen. Then run.
+- Chapter 5: Vince rides with you to the beach, and act one ends with a question.
+- New scenes in all five chapters. The new lines have no recorded voices yet, only words on the screen.
+- The story pays less now, so side jobs, guns and cars matter more.
+- Dominic Crane and Rico look different. Passers-by no longer walk through the scenes.
+- Fixed: starting a chapter from the menu during the opening caused an error.
+
 ## v27 - 24 December 2026
 A new opening: press Play and you are already in a police chase.
 - A new game starts at night in a storm. Jess is at the wheel, Kai is beside her and the police are right behind. The car drives itself until you touch the controls, and nobody can lose here.
