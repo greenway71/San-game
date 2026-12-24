@@ -78,7 +78,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 Each chapter opens the next. Finished chapters can be replayed from the pause menu. The story always waits at the first chapter you have not finished: look for the yellow light. If a part goes wrong, you retry only that part.
 
-**Film scenes:** each chapter opens and ends with a scene played inside the game, with music. The opening and chapters 1 to 5 have voices, chapters 6 to 8 have words on the screen.
+**Film scenes:** each chapter opens and ends with a scene played inside the game, with music. The opening and all eight chapters have voices.
 
 **Car radio:** Coast FM (beach house), Block 95 (hip hop) and Rip Rock (surf rock). It plays in cars, not on motorbikes. The songs, the voices and the stations were made for this game with ElevenLabs.
 

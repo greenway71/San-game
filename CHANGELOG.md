@@ -2,6 +2,11 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v31 - 24 December 2026
+Act two is now spoken, with Australian voices.
+- 83 new recorded lines for Kai, Jess, Marco, Crane and Danny. The first three sound the same as before.
+- Dominic Crane has a new Australian voice in the whole game.
+
 ## v30 - 24 December 2026
 Act two, "Undertow": chapters 6 to 8 are rewritten and carry on from the end of act one.
 - Chapter 6, Deep Water: chase a courier who never speaks and never takes off his helmet. His boat smokes and slows down as it is damaged.
