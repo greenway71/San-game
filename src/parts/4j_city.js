@@ -17,7 +17,7 @@ function bedOf(n,key=n,pan){if(!bed||bed.ac!=ac)bed={ac};return bed[key]||(fxB[n
 const lvl=(p,v,k=.35)=>p&&glide(p.g.gain,v,k);
 /* the city around you, 10 times a second at most */
 function cityAt(){
-  if(!ac||ac.state!='running')return;const on=mode=='ride',film=!!story.film,x=film?cam.position.x:bike.x,z=film?cam.position.z:bike.z,d=Math.max(0,W.shoreAt(z)-x),nt=NU.uNt.value>0,car=street.on&&me()?.car,in1=car&&!KINDS[car.kind].moto?.5:1,q=on?in1*(voxNow?.55:1):0,t=U.t.value;
+  if(!ac||ac.state!='running')return;const on=mode=='ride',film=!!story.film,x=film?cam.position.x:bike.x,z=film?cam.position.z:bike.z,d=Math.max(0,W.shoreAt(z)-x),nt=NU.uNt.value>.5,car=street.on&&me()?.car,in1=car&&!KINDS[car.kind].moto?.5:1,q=on?in1*(voxNow?.55:1):0,t=U.t.value;
   const wv=bedOf('waves');if(wv){lvl(wv,q*.95/(1+Math.pow(d/70,1.4)));glide(surf.gain,0,.3)}
   const tr=bedOf('traffic');if(tr){lvl(tr,q*(nt?.20:.32)*clamp(d/120,.35,1));glide(town.gain,.06,.5)}
   lvl(bedOf('birds'),!nt&&!raining?q*(.15+.12*Math.sin(t*.13)):0,1.2);lvl(bedOf('night'),nt&&!raining?q*.20*clamp(d/90,.3,1):0,1.2);lvl(bedOf('rain'),raining?q*.62:0,.8);

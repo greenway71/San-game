@@ -21,19 +21,19 @@ function lampMap(w,groups,shops){const k=PHONE?.5:1,c=document.createElement('ca
 /* the closest cars with lights on, the player's own first */
 const HL=[];function headlights(){const P=NU.uHp.value,D=NU.uHd.value;if(!NU.uNt.value||!life)return;HL.length=0;for(const L of[life.cars,life.extraCars])for(const v of L){if(v.gone||!(v.r||v.driver)||v.hp<=0)continue;const d=v.driver=='me'?-1:Math.hypot(v.x-cam.position.x,v.z-cam.position.z);if(d<120)HL.push([d,v])}
   HL.sort((a,b)=>a[0]-b[0]);for(let i=0;i<NL;i++){const q=HL[i];if(!q){P[i].w=0;continue}const v=q[1],k=KINDS[v.kind],s=Math.sin(v.h),c=Math.cos(v.h);P[i].set(v.x+s*k.L/2,(v.y||0)+.7,v.z+c*k.L/2,4.6*clamp((120-q[0])/35,0,1));D[i].set(s,c)}}
-const dim=()=>NU.uNt.value>0||NU.uWet.value>0;
+const dim=()=>NU.uNt.value>.4||NU.uWet.value>.4;
 
 /* ---- weather ---- */
 let raining=false,flash=0,boltT=14;
-function weather(on){raining=on;store('rain',on);lightTo(light)}
+function weather(on){raining=on;DAY.wet=on?1:0;DAY.next=on?120:300;skyAt(DAY.h,DAY.wet,true);skyBake();lightKeep()}
 /* lightning: a soft glow in the clouds now and then, with the thunder a little later */
-function storm(dt){flash=Math.max(0,flash-dt*2.2);if(!raining||mode!='ride')return;if((boltT-=dt)<0){boltT=22+Math.random()*34;flash=1;const far=.8+Math.random()*2.6;setTimeout(()=>{if(raining)fxShot('thunder',.5/(.6+far*.4))},far*1000)}}
+function storm(dt){flash=Math.max(0,flash-dt*2.2);if(!raining||DAY.wet<.7||mode!='ride')return;if((boltT-=dt)<0){boltT=22+Math.random()*34;flash=1;const far=.8+Math.random()*2.6;setTimeout(()=>{if(raining)fxShot('thunder',.5/(.6+far*.4))},far*1000)}}
 
 /* falling drops: thin streaks in a box that moves with the camera, drawn on the finished picture so the smoothing does not wipe them out */
 const rainS=new T.Scene,rainM=new T.ShaderMaterial({transparent:true,premultipliedAlpha:true,depthWrite:false,depthTest:false,side:T.DoubleSide,toneMapped:false,uniforms:{t:U.t,c:U.cam,d:{value:null},px:{value:new T.Vector2},a:{value:new T.Color},nt:NU.uNt,lm:NU.uPool,lb:NU.uLb,vel:{value:new T.Vector3(-1.6,-13,.9)}},
   vertexShader:`attribute vec4 o;uniform float t,nt;uniform vec3 c,vel;uniform sampler2D lm;uniform vec4 lb;varying float k;varying vec3 L;void main(){vec3 B=vec3(26.,15.,26.),v=vel*(.85+.3*o.w),p=mod(o.xyz*B+v*t-c,B)-B*.5,w=p+c,dir=normalize(v),s=normalize(cross(dir,p));float D=length(p);
     w+=dir*position.y*(.32+.3*o.w)+s*position.x*(.0035+D*.00055);k=smoothstep(.7,2.,D)*(1.-smoothstep(9.,13.,D))*step(.05,w.y);vec3 l=texture2D(lm,(w.xz-lb.xy)/lb.zw).rgb;L=l*l*nt;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:'uniform sampler2D d;uniform vec2 px;uniform vec3 a;varying float k;varying vec3 L;void main(){if(k<.01||texture2D(d,gl_FragCoord.xy*px).r<gl_FragCoord.z)discard;float q=k*(.20+.25*min(1.,L.g));gl_FragColor=vec4((a+L*.75)*q,q*step(.7,a.r));}'});
-{const n=PHONE?1300:3800,g=new T.InstancedBufferGeometry(),r=new Float32Array(n*4);for(let i=0;i<r.length;i++)r[i]=Math.random();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('o',new T.InstancedBufferAttribute(r,4));g.instanceCount=n;const o=new T.Mesh(g,rainM);o.frustumCulled=false;rainS.add(o)}
-function drawRain(depth){if(!raining)return;const u=rainM.uniforms;u.d.value=depth;const q=R.getDrawingBufferSize(V2);u.px.value.set(1/q.x,1/q.y);u.a.value.setScalar(NU.uNt.value?.45:.80);const a=R.autoClear;R.autoClear=false;R.setRenderTarget(null);R.render(rainS,cam);R.autoClear=a}
+let rainN;{const n=PHONE?1300:3800,g=rainN=new T.InstancedBufferGeometry(),r=new Float32Array(n*4);for(let i=0;i<r.length;i++)r[i]=Math.random();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('o',new T.InstancedBufferAttribute(r,4));g.instanceCount=n;const o=new T.Mesh(g,rainM);o.frustumCulled=false;rainS.add(o)}
+function drawRain(depth){if(DAY.wet<.12)return;rainN.instanceCount=Math.round((PHONE?1300:3800)*clamp(DAY.wet*1.2-.14,.03,1));const u=rainM.uniforms;u.d.value=depth;const q=R.getDrawingBufferSize(V2);u.px.value.set(1/q.x,1/q.y);u.a.value.setScalar(NU.uNt.value>.5?.45:.80);const a=R.autoClear;R.autoClear=false;R.setRenderTarget(null);R.render(rainS,cam);R.autoClear=a}
 const V2=new T.Vector2;

@@ -27,7 +27,7 @@ function skid(v,n,x,z,a,w){const L=(v.sk||=[])[n],y=ground(x,z)+.012;if(L&&a>0&&
     skG.attributes.position.needsUpdate=skG.attributes.color.needsUpdate=true;v.sk[n]=[x,z,a,nx,y,nz]}else v.sk[n]=a>0?[x,z,a*.3,undefined,y,undefined]:null}
 const SMOKE=[.80,.80,.81],SANDY=[.80,.70,.52],EARTH=[.46,.42,.27],SPRAY=[.72,.76,.80],SOOT=[.13,.13,.14],GREY=[.50,.51,.53];
 function wheelFx(v,dt){
-  const k=KINDS[v.kind],sp=spd2(v),s=Math.sin(v.h),c=Math.cos(v.h),w=k.moto?0:k.W/2-.15,z=k.axle[1],slip=v.slip||0,sand=W.sand(v.x,v.z),grass=!sand&&ground(v.x,v.z)==0&&sp>4&&W.lawn?.(v.x,v.z),wet=NU.uWet.value>0,near=Math.hypot(v.x-cam.position.x,v.z-cam.position.z)<70;if(!near){v.sk=null;return}
+  const k=KINDS[v.kind],sp=spd2(v),s=Math.sin(v.h),c=Math.cos(v.h),w=k.moto?0:k.W/2-.15,z=k.axle[1],slip=v.slip||0,sand=W.sand(v.x,v.z),grass=!sand&&ground(v.x,v.z)==0&&sp>4&&W.lawn?.(v.x,v.z),wet=NU.uWet.value>.4,near=Math.hypot(v.x-cam.position.x,v.z-cam.position.z)<70;if(!near){v.sk=null;return}
   const hard=sand||grass?0:clamp((slip-1.7)/4,0,1)+(v.hand&&sp>5?.55:0)+(v.burn&&sp<7?.7:0),q=Math.min(1,hard);v.fx=(v.fx||0)+dt;
   for(const e of w?[-1,1]:[0]){const x=v.x+c*w*e+s*z,Z=v.z-s*w*e+c*z,n=e+1;skid(v,n,x,Z,wet?q*.25:sand||grass?clamp(sp/14,0,.5)*(sand?.5:.35):q*.72,k.moto?.06:.10);
     if(q>.18&&!wet&&Math.random()<dt*(20+q*34))puff(0,x+rn(.1),v.y+.12,Z+rn(.1),v.vx*.22+rn(.6),.5+Math.random()*.7,v.vz*.22+rn(.6),1+Math.random()*.9,.28,1.5+q*1.3,SMOKE,.16+.26*q,.25);
