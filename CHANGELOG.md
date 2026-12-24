@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v29 - 24 December 2026
+The opening and all of act one are now spoken.
+- 78 new recorded lines for Kai, Jess, Marco, Vince and Rico, in the same voices as before.
+- Dominic Crane has a voice of his own.
+- Marco can be heard in the short video of the opening.
+- The secret meeting in chapter 4 lasts five seconds longer, so that everybody can finish speaking.
+- The voices of the opening load while the start screen is showing.
+
 ## v28 - 24 December 2026
 Act one, "Small Money": chapters 1 to 5 now tell the story that the opening begins.
 - The surf club's rent is due in nine days, and every chapter counts down. Each one has its own time of day, from morning to dusk.

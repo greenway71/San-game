@@ -39,7 +39,7 @@ const OPEN={on:false,st:'',t:0,n:0,hands:9,mine:0,B:null,P:null,keep:null,el:$('
       if(this.t>=this.LAST)this.clip();return}
     if(this.st=='clip'){if(this.t>.35&&this.t-dt<=.35)this.words('Marco',"Don't come back for me.");if(this.t>2.9&&this.t-dt<=2.9)this.words('Marco','');if(this.t>4.95)this.title();return}
     if(this.st=='title'&&this.t>4.4)this.morning()},
-  words(who,t){const p=$('#open p'),b=document.createElement('b');b.textContent=who+' ';b.style.color=CREW.find(c=>c.name==who).ui;p.replaceChildren(...t?[b,t]:[])},
+  words(who,t){const p=$('#open p'),b=document.createElement('b');b.textContent=who+' ';b.style.color=CREW.find(c=>c.name==who).ui;p.replaceChildren(...t?[b,t]:[]);if(t)voice(who,t)},
   /* the chase is over: no more police, everybody back at home */
   calm(){const s=street;for(const c of s.cops)c.gone=c.dead=true;lawOff();Object.assign(s,{stars:0,hid:0,bust:0,cops:[],bot:null,shake:0});
     for(const k of this.keep||[]){const f=k.f,v=f.ride;if(f.car){f.car.driver=null;f.car=null}Object.assign(f,{x:k.x,z:k.z,h:k.h,hide:false,act:'stand',go:0,down:0,hp:100});Object.assign(v,{x:k.r[0],z:k.r[1],h:k.r[2],vx:0,vz:0,v:0,w:0,rx:0,rz:0,steer:0,hp:100,boost:1,driver:null,hero:true,siren:0,y:ground(k.r[0],k.r[1])})}this.keep=null;story.rider=false;s.i=CHAPTERS[0].who},

@@ -140,8 +140,11 @@ addEventListener('keydown',e=>{if(!story.film||menu.on||askF||e.repeat||!/^(Spac
 $('#skip').onclick=()=>{OPEN.on?OPEN.skip():story.skipFilm();$('#skip').blur()};
 
 /* ---- voices: one sound file for each person, cut into lines by VOX ---- */
-const voxBuf={};let voxNow=null,voxAsked=false;
-function loadVoices(){if(voxAsked)return;voxAsked=true;for(const n of new Set(Object.values(VOX).map(v=>v[0])))fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>voxBuf[n]=b).catch(()=>{})}
+const voxBuf={},voxRaw={};let voxNow=null,voxAsked=false;
+const voxGet=n=>voxRaw[n]||=fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+/* the first line of the opening comes one second after Play, so those three files are fetched while the start screen is still there */
+function earlyVoices(){for(const n of['kai2','jess2','marco3'])voxGet(n).catch(()=>{})}
+function loadVoices(){if(voxAsked)return;voxAsked=true;for(const n of new Set(Object.values(VOX).map(v=>v[0])))voxGet(n).then(b=>ac.decodeAudioData(b)).then(b=>voxBuf[n]=b).catch(()=>{})}
 function stopVoice(){try{voxNow?.stop()}catch{}voxNow=null;radio.duck=false}
 /* returns how long the line takes, or 0 when there is no sound and the reading time counts */
 function voice(who,text){talker(who);stopVoice();const v=VOX[who+'|'+text],b=v&&voxBuf[v[0]];if(!b||!ac||ac.state!='running')return 0;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g).connect(ac.destination);s.onended=()=>{s.disconnect();g.disconnect();if(voxNow==s){voxNow=null;radio.duck=false}};s.start(0,v[1],v[2]);s.at=v[1];voxT=ac.currentTime;voxNow=s;radio.duck=true;return v[2]+.22}

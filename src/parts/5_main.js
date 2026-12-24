@@ -87,6 +87,7 @@ const again=()=>{if(mode=='ride')startRace()};
 function startRide(){if(!W)return;leaveStreet();if(!startRace())return;depart()}
 $('#again').onclick=()=>{again();$('#again').blur()};$('#free').onclick=()=>{clearRace();$('#free').blur()};$('#share').onclick=share;
 $('#go').onclick=()=>{if(!W)return;clearRace();$('#go').blur();enterStreet();depart();if(OPEN.on)arrive()};
+if(OPEN.due())earlyVoices();
 function depart(){ac||sound();engine();if(ac){loadVoices();loadFx()}ac?.resume?.();from={p:cam.position.clone(),q:cam.quaternion.clone()};t0=U.t.value;mode='land';life.first=true;$('#intro').style.display='none';document.body.classList.add('playing');document.activeElement?.blur?.();quiet()}
 /* the flight down from the sky is over (or skipped): show the screen and hand over the controls */
 function arrive(){mode='ride';$('#hud').style.display='block';rigEl.style.display=street.on?'none':'block';$('#keys').innerHTML=OPEN.on?'':street.on?KEYS2:KEYS1;$('#keys').style.opacity=1;clearTimeout(keyT);keyT=setTimeout(()=>$('#keys').style.opacity=.0,street.on?24000:16000);if(street.on&&!OPEN.on)toast(CREW[street.i].name,CREW[street.i].job)}

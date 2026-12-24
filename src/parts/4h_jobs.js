@@ -107,7 +107,7 @@ const CHAPTERS=[
     make(h){const A=reachable(h,240,560,61),B=reachable(A,520,950,67);return{A,B}},
     steps:[STEP.go(c=>({x:c.A.x-Math.sin(c.A.h)*38,z:c.A.z-Math.cos(c.A.h)*38}),"Drive to Vince's office",{}),
       STEP.tail({film:'shadow_mid',say:[['Marco','There he is. Slow and steady.',2.2]]}),
-      STEP.listen({film:'shadow_meet',secs:21,say:[['Marco','Closer. I need to hear this.',2]],lines:[[.6,'Vince','My name is in the newspaper! My name!',2.4],[3.6,'Crane','And mine is not. Good.',2],[6.2,'Vince','Forty thousand dollars. What do you even want it for?',3],[9.8,'Crane','Nothing. I spend that on lunch.',2.4],[12.8,'Crane','But when the rent is late, the beach is mine.',3],[16.6,'Crane','Six more days. Leave town, Vince. Tonight.',3]]}),
+      STEP.listen({film:'shadow_meet',secs:26,say:[['Marco','Closer. I need to hear this.',2]],lines:[[.6,'Vince','My name is in the newspaper! My name!',2.4],[3.9,'Crane','And mine is not. Good.',2],[7.4,'Vince','Forty thousand dollars. What do you even want it for?',3],[11.4,'Crane','Nothing. I spend that on lunch.',2.4],[15.8,'Crane','But when the rent is late, the beach is mine.',3],[20.5,'Crane','Six more days. Leave town, Vince. Tonight.',3]]}),
       STEP.chase(2,'Get away from the black cars',{film:'shadow_seen',wait:7,pace:19,why:'They caught you',say:[['Marco','Thank you, Jess. Perfect timing.',2.2]],talk:[[14,'Jess','Who is chasing you?',1.6],[16.5,'Marco','Everybody!',1.4]]})],
     },
   {id:'last',name:'Last Ride',who:1,pay:5000,hour:18.4,left:'Five',out:true,line:'Stop Vince before he leaves the Gold Coast.',
