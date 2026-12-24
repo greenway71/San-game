@@ -1,7 +1,7 @@
 # Glitter Strip
 
 A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
-Three friends to switch between, a story in five chapters, five kinds of side job, cars and motorbikes to take, and police to lose.
+Three friends to switch between, a story in five chapters, a surfing mission, five kinds of side job, cars and motorbikes to take, and police to lose.
 All names, brands and people are invented. All code and art here is our own or free to use (see Credits).
 
 ## Play
@@ -52,6 +52,20 @@ Sound files sit in `play/audio/`, so voices, scene music and radio need the onli
 
 **Side jobs:** blue lights, and blue dots on the map. Taxi ride, Parcel run, Street race, Borrowed car and Beach run. Play them as often as you like. Progress, cash and best times are kept in the browser.
 
+**Barrel Run (surfing):** go to the beach and look for the surfboards standing in the sand, or the blue dots along the shore on the map. Press G there (tap the message on a phone). Hold W to paddle, press Space to stand up, then hold S to wait for the barrel and let go to race out.
+
+| Key | On the wave |
+| --- | --- |
+| W | paddle, then tap to pump for speed |
+| Space | stand up; hold and let go at the top to jump |
+| A D | steer |
+| S | stall, so the barrel catches up; in the air, grab the board |
+| C | camera: Behind, Photographer, Drone, Rider view |
+| E / R | leave the wave / wait for a new one |
+| P or Esc | pause |
+
+There is free surfing, a 5 minute heat against two rivals ($2,000 for first) and a practice that teaches each step. Choose the wave size, direction, light and how much help you want. Five judges score every wave, and you can watch it again.
+
 **Timed bike ride:** the earlier first-person ride is still on the start screen (W S A D, Shift, R to turn round, T to start again).
 
 ## Online
@@ -74,7 +88,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -108,6 +122,11 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node bump.mjs broadbeach        # walks, runs and drives into people
     node hero.mjs                   # close pictures of the three characters
     node crowd.mjs                  # pictures of every street person, near and far
+    node surf_play.mjs desk         # the surfing mission with real keys (or: phone, with taps)
+    node surf.mjs 0 day 0           # a robot rides every wave size (last number: 0 a lot of help, 1 some, 2 none)
+    node surf_barrel.mjs            # times how long the barrel takes when you hold S
+    node surf_memory.mjs            # opens and closes the mission nine times and watches memory
+    node surf_hang.mjs              # lets it run and shows where it is stuck if it stops
     node hunt.mjs burleigh 12       # wanders on foot and by car looking for glitches, takes 12 pictures
     node look.mjs name "return [[x,y,z, tx,ty,tz]]"  # a picture from anywhere
     node drive.mjs                  # real speed of the street game (opens a window)
@@ -138,14 +157,16 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - No guns, and the police stay in their cars.
 - Crashed cars get scratched and bent all over, not just where they were hit.
 - The drawn story panels were made before the new characters, so their faces differ.
-- Trees, planters, tram stops and lifeguard towers do not break. You cannot surf yourself.
+- Trees, planters, tram stops and lifeguard towers do not break.
 - The mission robot sometimes gets wedged between parked cars and has to reverse out.
 - People sometimes stand close to the tram.
+- Barrel Run has only been tried at phone size on a computer, not on a real phone.
 
 ## Credits
 
 - Map data © OpenStreetMap contributors (ODbL). Keep this credit on screen.
 - 3D engine: three.js (MIT).
+- Barrel Run was inspired by the surf game Greenroom by seftsaint. The code, wave and pictures here are our own.
 - People: changed versions of characters from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, licence in `play/licences.txt`).
 - Walking and jogging: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu.
 - Pictures: generated with ElevenLabs. People and shop names are invented.

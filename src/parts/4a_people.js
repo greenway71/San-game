@@ -14,20 +14,20 @@ async function loadPeople(){
     lods:c.l.map(([nv,ni,p,nm,u,b,w,ix,bl,jw])=>{const g=new T.InstancedBufferGeometry(),f=(k,A,o,q,z)=>g.setAttribute(k,new T.BufferAttribute(new A(bin,o,nv*q),q,z));f('position',Int16Array,p,3,false);f('normal',Int8Array,nm,3,true);f('puv',Uint16Array,u,2,true);f('bi',Uint8Array,b,4,false);f('bw',Uint8Array,w,4,true);if(bl!==undefined){f('mBl',Int8Array,bl,3,true);f('mJw',Int8Array,jw,3,true)}g.setIndex(new T.BufferAttribute(new Uint16Array(bin,ix,ni),1));return g})}));
   const clips=PPL.m.map(m=>{const b=atob(m.d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{n:m.n,T:m.T,s:m.s,d:Float32Array.from(new Int16Array(u.buffer),v=>v/32767)}});
   PB={bodies,clips}}
-const SKIN=`attribute float rig;attribute vec4 bi,bw;attribute vec2 puv;attribute vec3 mBl,mJw;uniform highp sampler2D uBones;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB;
+const SKIN=`attribute float rig;attribute vec4 bi,bw;attribute vec2 puv;attribute vec3 mBl,mJw;uniform highp sampler2D uBones;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB,vSuit;
   mat4x3 bone(int r){mat4x3 m=mat4x3(0.);int y=int(rig+.5);for(int k=0;k<4;k++){float w=bw[k];if(w<.004)continue;int b=int(bi[k]+.5)*3;vec4 a=texelFetch(uBones,ivec2(b,y),0),c=texelFetch(uBones,ivec2(b+1,y),0),d=texelFetch(uBones,ivec2(b+2,y),0);m+=w*mat4x3(a.x,c.x,d.x,a.y,c.y,d.y,a.z,c.z,d.z,a.w,c.w,d.w);}return m;}`;
 function makePeople(){
-  const u={uBones:{value:null},uPpl:{value:TEX.ppl},uLead:{value:TEX.lead},uLeadN:{value:TEX.leadN},uMsk:{value:TEX.pplM}},V=`{mat4x3 m=bone(0);vec2 fc=vec2(texelFetch(uBones,ivec2(${RB+1},int(rig+.5)),0).a,texelFetch(uBones,ivec2(${RB+2},int(rig+.5)),0).r)*.03;transformed=m*vec4(position*1e-4+mBl*fc.x+mJw*fc.y,1.);objectNormal=normalize(mat3(m)*normal);int y=int(rig+.5);vTA=texelFetch(uBones,ivec2(${RB},y),0);vTB=texelFetch(uBones,ivec2(${RB+1},y),0).rgb;vPU=puv;}`;
-  MAT.folk=patch(new T.MeshStandardMaterial({roughness:.8}),{mover:'.16',uniforms:u,vpars:SKIN,vert:V,pars:'uniform mediump sampler2DArray uPpl,uMsk,uLead,uLeadN;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB;',color:`
-    float L=floor(vTA.a+.5);WN=normalize(vWN);if(!gl_FrontFacing)WN=-WN;vec4 c;float eye=0.,face=0.;
+  const u={uBones:{value:null},uPpl:{value:TEX.ppl},uLead:{value:TEX.lead},uLeadN:{value:TEX.leadN},uMsk:{value:TEX.pplM}},V=`{mat4x3 m=bone(0);vec2 fc=vec2(texelFetch(uBones,ivec2(${RB+1},int(rig+.5)),0).a,texelFetch(uBones,ivec2(${RB+2},int(rig+.5)),0).r)*.03;float sw=texelFetch(uBones,ivec2(${RB+2},int(rig+.5)),0).g,hand=0.;for(int k=0;k<4;k++){float b=floor(bi[k]+.5);if(b==8.||b==12.||b>20.)hand+=bw[k];}sw*=1.-smoothstep(.35,.6,hand);vSuit=vec3(sw,position.xy*1e-4);transformed=m*vec4(position*1e-4+mBl*fc.x+mJw*fc.y-normal*.010*sw*step(puv.x,.25),1.);objectNormal=normalize(mat3(m)*normal);int y=int(rig+.5);vTA=texelFetch(uBones,ivec2(${RB},y),0);vTB=texelFetch(uBones,ivec2(${RB+1},y),0).rgb;vPU=puv;}`;
+  MAT.folk=patch(new T.MeshStandardMaterial({roughness:.8}),{mover:'.16',uniforms:u,vpars:SKIN,vert:V,pars:'uniform mediump sampler2DArray uPpl,uMsk,uLead,uLeadN;varying vec2 vPU;varying vec4 vTA;varying vec3 vTB,vSuit;',color:`
+    float L=floor(vTA.a+.5);WN=normalize(vWN);if(!gl_FrontFacing)WN=-WN;vec4 c;float eye=0.,face=0.,suit=0.;
     if(L>10.5){   /* the three leads: big sheets for body, head and hair, with the folds of the cloth and the shape of the face as bumps */
       float sh=floor(vPU.x*4.);vec2 u=vec2(vPU.x*4.-sh,vPU.y);float q=(L-11.)*2.+min(sh,1.);
       if(sh>1.5)c=texture(uPpl,vec3(u,11.),-.7);else{c=texture(uLead,vec3(u,q),-.6);c.a=1.;
-        vec3 n=texture(uLeadN,vec3(u,q),-.5).xyz*2.-1.,dx=dFdx(vP),dy=dFdy(vP),a=cross(dy,WN),b=cross(WN,dx);vec2 ux=dFdx(u),uy=dFdy(u);vec3 tx=a*ux.x+b*uy.x,ty=a*ux.y+b*uy.y;float m=inversesqrt(max(max(dot(tx,tx),dot(ty,ty)),1e-18));
+        suit=sh<.5?smoothstep(.4,.6,vSuit.x):0.;vec3 n=texture(uLeadN,vec3(u,q),-.5).xyz*2.-1.;n.xy*=1.-.55*suit;vec3 dx=dFdx(vP),dy=dFdy(vP),a=cross(dy,WN),b=cross(WN,dx);vec2 ux=dFdx(u),uy=dFdy(u);vec3 tx=a*ux.x+b*uy.x,ty=a*ux.y+b*uy.y;float m=inversesqrt(max(max(dot(tx,tx),dot(ty,ty)),1e-18));
         WN=normalize(tx*m*n.x*1.15-ty*m*n.y*1.15+WN*max(n.z,.2));}
-      if(sh==1.){face=1.;eye=1.-smoothstep(.045,.06,distance(u,L==13.?vec2(.185,.715):vec2(.262,.932)));}
+      if(suit>0.){float y=vSuit.z,x=abs(vSuit.y),pn=smoothstep(.012,.0,abs(y-1.30+x*.55)-.035)*step(x,.30);vec3 w=vec3(.013,.015,.018)*(.75+.8*lum(c.rgb));w=mix(w,vTB,pn*step(0.,vTB.x));w=mix(w,vec3(.05,.055,.06),smoothstep(.006,.0,abs(x-.115-.05*(y-1.))-.002)*step(y,1.36));c.rgb=mix(c.rgb,w,suit);}if(sh==1.){face=1.;eye=1.-smoothstep(.045,.06,distance(u,L==13.?vec2(.185,.715):vec2(.262,.932)));}
     }else{c=texture(uPpl,vec3(vPU,L),-.7);vec2 k=smoothstep(.35,.75,texture(uMsk,vec3(vPU,L)).rg);float l=lum(c.rgb);if(vTA.x>=0.)c.rgb=mix(c.rgb,vTA.rgb*l,k.x);if(vTB.x>=0.)c.rgb=mix(c.rgb,vTB*l,k.y);}
-    if(c.a<.42)discard;float sk=smoothstep(.05,.16,c.r-c.b)*smoothstep(.10,.22,c.r);
+    if(c.a<.42)discard;float sk=smoothstep(.05,.16,c.r-c.b)*smoothstep(.10,.22,c.r)*(1.-smoothstep(.4,.6,vSuit.x));
     diffuseColor.rgb=min(c.rgb,vec3(.92));R0=mix(.86,.52,sk*max(face,.6));if(eye>.5)R0=.12;`});MAT.folk.userData.u=u;
   MAT.folkDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});MAT.folkDepth.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=SKIN+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=bone(0)*vec4(position*1e-4,1.);')};
 }
@@ -78,18 +78,18 @@ function drawFolk(P,folk,ps,dt,cx,cz){
     const every=f.hero?1:!seen?4:D>85?2:1;if(!f.posed||(tick+f.i)%every==0){f.posed=true;
       let A;if(f.mix>0){A=motion(PA,c,f.ph);if(f.mix<1){motion(PZ,PB.clips[f.idle],f.it);mixMotion(A,PZ,1-f.mix)}}else A=motion(PA,PB.clips[f.idle],f.it);
       if(f.act=='sit'){setD(A,4,.13,-.10,1);setD(A,5,.02,-1,.06);setD(A,6,-.16,-.10,1);setD(A,7,.0,-1,-.10);for(const k of[7,8,9,10])A[k*4]=A[k*4+1]=A[k*4+2]=0,A[k*4+3]=1;setD(A,0,.10,-.9,.30);setD(A,1,-.25,-.45,.9);setD(A,2,-.10,-.9,.30);setD(A,3,.25,-.45,.9)}
-      if(f.act=='moto')rideMoto(A,B);if(f.surfer)surfPose(f,A);if(f.punch>0)swing(A,B,f.punch);
+      if(f.act=='moto')rideMoto(A,B);if(f.surfer)surfPose(f,A);if(f.wv)ridePose(f.wv,A);if(f.punch>0)swing(A,B,f.punch);
       if(f.act=='lie'||f.act=='down'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
       if(f.phone){setD(A,2,-.05,-.95,.22);setD(A,3,.28,.42,.86);for(const[k,a]of[[3,.10],[4,.24]]){yq[0]=Math.sin(a);yq[1]=yq[2]=0;yq[3]=Math.cos(a);qm(tq,yq,0,A,k*4);A.set(tq,k*4)}}
       if(f.boardOn){setD(A,2,-.42,-.9,.02);setD(A,3,-.02,-.98,.18)}
-      let lk=0;if(D<9&&!f.phone&&f.act!='lie'&&f.act!='down'&&f.act!='moto'&&!f.hero&&!f.surfer){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.act=='surf')lk=.9;else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
+      let lk=0;if(D<9&&!f.phone&&f.act!='lie'&&f.act!='down'&&f.act!='moto'&&!f.hero&&!f.surfer){let a=(Math.atan2(X-f.x,Z-f.z)-f.h)%TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;if(Math.abs(a)<1.5)lk=clamp(a,-.95,.95)*(f.i%3?.85:.0)}else if(f.act=='surf')lk=.9;else if(f.wv)lk=f.wv.look;else if(f.pal&&f.act=='stand')lk=Math.sin(f.it*5+f.i)*.18;f.look+=(lk-f.look)*Math.min(1,dt*4*every);
       pose(B,A,P.data,f.i*ROW*4,f.look,f.act=='moto'?0:f.clip==4&&f.mix>.5?flyBase(B,4)+A[PF-2]*0:null,f.act=='moto'?1.15:f.punch>0?1.4:f.phone?.9:f.boardOn?.7:f.mix>.5&&f.go>3?.75:.15);P.dirty=true;
       if(f.phone){const p=BP[12];f.hand=[p[0]+.02,p[1]+B.leg*0+P.data[f.i*ROW*4+7]*0,p[2]+.10]}}
     if(D<14){const o=f.i*ROW*4+RB*4,t=(U.t.value*(.9+f.i%7*.05)+f.i*1.73)%(3.1+f.i%5*.6);P.data[o+7]=f.act=='down'?1:t<.17?Math.sin(t/.17*Math.PI):0;P.data[o+8]=f==talkF?mouth():0;P.dirty=true}
     const L=D<(f.hero?18:8)?0:D<30?1:2,o=P.sets[f.who][L],k=n[f.who][L];if(k>=P.CAP[L])continue;n[f.who][L]++;
-    DM.position.set(f.x,f.y,f.surfer?f.dz:f.z);DM.rotation.set(f.act=='paddle'?Math.PI/2:0,f.h,0);if(f.act=='moto')DM.rotation.set(f.rx||0,f.h,f.rz||0);DM.scale.setScalar(f.sz);if(f.act=='lie'||f.act=='down'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
+    DM.position.set(f.x,f.y,f.surfer?f.dz:f.z);DM.rotation.set(f.act=='paddle'?Math.PI/2:0,f.h,0);if(f.act=='moto')DM.rotation.set(f.rx||0,f.h,f.rz||0);DM.scale.setScalar(f.sz);if(f.wv){DM.position.copy(f.wv.p);DM.quaternion.copy(f.wv.q)}if(f.act=='lie'||f.act=='down'){DM.rotation.x=-Math.PI/2;DM.position.y=f.y+.13}DM.updateMatrix();o.setMatrixAt(k,DM.matrix);o.geometry.attributes.rig.array[k]=f.i;
     if(f.act=='lie'){if(nt<60){M4.compose(V3.set(f.x-Math.sin(f.h)*.86,f.y+.012,f.z-Math.cos(f.h)*.86),Q4.setFromAxisAngle(UP,f.h),S3.set(1,1,1));P.towel.setMatrixAt(nt,M4);P.towel.setColorAt(nt++,cc.set(TOPS[f.i%14]))}continue}
-    if(f.act!='sit'&&f.act!='moto'&&!f.surfer)setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
+    if(f.act!='sit'&&f.act!='moto'&&!f.surfer&&!f.wv)setM(ps,ns++,f.x,f.y+.03,f.z,0,.8,1,.65);
     if(D<70){const a=f.i*ROW*4,d=P.data,at=(b,x,y,z)=>V3.set(d[a+b*12]*x+d[a+b*12+1]*y+d[a+b*12+2]*z+d[a+b*12+3],d[a+b*12+4]*x+d[a+b*12+5]*y+d[a+b*12+6]*z+d[a+b*12+7],d[a+b*12+8]*x+d[a+b*12+9]*y+d[a+b*12+10]*z+d[a+b*12+11]);
       if(f.act=='moto'&&nh<14){const j=B.j.head;at(4,j[0],j[1]+.105,j[2]+.012);HM.identity();for(let r=0;r<3;r++)for(let c=0;c<3;c++)HM.elements[c*4+r]=d[a+48+r*4+c];HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.helmet.setMatrixAt(nh,M4);P.helmet.setColorAt(nh++,cc.set(f.hero?CREW[f.n].ui:['#f2f2f0','#1c1f24','#b3231c','#2b61a8'][f.i%4]))}
       if(f.phone&&np<40){const j=B.j.rtip,w=B.j.rwr;at(12,lerp(w[0],j[0],.55),lerp(w[1],j[1],.55),lerp(w[2],j[2],.55)+.035);HM.makeRotationX(-.75);HM.setPosition(V3);M4.multiplyMatrices(DM.matrix,HM);P.phone.setMatrixAt(np++,M4)}

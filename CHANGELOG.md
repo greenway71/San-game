@@ -2,6 +2,15 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v14 - 24 December 2026
+Barrel Run: go surfing from any beach.
+- Surfboards stand in the sand and show as blue dots on the map. Press G there to paddle out.
+- One big breaking wave you can ride inside, with see-through water, a curling lip, foam and spray. Four sizes, both directions, morning, sunrise or night.
+- Stand up, pump, stall, carve, jump and grab. Tricks and time in the barrel score points from five judges.
+- Free surf, a 5 minute heat against two rivals for up to $2,000, and practice in steps.
+- Four cameras and a replay of every wave. Works with keys or thumbs.
+- Kai, Jess and Marco wear a wetsuit in the water.
+
 ## v13 - 24 December 2026
 New characters, fewer glitches, and a street that reacts.
 - Kai, Jess, Marco, Vince and everyone on the street are new, detailed people with real faces, hair, clothes and hands. They blink, their mouths move when they talk, and they grip the handlebars.
