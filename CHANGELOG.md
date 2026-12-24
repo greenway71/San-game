@@ -2,6 +2,16 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v13 - 24 December 2026
+New characters, fewer glitches, and a street that reacts.
+- Kai, Jess, Marco, Vince and everyone on the street are new, detailed people with real faces, hair, clothes and hands. They blink, their mouths move when they talk, and they grip the handlebars.
+- Footpaths rebuilt: they stop at crossing roads, have proper kerbs, and people, bins and seats stand on the ground. Cars tip over kerbs on springs.
+- Fixed: posts standing on roads, people sitting inside buildings, and traffic driving into other cars at junctions.
+- The camera no longer goes through walls, posts, people or cars.
+- Tyre smoke, skid marks, dust on sand and grass, spray in the rain, sparks and glass in a crash, and engine smoke. Cars get scratched and bent.
+- People nearby run from a hard crash. Gulls circle over the beach. The camera feels the weight of the car.
+- Full-face motorbike helmets, sharper shadows, and less smear behind moving cars.
+
 ## v12 - 24 December 2026
 Night, rain and real city sound.
 - Night: moon and stars, lit windows, glowing shops, pools of light under every street lamp, and headlights that light the road. Press L, or pick Night on the start screen.

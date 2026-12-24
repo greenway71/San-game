@@ -1,0 +1,13 @@
+/* turns one Rocketbox FBX into plain numbers */
+import {createRequire} from 'module';import {pathToFileURL} from 'url';import {readFileSync,writeFileSync} from 'fs';
+const [,,mods,file,out]=process.argv;const u=p=>pathToFileURL(mods+'/three/'+p).href;
+globalThis.document={createElementNS:()=>({addEventListener(){},removeEventListener(){},set src(v){}})};globalThis.window=globalThis;globalThis.self=globalThis;
+const T=await import(u('build/three.module.js'));const {FBXLoader}=await import(u('examples/jsm/loaders/FBXLoader.js'));
+const buf=readFileSync(file);const g=new FBXLoader().parse(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'');g.updateMatrixWorld(true);
+const bones=[],o={bones,meshes:[],scale:g.scale.toArray()};g.traverse(x=>{if(x.isBone){const p=new T.Vector3().setFromMatrixPosition(x.matrixWorld);bones.push({n:x.name,p:p.toArray(),par:x.parent?.name})}});
+g.traverse(x=>{if(!x.isMesh)return;const G=x.geometry,A=G.attributes,m={n:x.name,mats:[].concat(x.material).map(m=>[m.name,m.map?.name||'',m.transparent]),groups:G.groups,cnt:A.position.count,skin:!!x.isSkinnedMesh,attrs:Object.keys(A),morphs:x.morphTargetDictionary?Object.keys(x.morphTargetDictionary):[]};
+  if(process.argv[5]){const only=process.argv[5];if(!x.name.includes(only)){o.meshes.push(m);return}const v=new T.Vector3,P=[],N=[],nm=new T.Matrix3().getNormalMatrix(x.matrixWorld);for(let i=0;i<m.cnt;i++){v.fromBufferAttribute(A.position,i).applyMatrix4(x.isSkinnedMesh?x.bindMatrix:x.matrixWorld);P.push(...v.toArray());v.fromBufferAttribute(A.normal,i).applyMatrix3(new T.Matrix3().getNormalMatrix(x.isSkinnedMesh?x.bindMatrix:x.matrixWorld)).normalize();N.push(...v.toArray())}
+    m.p=P;m.nr=N;m.uv=[...A.uv.array];m.si=[...A.skinIndex.array];m.sw=[...A.skinWeight.array];m.sb=x.skeleton.bones.map(b=>b.name);m.bind=x.skeleton.bones.map((b,i)=>new T.Matrix4().copy(x.skeleton.boneInverses[i]).invert().elements.slice(12,15));
+    if(G.morphAttributes.position){m.mo={};const rel=G.morphTargetsRelative;for(const[k,i]of Object.entries(x.morphTargetDictionary))if(/blink|jaw_?open|aa|mouth_?open|AU_?26|AU_?27|AU_?43|AU_?45|smile/i.test(k)){const a=G.morphAttributes.position[i];const M=new T.Matrix3().setFromMatrix4(x.bindMatrix);const d=[];for(let q=0;q<m.cnt;q++){v.fromBufferAttribute(a,q);if(!rel){v.x-=A.position.getX(q);v.y-=A.position.getY(q);v.z-=A.position.getZ(q)}v.applyMatrix3(M);d.push(+v.x.toFixed(4),+v.y.toFixed(4),+v.z.toFixed(4))}m.mo[k]=d}}}
+  o.meshes.push(m)});
+if(out!='-')writeFileSync(out,JSON.stringify(o));else console.log(JSON.stringify({bones:o.bones.map(b=>b.n+' '+b.p.map(v=>v.toFixed(1))),meshes:o.meshes.map(m=>({...m,morphs:m.morphs.length+' '+m.morphs.slice(0,200)}))}).slice(0,9000));

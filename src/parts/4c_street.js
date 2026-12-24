@@ -1,8 +1,8 @@
 /* ===== 4c. ON THE STREET: three characters, walking, driving, crashes, police. The player is seen from behind. ===== */
 const CREW=[
-  {name:'Kai',who:10,size:1.03,job:'Surfer. Fastest on a motorbike',top:null,legs:null,run:1.12,bike:1.12,car:1,tough:1,ui:'#2ec4b6'},
-  {name:'Jess',who:11,size:1.02,job:'Street racer. Best behind the wheel',top:null,legs:null,run:1,bike:1,car:1.14,tough:1,ui:'#ff5a36'},
-  {name:'Marco',who:12,size:1.05,job:'Mechanic. Hard to knock down',top:null,legs:null,run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
+  {name:'Kai',who:11,size:1.02,job:'Surfer. Fastest on a motorbike',top:null,legs:null,run:1.12,bike:1.12,car:1,tough:1,ui:'#2ec4b6'},
+  {name:'Jess',who:12,size:1.0,job:'Street racer. Best behind the wheel',top:null,legs:null,run:1,bike:1,car:1.14,tough:1,ui:'#ff5a36'},
+  {name:'Marco',who:13,size:1.04,job:'Mechanic. Hard to knock down',top:null,legs:null,run:.93,bike:.96,car:1,tough:1.7,ui:'#ffc53d'}];
 const street={on:false,i:2,yaw:0,pit:.16,still:0,cash:0,stars:0,hid:0,bust:0,cops:[],out:null,swap:null,way:null,gps:null,gpsT:0,shake:0,rude:0,near:null,zoom:1,cam:null,dist:4,crash:0};
 const me=()=>life.heroes[street.i],stick={x:0,y:0,gas:0,brake:0,run:0},spd2=v=>Math.hypot(v.vx||0,v.vz||0);
 
@@ -33,9 +33,9 @@ function spotNear(x,z,lo,hi,seed=1,want){const L=[];for(const r of W.roads){if(r
   L.sort((a,b)=>b.q-a.q);return L[0]||(hi<4000?spotNear(x,z,lo*.5,hi*1.6+40,seed,want):null)}
 
 /* ---- the cast ---- */
-function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:k.size,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+63*4,B=PB.bodies[k.who];
+function makeCast(NP,pm){const c=new T.Color,H=CREW.map((k,n)=>{const f={hero:true,n,i:NP+n,who:k.who,x:0,y:.15,z:0,h:0,sz:k.size,go:0,mix:0,ph:0,it:Math.random(),idle:[5,6,9][n],clip:4,look:0,act:'stand',hide:false,posed:false,vy:0,air:0,hp:100,hurt:0,car:null,down:0,punch:0},o=f.i*ROW*4+RB*4,B=PB.bodies[k.who];
     const set=(q,col,ref)=>{if(!col||!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};set(o,k.top,B.r[0]);pm.data[o+3]=k.who;set(o+4,k.legs,B.r[1]);return f});
-  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});const guests=[0,1,2].map(n=>{const f={i:NP+10+n,guest:true,x:9e5,y:0,z:9e5,h:0,kind:1,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,idle:5,clip:4,look:0};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;if(n){f.who=PB.bodies.findIndex(b=>b.n==(n==1?'polo':'cap'));f.sz=n==1?1.03:1;const o=f.i*ROW*4+63*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who}return f});return{H,riders,guests}}
+  const riders=[...Array(7)].map((_,n)=>{const f={i:NP+3+n,rider:true,x:0,y:0,z:0,h:0,kind:9,v:1,act:'moto',hide:true};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;f.act='moto';return f});const guests=[0,1,2].map(n=>{const f={i:NP+10+n,guest:true,x:9e5,y:0,z:9e5,h:0,kind:1,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,idle:5,clip:4,look:0};dress(f,pm);f.sz=1;f.phone=f.boardOn=false;if(n){f.who=PB.bodies.findIndex(b=>b.n==(n==1?'blond':'denim'));f.sz=n==1?1.03:1;const o=f.i*ROW*4+RB*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who}return f});return{H,riders,guests}}
 /* bend an arm or leg so that the hand or foot reaches a point */
 function reach(A,k,S,to,l1,l2,px,py,pz,wide){let x=to[0]-S[0],y=to[1]-S[1],z=to[2]-S[2],D=Math.hypot(x,y,z)||1e-3;const ux=x/D,uy=y/D,uz=z/D,L=Math.min(D,(l1+l2)*.996),a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a)),q=px*ux+py*uy+pz*uz;px-=q*ux;py-=q*uy;pz-=q*uz;const pl=Math.hypot(px,py,pz)||1;px/=pl;py/=pl;pz/=pl;
   const ex=ux*a+px*h,ey=uy*a+py*h,ez=uz*a+pz*h,s=k<4?(k<2?1:-1)*wide:0,w=(i,x,y,z,c)=>{const l=Math.hypot(x,y,z)||1,o=LD(i);A[o]=x/l-c;A[o+1]=y/l;A[o+2]=z/l};w(k,ex,ey,ez,s);w(k+1,ux*L-ex,uy*L-ey,uz*L-ez,s*.55)}
@@ -51,13 +51,16 @@ function clearLot(x,z,d){for(let i=life.lot.length-1;i>=0;i--){const c=life.lot[
 function takeLot(c){const i=life.lot.indexOf(c);if(i>=0)life.lot.splice(i,1);const L=W.solid.get(hash(c.x,c.z));if(L){const j=L.findIndex(o=>!o[2]&&Math.abs(o[0]-c.x)<.01&&Math.abs(o[1]-c.z)<.01);if(j>=0)L.splice(j,1)}}
 const newCar=o=>{const v={vx:0,vz:0,v:0,y:.02,rx:0,rz:0,w:0,steer:0,spin:0,hp:100,driver:null,...o};life.extraCars.push(v);return v};
 function park(v,p,side=1){const o=p.half-(v.kind==MOTO?.7:1.15);clearLot(p.x+Math.cos(p.h)*o,p.z-Math.sin(p.h)*o,6.4);Object.assign(v,{x:p.x+Math.cos(p.h)*o,z:p.z-Math.sin(p.h)*o,h:p.h,vx:0,vz:0,w:0,hp:100,driver:null,rx:0,rz:0,steer:0})}
-function stand(f,p,along=0){f.x=p.px+Math.sin(p.h)*along;f.z=p.pz+Math.cos(p.h)*along;f.h=p.h+Math.PI/2+Math.PI;f.car=null;f.hide=false;f.act='stand';f.go=0;f.down=0;f.y=.15}
+function stand(f,p,along=0){f.x=p.px+Math.sin(p.h)*along;f.z=p.pz+Math.cos(p.h)*along;f.h=p.h+Math.PI/2+Math.PI;f.car=null;f.hide=false;f.act='stand';f.go=0;f.down=0;f.y=f.gy=ground(f.x,f.z)}
 function castPlaces(){const H=W.home,sea=p=>clamp(1-(W.shoreAt(p.z)-p.x)/500,0,1)*.8,a=spotNear(H.x,H.z,0,90,3),b=spotNear(a.x,a.z,260,560,5,sea),c=spotNear(a.x,a.z,260,620,9,p=>Math.hypot(p.x-b.x,p.z-b.z)>240?.7:0);W.spots=[b,c,a];
   life.extraCars=life.extraCars.filter(v=>!v.own);W.spots.forEach((p,n)=>{const f=life.heroes[n];f.home=p;const v=newCar({...ride0[n],own:true,hero:true});park(v,p);f.ride=v;stand(f,p,-.6)});sidePlaces()}
 
 /* ---- what is solid ---- */
 function deep(x,z){if(!W.wet(x,z))return false;const n=W.near(x,z,r=>r.k>0);if(n&&n.edge<0)return false;const d=W.shoreAt(z)-x;return d<-4||d>3&&!((W.near(x,z)?.edge??9)<.5)}
-const ground=(x,z)=>{const e=W.near(x,z,r=>r.k>=2||r.mall);return!e?0:e.edge<0?(e.r.mall?.05:.02):e.edge<4&&!e.r.mall?.15:.03};
+const ground=(x,z)=>W.floor(x,z);
+/* each wheel finds its own ground, so the body tips over kerbs and bounces on its springs */
+function springs(v,dt){const k=KINDS[v.kind],s=Math.sin(v.h),c=Math.cos(v.h),at=(a,b)=>ground(v.x+c*a+s*b,v.z-s*a+c*b),A=k.axle[0],B=k.axle[1],w=k.moto?0:k.W/2-.14,fl=at(w,A),bl=at(w,B),fr=w?at(-w,A):fl,br=w?at(-w,B):bl,q=Math.min(1,dt*11);dt=Math.min(dt,.04);
+  v.tx=lerp(v.tx||0,((bl+br)-(fl+fr))/2/(A-B),q);v.tz=w?lerp(v.tz||0,((fl+bl)-(fr+br))/2/(2*w),q):0;v.hv=(v.hv||0)+((((fl+bl+fr+br)/4)-v.y)*230-(v.hv||0)*19)*dt;v.y+=v.hv*dt;const m=Math.min(fl,bl,fr,br)-.02;if(v.y<m){v.y=m;v.hv=0}}
 const circles=v=>{const k=KINDS[v.kind];if(k.moto)return[[.62,.34],[-.62,.34]];const r=k.W*.49;return[[k.L/2-r,r],[0,r],[-k.L/2+r,r]]};
 /* pushes a circle out of walls, posts and the tram; calls hit(nx,nz,depth) for each */
 function walls(x,z,r,hit){
@@ -80,19 +83,19 @@ function drive(v,I,dt){
   const a=Math.abs(f),mx=lerp(k.moto?.62:.56,k.moto?.055:.062,Math.pow(clamp(a/36,0,1),.55));v.steer=(v.steer||0)+(I.s*mx-(v.steer||0))*Math.min(1,dt*(k.moto?8:9));
   let yaw=f*Math.tan(v.steer)/(k.axle[0]-k.axle[1]),lim=grip*(I.hand?1.7:1.12)/Math.max(a,3);yaw=clamp(yaw,-lim,lim)*(I.hand&&a>5?1.35:1)+(v.w||0);v.w=(v.w||0)*Math.exp(-4*dt);v.h+=yaw*dt;
   v.vx=sh*f+ch*s;v.vz=ch*f-sh*s;sh=Math.sin(v.h);ch=Math.cos(v.h);f=v.vx*sh+v.vz*ch;s=v.vx*ch-v.vz*sh;const g=grip*(I.hand?.30:1);s-=clamp(s*(1-Math.exp(-7*dt*(I.hand?.25:1))),-g*1.9*dt,g*1.9*dt);v.vx=sh*f+ch*s;v.vz=ch*f-sh*s;
-  v.v=f;v.slip=Math.abs(s);v.brake=I.b>0||I.hand?1:0;v.spin=((v.spin||0)+f*dt/k.wr)%TAU;const e=Math.min(1,dt*7);v.rz=lerp(v.rz||0,k.moto?clamp(-yaw*f*.075,-.78,.78):clamp(yaw*f*.0065,-.06,.06),e);v.rx=lerp(v.rx||0,clamp(-(f-f0)/Math.max(dt,.001)*(k.moto?.006:.0028),-.05,.05),Math.min(1,dt*5));
-  v.y=lerp(v.y,ground(v.x,v.z),Math.min(1,dt*12))}
+  v.v=f;v.slip=Math.abs(s);v.hand=I.hand?1:0;v.burn=I.t>0&&(I.hand||a<3&&I.t>.9&&k.power>7&&v.driver=='me')?1:0;v.brake=I.b>0||I.hand?1:0;v.spin=((v.spin||0)+f*dt/k.wr)%TAU;const e=Math.min(1,dt*7);v.rz=lerp(v.rz||0,k.moto?clamp(-yaw*f*.075,-.78,.78):clamp(yaw*f*.0065,-.06,.06),e);v.rx=lerp(v.rx||0,clamp(-(f-f0)/Math.max(dt,.001)*(k.moto?.006:.0028),-.05,.05),Math.min(1,dt*5));
+  springs(v,dt)}
 function move(v,dt,self){
   const n=Math.max(1,Math.ceil(spd2(v)*dt/.4)),C=circles(v),mass=KINDS[v.kind].moto?.3:v.kind==1||v.kind==3?1.25:1,k0=KINDS[v.kind];let worst=0;
   for(let q=0;q<n;q++){const ox=v.x,oz=v.z;v.x+=v.vx*dt/n;v.z+=v.vz*dt/n;if(deep(v.x,v.z)&&!deep(ox,oz)){v.x=ox;v.z=oz;v.vx*=-.2;v.vz*=-.2;continue}
-    for(const[o,r]of C){const push=(nx,nz,d,post)=>{if(post?.[4]&&smash(post,v))return;d=Math.min(d,1.2);v.x+=nx*d;v.z+=nz*d;const vn=v.vx*nx+v.vz*nz;if(vn<0){v.vx-=nx*vn*1.18;v.vz-=nz*vn*1.18;v.vx*=.985;v.vz*=.985;v.w=(v.w||0)+clamp(o*(nx*Math.cos(v.h)-nz*Math.sin(v.h))*-vn*.05,-1.4,1.4);worst=Math.max(worst,-vn)}};
+    for(const[o,r]of C){const push=(nx,nz,d,post)=>{if(post?.[4]&&smash(post,v))return;d=Math.min(d,1.2);v.x+=nx*d;v.z+=nz*d;const vn=v.vx*nx+v.vz*nz;if(vn<0){v.hx=v.x+Math.sin(v.h)*o-nx*r;v.hz=v.z+Math.cos(v.h)*o-nz*r;v.vx-=nx*vn*1.18;v.vz-=nz*vn*1.18;v.vx*=.985;v.vz*=.985;v.w=(v.w||0)+clamp(o*(nx*Math.cos(v.h)-nz*Math.sin(v.h))*-vn*.05,-1.4,1.4);worst=Math.max(worst,-vn)}};
       walls(v.x+Math.sin(v.h)*o,v.z+Math.cos(v.h)*o,r,push);
       carsNear(v.x,v.z,6.5,(u,kind)=>{if(u==v||u.gone)return;for(const[p,R0]of circles(u)){const ax=v.x+Math.sin(v.h)*o-u.x-Math.sin(u.h)*p,az=v.z+Math.cos(v.h)*o-u.z-Math.cos(u.h)*p,d=Math.hypot(ax,az)||.01;if(d>=r+R0)continue;const nx=ax/d,nz=az/d,ux=kind==1?Math.sin(u.h)*u.v:u.vx||0,uz=kind==1?Math.cos(u.h)*u.v:u.vz||0,vn=(v.vx-ux)*nx+(v.vz-uz)*nz;
-          if(vn<-2.2||kind==2||kind==0&&vn<-.5){const t=loosen(u,kind),m2=KINDS[t.kind].moto?.3:1,a=m2/(mass+m2);v.x+=nx*(r+R0-d)*a;v.z+=nz*(r+R0-d)*a;t.x-=nx*(r+R0-d)*(1-a);t.z-=nz*(r+R0-d)*(1-a);if(vn<0){const j=-vn*1.2;v.vx+=nx*j*a;v.vz+=nz*j*a;t.vx-=nx*j*(1-a);t.vz-=nz*j*(1-a);t.w=(t.w||0)+clamp(p*(nx*Math.cos(t.h)-nz*Math.sin(t.h))*vn*.10,-2.5,2.5);v.w=(v.w||0)+clamp(-o*(nx*Math.cos(v.h)-nz*Math.sin(v.h))*vn*.05,-1.2,1.2);t.hp=(t.hp??100)-Math.max(0,-vn-5)*1.6;worst=Math.max(worst,-vn*.8);if(self&&-vn>3)bumped(t,-vn)}u=t;kind=2}
+          if(vn<-2.2||kind==2||kind==0&&vn<-.5){const t=loosen(u,kind),m2=KINDS[t.kind].moto?.3:1,a=m2/(mass+m2);v.x+=nx*(r+R0-d)*a;v.z+=nz*(r+R0-d)*a;t.x-=nx*(r+R0-d)*(1-a);t.z-=nz*(r+R0-d)*(1-a);if(vn<0){v.hx=v.x+Math.sin(v.h)*o-nx*r;v.hz=v.z+Math.cos(v.h)*o-nz*r;const j=-vn*1.2;v.vx+=nx*j*a;v.vz+=nz*j*a;t.vx-=nx*j*(1-a);t.vz-=nz*j*(1-a);t.w=(t.w||0)+clamp(p*(nx*Math.cos(t.h)-nz*Math.sin(t.h))*vn*.10,-2.5,2.5);v.w=(v.w||0)+clamp(-o*(nx*Math.cos(v.h)-nz*Math.sin(v.h))*vn*.05,-1.2,1.2);t.hp=(t.hp??100)-Math.max(0,-vn-5)*1.6;worst=Math.max(worst,-vn*.8);if(self&&-vn>3)bumped(t,-vn)}u=t;kind=2}
           else push(nx,nz,r+R0-d);return}})}}
   if(worst>3)v.hp-=Math.max(0,worst-6)*(self?.8:.6);return worst}
 /* cars nobody is driving roll to a stop */
-function loose(v,dt){const s=spd2(v);if(s<.06&&Math.abs(v.w||0)<.02){v.vx=v.vz=v.w=0;v.v=0;return}const sh=Math.sin(v.h),ch=Math.cos(v.h);let f=v.vx*sh+v.vz*ch,l=v.vx*ch-v.vz*sh;f-=Math.sign(f)*Math.min(Math.abs(f),2.6*dt);l-=Math.sign(l)*Math.min(Math.abs(l),8*dt);v.h+=(v.w||0)*dt;v.w=(v.w||0)*Math.exp(-2.6*dt);v.vx=sh*f+ch*l;v.vz=ch*f-sh*l;v.v=f;v.spin=((v.spin||0)+f*dt/KINDS[v.kind].wr)%TAU;v.y=lerp(v.y,ground(v.x,v.z),Math.min(1,dt*12));v.rz=lerp(v.rz||0,KINDS[v.kind].moto?.16:0,Math.min(1,dt*3));move(v,dt,false)}
+function loose(v,dt){const s=spd2(v);if(s<.06&&Math.abs(v.w||0)<.02){v.vx=v.vz=v.w=0;v.v=0;return}const sh=Math.sin(v.h),ch=Math.cos(v.h);let f=v.vx*sh+v.vz*ch,l=v.vx*ch-v.vz*sh;f-=Math.sign(f)*Math.min(Math.abs(f),2.6*dt);l-=Math.sign(l)*Math.min(Math.abs(l),8*dt);v.h+=(v.w||0)*dt;v.w=(v.w||0)*Math.exp(-2.6*dt);v.vx=sh*f+ch*l;v.vz=ch*f-sh*l;v.v=f;v.spin=((v.spin||0)+f*dt/KINDS[v.kind].wr)%TAU;springs(v,dt);v.rz=lerp(v.rz||0,KINDS[v.kind].moto?.16:0,Math.min(1,dt*3));move(v,dt,false)}
 /* a computer driver: follows a line of points, slows for corners, swerves round traffic */
 function steerAlong(v,P,max,dt,off=.3){
   if(!P||P.length<2)return{t:0,b:1,s:0};let i=v.pi||0,bd=1e9,b=i;for(let q=Math.max(0,i-2);q<Math.min(P.length,i+12);q++){const d=Math.hypot(P[q][0]-v.x,P[q][1]-v.z);if(d<bd){bd=d;b=q}}v.pi=b;
@@ -138,7 +141,7 @@ function playerStep(dt){
   if(U.t.value-p.hurt>5&&p.hp<100)p.hp=Math.min(100,p.hp+7*dt);
   const go=(press('KeyW')||press('ArrowUp'))-(press('KeyS')||press('ArrowDown')),sd=(press('KeyA')||press('ArrowLeft'))-(press('KeyD')||press('ArrowRight')),frozen=s.out||story.freeze;
   if(p.car){const v=p.car;let I=frozen?{on:1,t:0,b:Math.abs(v.v)>.4?1:0,s:0}:{on:1,t:Math.max(go,stick.gas,0),b:Math.max(-go,stick.brake,0),s:clamp(sd-stick.x,-1,1),hand:!!keys.Space};if(s.bot&&!frozen)I=s.bot(v,dt)||I;
-    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=dim()?.9:light=='day'?.15:1;if(hit>3.5){s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down';p.fx=v.vx*.5;p.fz=v.vz*.5}}
+    drive(v,I,dt);const hit=move(v,dt,true);v.lamps=dim()?.9:light=='day'?.15:1;if(hit>.7&&hit<=3.5&&spd2(v)>7&&Math.random()<.5)crashFx(v,-.6);if(hit>3.5){crashFx(v,hit);s.shake=Math.min(1,hit*.05);sfx('crash',hit);if(hit>7)hurt((hit-7)*(KINDS[v.kind].moto?2.4:1));if(KINDS[v.kind].moto&&hit>9.5&&!s.out){getOut(true);p.down=1.8;p.act='down';p.fx=v.vx*.5;p.fz=v.vz*.5}}
     if(v.hp<=0&&!v.told){v.told=1;toast('This one is wrecked','Find another ride')}
     if(p.car){p.x=v.x;p.z=v.z;p.h=v.h;p.hide=!KINDS[v.kind].moto;if(!p.hide){sit(p,v)}mow(v)}
     s.near=null}
@@ -167,11 +170,18 @@ const TG=new T.Vector3,CP=new T.Vector3,CE=new T.Euler(0,0,0,'YXZ');
 function follow(dt){
   const s=street,p=me(),v=p.car,moto=v&&KINDS[v.kind].moto,sp=v?Math.abs(v.v):0;
   if(v&&s.still>1.1&&!(drag&&!drag.t)){const h=v.v<-1.5?v.h+Math.PI:sp>4?Math.atan2(v.vx,v.vz):v.h;s.yaw=turn(s.yaw,v.v<-1.5?v.h:h,Math.min(1,dt*(1.2+sp*.09)));s.pit=lerp(s.pit,moto?.13:.15,Math.min(1,dt*1.5))}
-  const yaw=s.yaw+(keys.KeyC&&v?Math.PI:0),far=(v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),up=v?(moto?1.35:1.45):1.52;
-  const hx=v?v.x:p.x,hz=v?v.z:p.z,sx=Math.sin(yaw),cx=Math.cos(yaw),side=v?0:.42*Math.min(1,s.zoom);TG.set(hx-cx*side,(v?v.y:lerp(p.gy??0,p.y,.6))+up,hz+sx*side);
+  const yaw=s.yaw+(keys.KeyC&&v?Math.PI:0),far0=(v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),up=v?(moto?1.35:1.45):1.52;
+  const hx=v?v.x:p.x,hz=v?v.z:p.z,sx=Math.sin(yaw),cx=Math.cos(yaw),side=v||W.hitB(hx-cx*.62,hz+sx*.62)>p.y+1?0:.42*Math.min(1,s.zoom);TG.set(hx-cx*side,(v?v.y:lerp(p.gy??0,p.y,.6))+up,hz+sx*side);
+  /* weight: the camera drops back when the car pulls away and leans in when it brakes */
+  if(v){const g=clamp((v.v-(s.pv??v.v))/Math.max(dt,.004),-24,16);s.push=lerp(s.push||0,g>0?g*.055:g*.03,Math.min(1,dt*3))}else s.push=lerp(s.push||0,0,Math.min(1,dt*4));s.pv=v?v.v:undefined;const far=far0+s.push;
   const cp=Math.cos(s.pit),py=Math.sin(s.pit);let d=far;for(let q=.4;q<=far+.35;q+=.3){const x=TG.x-sx*cp*q,z=TG.z-cx*cp*q,y=TG.y+py*q;if(W.hitB(x,z)>y&&!(W.near(x,z,r=>r.k>0)?.edge<0)){d=Math.max(.7,q-.45);break}}
   s.dist=d<s.dist?d:lerp(s.dist,d,Math.min(1,dt*4));CP.set(TG.x-sx*cp*s.dist,Math.max(.32,TG.y+py*s.dist),TG.z-cx*cp*s.dist);
-  const j=s.shake*s.shake*.10;CE.set(-s.pit*.92-(v?.02:0)+(Math.random()-.5)*j,yaw+Math.PI+(Math.random()-.5)*j,0);eye.position.copy(CP);eye.rotation.copy(CE)}
+  /* the camera slips round posts and trunks and rises over cars and people instead of going through them */
+  {let ax=0,az=0,up2=0,hard=0;const X=CP.x,Z=CP.z;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of W.solid.get(hash(X+i*4,Z+j*4))||[]){if(!o[2]||o[2]>.6&&o[4]?.kind!='cafe'||o[4]?.gone)continue;const a=X-o[0],b=Z-o[1],l=Math.hypot(a,b),R=o[2]+.75;if(l<R){const q=(a*cx-b*sx)>=0?1:-1,m=(R-l)*1.05;if(l<o[2]+.1)hard=1;ax+=cx*q*m;az-=sx*q*m}}
+   carsNear(X,Z,4.5,u=>{if(u==v||u.gone)return;for(const[o,r]of circles(u)){const l=Math.hypot(X-u.x-Math.sin(u.h)*o,Z-u.z-Math.cos(u.h)*o);if(l<r+.9)up2=Math.max(up2,(KINDS[u.kind].H||1.5)+.45-CP.y,0)*1}});
+   for(const f of life.folk)if(!f.hide&&f.act!='lie'){const l=Math.hypot(X-f.x,Z-f.z);if(l<.8){const q=((X-f.x)*cx-(Z-f.z)*sx)>=0?1:-1;ax+=cx*q*(.85-l);az-=sx*q*(.85-l)}}
+   const e=hard?1:Math.min(1,dt*7);s.dx=lerp(s.dx||0,clamp(ax,-1.3,1.3),e);s.dz=lerp(s.dz||0,clamp(az,-1.3,1.3),e);s.dy=lerp(s.dy||0,Math.min(2,up2),e);if(W.hitB(CP.x+s.dx,CP.z+s.dz)<CP.y){CP.x+=s.dx;CP.z+=s.dz}CP.y+=s.dy;for(let q=0;q<8&&W.hitB(CP.x,CP.z)>CP.y&&!(W.near(CP.x,CP.z,r=>r.k>0)?.edge<0);q++){CP.x=lerp(CP.x,hx,.18);CP.z=lerp(CP.z,hz,.18)}}   // never inside a wall
+  const rough=v&&sp>3?(ground(v.x,v.z)==0?.0045*Math.min(1,sp/12):0)+Math.max(0,sp-24)*.00016:0,j=s.shake*s.shake*.10+rough,t=U.t.value,w=v?.0011:.0026+Math.min(1,p.go/5)*.0022;CE.set(-s.pit*.92-(v?.02:0)+(Math.random()-.5)*j+Math.sin(t*1.13)*w*.7+Math.sin(t*2.7+1)*w*.3,yaw+Math.PI+(Math.random()-.5)*j+Math.sin(t*.83+2)*w,v?-(v.rz||0)*(moto?.10:.25):Math.sin(t*.7)*w*.4);eye.position.copy(CP);eye.rotation.copy(CE)}
 /* changing character: up into the sky, across the city and down again */
 function switchTo(n,force){const s=street;if(s.swap||s.out||!force&&(n==s.i||story.on)){if(story.on&&n!=s.i&&!force)toast('Not right now','The mission decides who you play');return false}s.swap={t:0,to:n,p:cam.position.clone(),y:cam.rotation.y,x:cam.rotation.x};const p=me();if(p.car&&!story.on)p.car.vx=p.car.vz=0;sfx('swoosh');return true}
 function focus(jump){const p=me();Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:0,flip:0});street.yaw=p.car?p.car.h:p.h;street.pit=.15;street.dist=3.5;street.still=9;if(jump){life.first=true;nearAt.x=wideAt.x=undefined;fresh=true}crewHud()}

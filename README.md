@@ -2,7 +2,7 @@
 
 A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
 Three friends to switch between, a story in five chapters, five kinds of side job, cars and motorbikes to take, and police to lose.
-All names, brands and people are invented. All code and art here is our own or free to use.
+All names, brands and people are invented. All code and art here is our own or free to use (see Credits).
 
 ## Play
 
@@ -74,7 +74,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -88,15 +88,13 @@ To refresh the real maps (OpenStreetMap data):
 
 Only needed when changing the art or people:
 
-    pip install numpy scipy opencv-python meshoptimizer
+    pip install numpy scipy opencv-python
+    (cd tests && npm install)
     python3 tools/assets.py
-    python3 tools/people/loops.py
-    python3 tools/people/people.py
-    python3 tools/people/pack.py
-    python3 tools/people/leads.py shape   # sculpts the three characters
-    python3 tools/people/leads.py paint   # puts the painted pictures in art/ on them
-    python3 tools/people/leads.py pack
+    python3 tools/people/rocket.py FOLDER   # turns the Rocketbox people into game bodies
     python3 build.py
+
+`FOLDER` holds the 14 downloaded Rocketbox people (`rb/`). They are too big to keep here. The older scripts in `tools/people/` made the bodies of versions 1 to 12. The walking movements still come from them.
 
 ## Test
 
@@ -109,6 +107,9 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node smash.mjs burleigh day     # drives into one of each breakable thing, watches the surfers
     node bump.mjs broadbeach        # walks, runs and drives into people
     node hero.mjs                   # close pictures of the three characters
+    node crowd.mjs                  # pictures of every street person, near and far
+    node hunt.mjs burleigh 12       # wanders on foot and by car looking for glitches, takes 12 pictures
+    node look.mjs name "return [[x,y,z, tx,ty,tz]]"  # a picture from anywhere
     node drive.mjs                  # real speed of the street game (opens a window)
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone
     node cars.mjs                   # pictures of every vehicle
@@ -132,19 +133,19 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 ## Known gaps
 
 - Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
-- On the real map, moving cars still clip each other now and then.
+- On the real map, two moving cars can still touch now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - No guns, and the police stay in their cars.
-- Crashed cars slow down and stop working but do not bend.
+- Crashed cars get scratched and bent all over, not just where they were hit.
+- The drawn story panels were made before the new characters, so their faces differ.
 - Trees, planters, tram stops and lifeguard towers do not break. You cannot surf yourself.
 - The mission robot sometimes gets wedged between parked cars and has to reverse out.
-- Hands look stiff close up.
-- Two cars can very briefly overlap, and people sometimes stand close to the tram.
+- People sometimes stand close to the tram.
 
 ## Credits
 
 - Map data © OpenStreetMap contributors (ODbL). Keep this credit on screen.
 - 3D engine: three.js (MIT).
-- Body shape and skeleton: MakeHuman (CC0, licence in `tools/people/source/`).
+- People: changed versions of characters from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, licence in `play/licences.txt`).
 - Walking and jogging: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu.
 - Pictures: generated with ElevenLabs. People and shop names are invented.

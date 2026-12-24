@@ -3,7 +3,7 @@ const canvas=$('#view'),R=new T.WebGLRenderer({canvas,antialias:false,powerPrefe
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
 const scene=new T.Scene(),HAZE=new T.Color('#a9c6dc');scene.fog=new T.FogExp2(HAZE,.00030);
 const cam=new T.PerspectiveCamera(66,1,.25,9000);cam.rotation.order='YXZ';
-const SUN=new T.Vector3(.70,.60,-.38).normalize(),SMAP=PHONE?2048:4096,SR=95;     // morning sun over the sea
+const SUN=new T.Vector3(.70,.60,-.38).normalize(),SMAP=PHONE?2048:4096,SR=95,SR3=PHONE?34:50;     // morning sun over the sea
 /* Shadows in two rings: a sharp one around the rider and a wide one out to 430 m. The picture blends from one to the other,
    and edges get softer the further a shadow falls, as in real sunlight. */
 T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(/float getShadow\(/,`
@@ -39,7 +39,7 @@ Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far
 const sun2=new T.DirectionalLight('#ffe6c4',4.3);sun2.castShadow=true;sun2.shadow.mapSize.set(2048,2048);Object.assign(sun2.shadow.camera,{near:10,far:1900});sun2.shadow.bias=-.0009;sun2.shadow.normalBias=.45;sun2.shadow.autoUpdate=false;
 /* Buildings and trees stand still, so sun and sun2 keep their shadow pictures until the rider has moved a few metres.
    sun3 adds no light: it only draws the shadows of cars, people and the tram, every frame. */
-const sun3=new T.DirectionalLight('#ffe6c4',4.3);sun3.castShadow=true;sun3.shadow.mapSize.set(PHONE?1024:2048,PHONE?1024:2048);Object.assign(sun3.shadow.camera,{near:10,far:1300});sun3.shadow.bias=-.0001;sun3.shadow.normalBias=.13;
+const sun3=new T.DirectionalLight('#ffe6c4',4.3);sun3.castShadow=true;sun3.shadow.mapSize.set(PHONE?1536:3072,PHONE?1536:3072);Object.assign(sun3.shadow.camera,{near:10,far:1300});sun3.shadow.bias=-.0001;sun3.shadow.normalBias=.13;
 scene.add(sun,sun.target,sun2,sun2.target,sun3,sun3.target);
 let castOf=null,still=[],movers=[],castMode=null;
 function casters(m){if(!W)return;if(castOf!==W){castOf=W;castMode=null;still=[];movers=[];W.group.traverse(o=>{if(o.isMesh&&o.castShadow)(o.userData.mover?movers:still).push(o)})}

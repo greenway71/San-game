@@ -9,7 +9,7 @@ const FILM={cars:[],
   crowd(ax,az,bx,bz,y,who){const L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L;let n=0;const near=(o,r,end)=>{const t=(o.x-ax)*ux+(o.z-az)*uz;if(t<-.7||t>L-end)return;if(Math.abs((o.x-ax)*uz-(o.z-az)*ux)<r)n++};
     for(const f of[...life.heroes,...life.guests])if(f!=who&&!f.hide&&(who||Math.hypot(f.x-bx,f.z-bz)>1.6))near(f,.62,.3);if(y<2.6)for(const v of[...this.cars,...life.heroes.map(h=>h.ride)])if(Math.hypot(v.x-bx,v.z-bz)>.5)near(v,1.5,who?1.1:1.6);return n},
   car(o,p){const v=newCar({keep:true,lock:true,hero:true,...o});this.cars.push(v);if(p)park(v,p);return v}};
-const setAt=(f,x,z,tx,tz)=>{f.x=x;f.z=z;f.y=.15;f.h=Math.atan2(tx-x,tz-z);f.hide=false;f.act='stand';f.go=0;f.down=0;f.car=null},HH=n=>life.heroes[n],VIN=()=>life.guests[1],RIC=()=>life.guests[2];
+const setAt=(f,x,z,tx,tz)=>{f.x=x;f.z=z;f.y=ground(x,z);f.h=Math.atan2(tx-x,tz-z);f.hide=false;f.act='stand';f.go=0;f.down=0;f.car=null},HH=n=>life.heroes[n],VIN=()=>life.guests[1],RIC=()=>life.guests[2];
 /* friends in a small circle on the footpath */
 function circle(p,ids){const s=Math.sin(p.h),c=Math.cos(p.h),in_=W.inside(p.px+c*1.6,p.pz-s*1.6)?-.8:.8,at=[[-.8,0],[.8,0],[0,in_*1.2]],cx=p.px+c*in_*.35,cz=p.pz-s*in_*.35;ids.forEach((n,i)=>{const f=typeof n=='number'?HH(n):n,[a,b]=at[i];setAt(f,p.px+s*a+c*b,p.pz+c*a-s*b,cx,cz)});return{x:cx,z:cz}}
 /* someone standing next to a parked car */
@@ -111,7 +111,10 @@ Object.assign(story,{film:null,
   skipFilm(){if(this.film&&this.film.all>.7)this.endFilm()}});
 function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6),k=r<1?r:1+(1-Math.exp(1-r))*.5,q=F.fn(k);F.fov=q[6]*(cam.aspect<1?1.5:1);cam.position.set(q[0],Math.max(.35,q[1]),q[2]);cam.lookAt(q[3],q[4],q[5])}
 /* the person talking uses their hands */
-function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():null;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
+/* mouths follow the loudness of the voice */
+let talkF=null,voxT=0;
+function mouth(){const n=voxNow;if(!n?.buffer||!ac)return 0;const d=n.buffer.getChannelData(0),i=Math.floor((n.at+ac.currentTime-voxT)*n.buffer.sampleRate),w=n.buffer.sampleRate*.035|0;let s=0;for(let k=Math.max(0,i-w);k<Math.min(d.length,i+w);k+=4)s+=d[k]*d[k];return clamp(Math.sqrt(s/(w/2))*7.5-.08,0,1.15)}
+function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
 addEventListener('keydown',e=>{if(!story.film||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
 $('#skip').onclick=()=>{story.skipFilm();$('#skip').blur()};
 
@@ -120,7 +123,7 @@ const voxBuf={};let voxNow=null,voxAsked=false;
 function loadVoices(){if(voxAsked)return;voxAsked=true;for(const n of new Set(Object.values(VOX).map(v=>v[0])))fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>voxBuf[n]=b).catch(()=>{})}
 function stopVoice(){try{voxNow?.stop()}catch{}voxNow=null;radio.duck=false}
 /* returns how long the line takes, or 0 when there is no sound and the reading time counts */
-function voice(who,text){talker(who);stopVoice();const v=VOX[who+'|'+text],b=v&&voxBuf[v[0]];if(!b||!ac||ac.state!='running')return 0;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g).connect(ac.destination);s.onended=()=>{s.disconnect();g.disconnect();if(voxNow==s){voxNow=null;radio.duck=false}};s.start(0,v[1],v[2]);voxNow=s;radio.duck=true;return v[2]+.22}
+function voice(who,text){talker(who);stopVoice();const v=VOX[who+'|'+text],b=v&&voxBuf[v[0]];if(!b||!ac||ac.state!='running')return 0;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g).connect(ac.destination);s.onended=()=>{s.disconnect();g.disconnect();if(voxNow==s){voxNow=null;radio.duck=false}};s.start(0,v[1],v[2]);s.at=v[1];voxT=ac.currentTime;voxNow=s;radio.duck=true;return v[2]+.22}
 
 /* ---- the car radio: plain sound players, so a radio problem can never stop the game's own sounds ---- */
 const STATIONS=[

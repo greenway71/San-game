@@ -18,7 +18,7 @@ function makeSurf(i0,N,pm){
     deep+=vec3(.02,.16,.13)*smoothstep(.2,.95,vI.z)*step(0.,vI.y+1.2);
     diffuseColor=vec4(mix(deep,vec3(.93,.96,.97),clamp(foam,0.,1.)),1.);R0=mix(.09,.8,foam);vec3 m=normalize(vWN);if(m.y<0.)m=-m;WN=normalize(m+vec3(n.x*.42,0.,n.y*.42));`});
   const mk=(g,m,sh)=>{const o=new T.InstancedMesh(g,m,N);o.userData.mover=true;o.frustumCulled=false;o.castShadow=sh;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.setColorAt(0,new T.Color(1,1,1));W.group.add(o);return o};
-  const L=[...Array(N)].map((_,n)=>{const f={i:i0+n,kind:2,surfer:true,x:0,y:0,z:0,h:0,v:1,go:0,mix:0,hide:true,act:'stand',down:0,punch:0};dress(f,pm);f.who=[2,1,2,2,1][n%5];const o=f.i*ROW*4+63*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who;f.phone=f.boardOn=false;f.mix=0;f.idle=5;f.bc=BOARD[(n*5+1)%6];return f});
+  const L=[...Array(N)].map((_,n)=>{const f={i:i0+n,kind:2,surfer:true,x:0,y:0,z:0,h:0,v:1,go:0,mix:0,hide:true,act:'stand',down:0,punch:0};dress(f,pm);f.who=2;const o=f.i*ROW*4+RB*4;pm.data[o]=pm.data[o+4]=-1;pm.data[o+3]=f.who;f.phone=f.boardOn=false;f.mix=0;f.idle=5;f.bc=BOARD[(n*5+1)%6];return f});
   return{L,wave:mk(g,MAT.wave,false),board:mk(pm.board.geometry,pm.board.material,true)}}
 /* only off a real beach: sand on one side, open water on the other */
 function surfable(z){const m=W.surfOK||=new Map(),k=Math.round(z/12);if(m.has(k))return m.get(k);const q=k*12,e=W.shoreAt(q),ok=Math.abs(q)<W.hz-80&&e+112<W.hx&&(W.sand(e-8,q)||W.sand(e-14,q))&&[12,30,50,70,90,108].every(o=>W.wet(e+o,q))&&Math.abs(W.shoreAt(q+24)-W.shoreAt(q-24))<38;m.set(k,ok);return ok}

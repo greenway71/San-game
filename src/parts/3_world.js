@@ -92,16 +92,35 @@ function build(map,place,isSketch){
   /* footpaths: raised 15 cm with a kerb, cut away wherever another street crosses */
   const walk=new M3,cw0=C('#e4dfd6'),kc=C('#c9c4ba'),mallC=C('#fbf3e8'),KH=.15,foot=[];
   const other=(x,z,r,m=0)=>{for(const o of segs.get(hash(x,z))||[]){if(o.r==r||o.r.k<1)continue;const dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],t=clamp(((x-o.a[0])*dx+(z-o.a[1])*dz)/(o.L*o.L||1),0,1);if(Math.hypot(x-o.a[0]-dx*t,z-o.a[1]-dz*t)<o.r.half+m)return true}return false};
+  const slabs=new Map(),SL=8,cut=(x,z,x2,z2,ok)=>{let a=0,b=1;for(let i=0;i<7;i++){const t=(a+b)/2;ok(x+(x2-x)*t,z+(z2-z)*t)?a=t:b=t}return[x+(x2-x)*a,z+(z2-z)*a]};   /* cut: walks from a good point towards a bad one and stops at the edge */
+  const slab=q=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of q){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}for(let i=Math.floor(x0/SL);i<=Math.floor(x1/SL);i++)for(let j=Math.floor(z0/SL);j<=Math.floor(z1/SL);j++)put(slabs,i+','+j,q)};
+  const top=(q,I,c,Y)=>{let A=0;q.forEach((p,i)=>{const n=q[(i+1)%q.length];A+=p[0]*n[1]-n[0]*p[1]});if(Math.abs(A)<.02)return;if(A>0){q=q.slice().reverse();I=I.slice().reverse()}walk.quad(q.map(p=>[p[0],Y,p[1]]),[0,1,0],c,I);if(Y==KH)slab(q)};
+  const side=(a,b,nx,nz)=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<.04)return;const q=[[a[0],0,a[1]],[a[0],KH,a[1]],[b[0],KH,b[1]],[b[0],0,b[1]]],w=(b[0]-a[0])*nz-(b[1]-a[1])*nx>0,I=q.map((_,i)=>[-1,i>1?1:0,0]);walk.quad(w?q.reverse():q,[nx,0,nz],kc,I)};
+  const tips=new Map();
   for(const r of roads){if(r.k==1)continue;
-    if(r.k==0){const c=r.mall?mallC:cw0,H=r.half,y=r.mall?.05:.04;let pr;for(let i=0;i<r.pts.length;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*H,nz=(b[0]-a[0])/l*H,p=r.pts[i],o=walk.v(p[0]+nx,y,p[1]+nz,0,1,0,c,r.mall?0:-1,r.cum[i],r.mall?1:0);walk.v(p[0]-nx,y,p[1]-nz,0,1,0,c,r.mall?1:-1,r.cum[i],r.mall?1:0);if(i)walk.i.push(pr,o,pr+1,pr+1,o,o+1);pr=o}continue}
-    const wd=r.k==3?4.2:3.4,st=1.5,cw=/esplanade/i.test(r.t.name||'')?C('#e2cdb0'):cw0,N=Math.ceil(r.L/st);
-    for(const sd of[-1,1]){let a=null;for(let i=0;i<=N;i++){const d=Math.min(i*st,r.L),p=at(r,d);let nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd;
-        const ix=p.x+nx*r.half,iz=p.z+nz*r.half,ox=p.x+nx*(r.half+wd),oz=p.z+nz*(r.half+wd),ok=!other(ix,iz,r,.1)&&!other(p.x+nx*(r.half+1.5),p.z+nz*(r.half+1.5),r,.1)&&!(wet(ox,oz)),b=ok?{ix,iz,ox,oz,nx,nz,d}:null;
-        if(a&&b){const Y=KH,f=sd>0?q=>q:q=>q.reverse(),I=[[0,a.d,0],[1,a.d,0],[1,b.d,0],[0,b.d,0]];
-          walk.quad(f([[a.ix,Y,a.iz],[a.ox,Y,a.oz],[b.ox,Y,b.oz],[b.ix,Y,b.iz]]),[0,1,0],cw,f(I));
-          walk.quad(f([[a.ix,0,a.iz],[a.ix,Y,a.iz],[b.ix,Y,b.iz],[b.ix,0,b.iz]]),[-a.nx,0,-a.nz],kc,f([[-1,a.d,0],[-1,a.d,0],[-1,b.d,0],[-1,b.d,0]]));
-          walk.quad(f([[a.ox,Y,a.oz],[a.ox,0,a.oz],[b.ox,0,b.oz],[b.ox,Y,b.oz]]),[a.nx,0,a.nz],kc,f([[-1,0,0],[-1,0,0],[-1,0,0],[-1,0,0]]))}
+    if(r.k==0){const c=r.mall?mallC:cw0,H=r.half,y=r.mall?.05:.04,D=[...r.cum];for(let d=2;d<r.L;d+=2)D.push(d);D.sort((p,q)=>p-q);const ok=(x,z)=>!other(x,z,r,0),pt=d=>{const p=at(r,d),e=at(r,Math.min(r.L,d+.4)),b=at(r,Math.max(0,d-.4)),h=Math.atan2(Math.sin(e.h)+Math.sin(b.h),Math.cos(e.h)+Math.cos(b.h));return{x:p.x,z:p.z,nx:-Math.cos(h)*H,nz:Math.sin(h)*H,d,ok:ok(p.x,p.z)}};
+      const seg=(a,b)=>top([[a.x+a.nx,a.z+a.nz],[b.x+b.nx,b.z+b.nz],[b.x-b.nx,b.z-b.nz],[a.x-a.nx,a.z-a.nz]],r.mall?[[0,a.d,1],[0,b.d,1],[1,b.d,1],[1,a.d,1]]:[[-1,0,0],[-1,0,0],[-1,0,0],[-1,0,0]],c,y);let a=null,gone=null;
+      const edge=(g,b)=>{let u=0,v=1;for(let i=0;i<7;i++){const t=(u+v)/2,p=at(r,g.d+(b.d-g.d)*t);ok(p.x,p.z)?u=t:v=t}return pt(g.d+(b.d-g.d)*u)};
+      for(const d of D){if(a&&d-a.d<.02)continue;const b=pt(d);if(a){if(a.ok&&b.ok)seg(a,b);else if(a.ok){const e=edge(a,b);seg(a,e);gone=e}else if(b.ok){const e=edge(b,a);seg(e,b);
+            if(gone&&!r.mall){const l=e.d-gone.d,m=at(r,(e.d+gone.d)/2),n=near(m.x,m.z,q=>q.k>=2);if(l>4&&l<26&&n&&n.edge<0)for(const u of[-1,1])rect(m.x+gone.nx*u,m.z+gone.nz*u,Math.atan2(e.x-gone.x,e.z-gone.z),.14,l-.3)}gone=null}}a=b}continue}
+    const wd=r.k==3?4.2:3.4,st=1.5,cw=/esplanade/i.test(r.t.name||'')?C('#e2cdb0'):cw0,N=Math.ceil(r.L/st),ok=(x,z)=>!other(x,z,r,-.03)&&!wet(x,z),K=3;
+    for(const sd of[-1,1]){let a=null;for(let i=0;i<=N;i++){const d=Math.min(i*st,r.L),p=at(r,d),nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd,b={d,nx,nz,q:[]};for(let j=0;j<=K;j++){const o=r.half+wd*j/K,x=p.x+nx*o,z=p.z+nz*o;b.q.push([x,z,ok(x,z)])}
+        if((i==0||i==N)&&b.q[0][2]&&b.q[K][2])put(tips,key(r.pts[i?r.pts.length-1:0]),{q:b.q,r,cw});
+        if(a){const whole=a.q.every(v=>v[2])&&b.q.every(v=>v[2]),st2=whole?K:1;
+          for(let j=0;j<K;j+=st2){const u0=j/K,u1=(j+st2)/K,c=[a.q[j],a.q[j+st2],b.q[j+st2],b.q[j]],I=[[u0,a.d,0],[u1,a.d,0],[u1,b.d,0],[u0,b.d,0]],n=c.filter(v=>v[2]).length;if(!n)continue;
+            if(n==4){top(c,I,cw,KH);if(j==0)side(c[0],c[3],-nx,-nz);if(j+st2==K)side(c[1],c[2],nx,nz);continue}
+            /* another street cuts through this piece: keep the part outside it */
+            const P=[],J=[],E=[];for(let k=0;k<4;k++){const v=c[k],w=c[(k+1)%4],mix=t=>I[k].map((q,h)=>q+(I[(k+1)%4][h]-q)*t);if(v[2]){P.push([v[0],v[1]]);J.push(I[k])}if(v[2]!=w[2]){const e=v[2]?cut(v[0],v[1],w[0],w[1],ok):cut(w[0],w[1],v[0],v[1],ok);P.push(e);J.push(mix(.5));E.push(e)}}
+            if(P.length<3)continue;let mx=0,mz=0;for(const q of P){mx+=q[0]/P.length;mz+=q[1]/P.length}
+            for(let k=1;k<P.length-1;k+=2){const q=[P[0],P[k],P[k+1],P[k+2]||P[k+1]],h=[J[0],J[k],J[k+1],J[k+2]||J[k+1]];top(q,h,cw,KH)}
+            if(E.length==2){let ex=-(E[1][1]-E[0][1]),ez=E[1][0]-E[0][0];const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l;if((mx-E[0][0])*ex+(mz-E[0][1])*ez>0){ex=-ex;ez=-ez}side(E[0],E[1],ex,ez)}
+            if(j==0&&(c[0][2]||c[3][2])){const g=c[0][2]?c[0]:cut(c[3][0],c[3][1],c[0][0],c[0][1],ok),h=c[3][2]?c[3]:cut(c[0][0],c[0][1],c[3][0],c[3][1],ok);side(g,h,-nx,-nz)}if(j+st2==K&&(c[1][2]||c[2][2])){const g=c[1][2]?c[1]:cut(c[2][0],c[2][1],c[1][0],c[1][1],ok),h=c[2][2]?c[2]:cut(c[1][0],c[1][1],c[2][0],c[2][1],ok);side(g,h,nx,nz)}}}
         a=b}}}
+  /* where a street bends from one piece to the next, fill the gap between the two footpaths */
+  for(const L of tips.values())for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(A.r==B.r&&A.q==B.q)continue;const g=Math.hypot(A.q[0][0]-B.q[0][0],A.q[0][1]-B.q[0][1]),h=Math.hypot(A.q.at(-1)[0]-B.q.at(-1)[0],A.q.at(-1)[1]-B.q.at(-1)[1]);if(h<g+.05||g>5||h>9)continue;const m=[(A.q[0][0]+B.q[0][0]+A.q.at(-1)[0]+B.q.at(-1)[0])/4,(A.q[0][1]+B.q[0][1]+A.q.at(-1)[1]+B.q.at(-1)[1])/4];if(other(m[0],m[1],null,-.1))continue;const c=[A.q[0],A.q.at(-1),B.q.at(-1),B.q[0]];top(c,c.map(()=>[-1,0,0]),A.cw,KH);const o=[c[1][0]+c[2][0]-c[0][0]-c[3][0],c[1][1]+c[2][1]-c[0][1]-c[3][1]],l=Math.hypot(...o)||1;side(c[1],c[2],o[0]/l,o[1]/l);side(c[0],c[3],-o[0]/l,-o[1]/l)}
+  /* the true height of the ground anywhere: everything that stands or rolls uses this */
+  const onSlab=(q,x,z)=>{let s=0;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],c=(b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(c)<1e-6)continue;if(s&&(c>0)!=(s>0))return false;s=c}return true};
+  const floor=(x,z)=>{for(const q of slabs.get(Math.floor(x/SL)+','+Math.floor(z/SL))||[])if(onSlab(q,x,z))return KH;const e=near(x,z);return e&&e.edge<0?e.r.k==0?e.r.mall?.05:.04:.02:0};
   lay.forEach((M,i)=>{if(!M.i.length)return;const o=M.mesh(MAT.road(i+1),false);o.renderOrder=-9+i;group.add(o)});const wm=walk.mesh(MAT.walk);wm.renderOrder=-4;group.add(wm);
   /* tram track */
   const track=join(rails).map(r=>r.map(X)).map(p=>({p,L:p.reduce((s,a,i)=>i?s+Math.hypot(a[0]-p[i-1][0],a[1]-p[i-1][1]):0,0)})).sort((a,b)=>b.L-a.L);
@@ -187,14 +206,14 @@ function build(map,place,isSketch){
       for(let d=14+(sd>0?16:0);d<r.L-6;d+=34){const p=at(r,d),nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd,x=p.x+nx*(r.half+.5),z=p.z+nz*(r.half+.5);if(free(x,z,.3))(beachy?black:lamps).push([x,z,Math.atan2(-nx,-nz)])}
       /* bins, seats and signs along the main footpaths */
       if(r.k==3)for(let d=22+(sd>0?9:0),i=0;d<r.L-9;d+=beachy?17:26,i++){const p=at(r,d),nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd,wd=4.2,pt=(o,e=0)=>[p.x+nx*(r.half+o)+Math.sin(p.h)*e,p.z+nz*(r.half+o)+Math.cos(p.h)*e],out=Math.atan2(nx,nz);
-        if(i%2==0){const[x,z]=pt(.85);if(free(x,z,.5)&&!solidNear(x,z,1))bins.push([x,z,out,i])}else if(beachy||i%4==1){const[x,z]=pt(wd-.45);if(free(x,z,1)&&!solidNear(x,z,1.2))benches.push([x,z,beachy&&nx>.3?out:out+Math.PI,.15])}
+        if(i%2==0){const[x,z]=pt(.85);if(free(x,z,.5)&&!solidNear(x,z,1))bins.push([x,z,out,i])}else if(beachy||i%4==1){const[x,z]=pt(wd-.45);if(free(x,z,1)&&!solidNear(x,z,1.2))benches.push([x,z,beachy&&nx>.3?out:out+Math.PI,floor(x,z)])}
         if(i%5==2&&!beachy){const[x,z]=pt(.4,3);if(free(x,z,.25))nosm.push([x,z,Math.atan2(-nx,-nz)])}}
       if(r.k==2&&r.half>=4)for(let d=13;d<r.L-13;d+=6.1){if(Math.cos(at(r,Math.max(0,d-10)).h-at(r,Math.min(r.L,d+10)).h)<.96)continue;const p=at(r,d),nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd,x=p.x+nx*(r.half-1.08),z=p.z+nz*(r.half-1.08);if(!other(x,z,r,7)){if(rand(x*3+z)>.82)cars.push([x,z,p.h+(sd>0?Math.PI:0)]);bays.push([x,z,p.h,-nx,-nz]);if((d*10|0)%7==0){const q=[p.x+nx*(r.half+.45),p.z+nz*(r.half+.45)];if(free(q[0],q[1],.3)&&!solidNear(q[0],q[1],.8))park.push([...q,Math.atan2(-nx,-nz)])}}}}}
   /* the mall: date palms, seats, bins, planters, café tables, tall double lights, posts at the ends */
   for(const r of roads){if(!r.mall||r.L<12)continue;const o0=Math.max(1.6,r.half-1.7);let i=Math.floor(rand(r.pts[0][0])*9);
     for(let d=5;d<r.L-4;d+=4.6,i++)for(const sd of[-1,1]){const p=at(r,d+(sd>0?2.3:0)),nx=-Math.cos(p.h)*sd,nz=Math.sin(p.h)*sd,x=p.x+nx*o0,z=p.z+nz*o0,h=Math.atan2(nx,nz),k=(i+(sd>0?3:0))%8;if(inside(x,z)||(near(x,z,q=>q.k>0)?.edge??9)<1.2)continue;
       if(k==0){tree(dates,x,z,14)}else if(k==4){}else if(k==1)benches.push([x,z,h+Math.PI,.05]);else if(k==2)bins.push([x,z,h,i]);else if(k==3)boxes.push([x,z,p.h]);else if(k==5||k==7)cafes.push([x,z,p.h+rand(x+z)*.6]);else if(k==6){if(i%2)tree(figs,x,z,18);else twin.push([x,z,h])}}
-    for(const[q,e]of[[1.2,0],[r.L-1.2,1]]){const p=at(r,q);if(nodes.get(key(r.pts[e?r.pts.length-1:0]))?.some(m=>m.r.k>=2))for(let u=-r.half+.6;u<=r.half-.5;u+=2.1)posts.push([p.x+Math.cos(p.h)*u,p.z-Math.sin(p.h)*u])}}
+    for(const e of[0,1]){let q=1.2;while(q<r.L*.3){const p=at(r,e?r.L-q:q);if((near(p.x,p.z,o=>o.k>=2)?.edge??9)>.5)break;q+=.6}const p=at(r,e?r.L-q:q);if(nodes.get(key(r.pts[e?r.pts.length-1:0]))?.some(m=>m.r.k>=2))for(let u=-r.half+.6;u<=r.half-.5;u+=2.1){const x=p.x+Math.cos(p.h)*u,z=p.z-Math.sin(p.h)*u;if((near(x,z,o=>o.k>=2)?.edge??9)>.15&&!inside(x,z))posts.push([x,z])}}}
   if(place.lawnTrees!==false)for(let i=0;i<2600;i++){const x=(rand(i*1.7)-.5)*2*hx,z=(rand(i*2.9+5)-.5)*2*hz;if(lawn(x,z)&&free(x,z,3)){const q=rand(i*4.1);if(q<.16)tree(palms,x,z,24);else if(q<.22)tree(pines,x,z,24);else if(q>.72)hedges.push([x,z,.62+rand(i*6.3)*.38])}}
   let SEG=7;const strip=(M,len,wid,u0,u1,arc,droop,yaw,y0,pitch)=>{const n=SEG,cy=Math.cos(yaw),sy=Math.sin(yaw),um=(u0+u1)/2;for(const sd of[-1,1]){let pr;for(let i=0;i<=n;i++){const t=i/n,a=pitch-arc*t*t,r=len*t*(1-.16*t*arc),y=y0+Math.sin(pitch)*len*t-droop*len*t*t,wdt=wid/2,c=(o,dy)=>[cy*o+sy*r,y+dy,-sy*o+cy*r];
         const P0=c(0,0),P1=c(sd*wdt*.93,-wdt*.42),k=M.v(...P0,sy*-.3,1,cy*-.3,WHITE,0,0,0,um,.008+t*.985);M.v(...P1,cy*sd*.5,.8,-sy*sd*.5,WHITE,0,0,0,sd<0?u0:u1,.008+t*.985);if(i)M.i.push(pr,pr+1,k,pr+1,k+1,k);pr=k}}};
@@ -223,13 +242,13 @@ function build(map,place,isSketch){
   [lamps,bins,wheel,benches,cafes,posts,twin,black].forEach(canBreak);
   const lamp=new M3().add(new T.CylinderGeometry(.055,.1,8.4,8).translate(0,4.2,0),'#b9bfc3',.4).add(new T.CylinderGeometry(.035,.045,2.2,6).rotateX(Math.PI/2-.12).translate(0,8.45,1),'#b9bfc3',.4).add(new T.BoxGeometry(.26,.09,.7).translate(0,8.56,2.2),'#8f969b',.4).add(new T.BoxGeometry(.2,.03,.52).translate(0,8.505,2.2),'#ffd9a0',3.2).add(new T.CylinderGeometry(.16,.18,.25,8).translate(0,.12,0),'#8f969b',.6);
   inst(lamp.geo(),MAT.plain,lamps,(d,a)=>{d.rotation.y=a[2]},true,420);
-  const add=(M,g,x,y,z,c,r=.7)=>M.add(g.translate(x,y,z),c,r),bx=(w,h,d)=>new T.BoxGeometry(w,h,d),cy=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n),turnY=(d,a)=>{d.rotation.y=a[2]},lift=y=>(d,a)=>{d.rotation.y=a[2];d.position.y=y};
+  const add=(M,g,x,y,z,c,r=.7)=>M.add(g.translate(x,y,z),c,r),bx=(w,h,d)=>new T.BoxGeometry(w,h,d),cy=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n),turnY=(d,a)=>{d.rotation.y=a[2]},lift=y=>(d,a)=>{d.rotation.y=a[2];d.position.y=y},sitOn=(d,a)=>{d.rotation.y=a[2];d.position.y=floor(a[0],a[1])};
   /* Surfers Paradise bins: red-brown timber slats, steel hood, round opening */
   const bin=new M3;add(bin,bx(.60,1.0,.60),0,.56,0,'#2a2522',.9);for(let i=0;i<6;i++)for(const[x,z,w,d]of[[-.265+i*.106,.31,.085,.03],[-.265+i*.106,-.31,.085,.03],[.31,-.265+i*.106,.03,.085],[-.31,-.265+i*.106,.03,.085]])add(bin,bx(w,.92,d),x,.58,z,['#8b4a2c','#96532f','#7f4227'][i%3],.65);
   add(bin,bx(.72,.07,.72),0,1.09,0,'#c9ced0',.3);add(bin,bx(.72,.05,.72),0,1.31,0,'#d5d9db',.28);for(const x of[-.33,.33])for(const z of[-.33,.33])add(bin,bx(.045,.2,.045),x,1.2,z,'#b9bfc2',.3);add(bin,cy(.19,.19,.04,16),0,1.125,0,'#101112',.9);add(bin,bx(.26,.15,.012),0,.86,.332,'#f2f2ee',.5);add(bin,bx(.22,.05,.014),0,.885,.334,'#2f7d4a',.5);add(bin,bx(.66,.06,.66),0,.05,0,'#9da3a6',.5);
-  inst(bin.geo(),MAT.plain,bins,(d,a)=>{d.rotation.y=a[2];d.position.y=(near(a[0],a[1],r=>r.k>=2)?.edge??9)<4.5?.15:.05},true,230);
+  inst(bin.geo(),MAT.plain,bins,sitOn,true,230);
   /* council wheelie bins put out on the back streets */
-  for(const[f,lid]of[[q=>q<.95,'#c9302c'],[q=>q>=.95,'#f0c419']]){const w=new M3;w.add(new T.CylinderGeometry(.41,.33,.92,4,1).rotateY(Math.PI/4).translate(0,.54,0),'#2f5a3c',.6);add(w,bx(.64,.07,.70),0,1.03,.02,lid,.5);add(w,bx(.5,.05,.06),0,.98,-.36,'#26482f',.6);for(const x of[-.24,.24])w.add(new T.CylinderGeometry(.1,.1,.05,12).rotateZ(Math.PI/2).translate(x,.1,-.24),'#16181a',.9);inst(w.geo(),MAT.plain,wheel.filter(a=>f(a[3])),lift(.15),true,160)}
+  for(const[f,lid]of[[q=>q<.95,'#c9302c'],[q=>q>=.95,'#f0c419']]){const w=new M3;w.add(new T.CylinderGeometry(.41,.33,.92,4,1).rotateY(Math.PI/4).translate(0,.54,0),'#2f5a3c',.6);add(w,bx(.64,.07,.70),0,1.03,.02,lid,.5);add(w,bx(.5,.05,.06),0,.98,-.36,'#26482f',.6);for(const x of[-.24,.24])w.add(new T.CylinderGeometry(.1,.1,.05,12).rotateZ(Math.PI/2).translate(x,.1,-.24),'#16181a',.9);inst(w.geo(),MAT.plain,wheel.filter(a=>f(a[3])),sitOn,true,160)}
   /* seats: hardwood slats on concrete ends */
   const bn=new M3;for(const x of[-.86,.86])add(bn,bx(.16,.42,.52),x,.21,0,'#b9b4aa',.9);for(let i=0;i<5;i++)add(bn,bx(1.95,.05,.085),0,.445,-.2+i*.1,['#a5673c','#9a5d35','#ad7043'][i%3],.6);inst(bn.geo(),MAT.plain,benches,(d,a)=>{d.rotation.y=a[2];d.position.y=a[3]},true,230);
   for(const[x,z,h,y]of benches)for(const u of[-.5,.42])if(rand(x*3+u+z)>.25)seats.push([x+Math.cos(h)*u,z-Math.sin(h)*u,h,y]);
@@ -289,7 +308,8 @@ function build(map,place,isSketch){
 
   const mids=new Map();for(const[id,a]of nodes){const c=a.filter(m=>car(m.r));if(c.length<2)continue;for(const{r,i}of c)if(i>0&&i<r.pts.length-1)put(mids,r,{id,p:r.pts[i],s:r.cum[i],half:Math.max(...c.filter(m=>m.r!=r).map(m=>m.r.half),3)})}
   const near2=(x,z,g)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of solid.get(hash(x+i*5,z+j*5))||[])if(Math.hypot(x-o[0],z-o[1])<(o[2]||2)+g)return true;return false};
-  W={near2,seats,guards:tow.map(a=>[a[0]+4.5,a[1]+1.5]),mids,group,hx,hz,near,inside,hitB,wet,sand,shoreAt,col,px,pz,CW,CH,roads,nodes,at,car,other,isSketch,nB,signals,lens,parked:cars,beach,track,inst,farList,solid,finds:[],juncs,bgrid,list,shopAt:new Set(shops.flatMap(([x,z])=>[hash(x,z),hash(x+18,z),hash(x-18,z),hash(x,z+18),hash(x,z-18)]))};
+  for(let i=seats.length-1;i>=0;i--)if(inside(seats[i][0],seats[i][1]))seats.splice(i,1);
+  W={floor,lawn,near2,seats,guards:tow.map(a=>[a[0]+4.5,a[1]+1.5]),mids,group,hx,hz,near,inside,hitB,wet,sand,shoreAt,col,px,pz,CW,CH,roads,nodes,at,car,other,isSketch,nB,signals,lens,parked:cars,beach,track,inst,farList,solid,finds:[],juncs,bgrid,list,shopAt:new Set(shops.flatMap(([x,z])=>[hash(x,z),hash(x+18,z),hash(x-18,z),hash(x,z+18),hash(x,z-18)]))};
   /* things to find: the tallest named buildings, each marked at the closest street */
   const seen=new Set;for(const b of named.sort((a,b)=>b.tip-a.tip)){if(W.finds.length>=8)break;if(seen.has(b.name)||Math.abs(b.x)>hx-40||Math.abs(b.z)>hz-40)continue;
     let s=null;for(let r=0;r<=80&&!s;r+=20)for(let k=0;k<8;k++){const c=near(b.x+Math.cos(k*.785)*r,b.z+Math.sin(k*.785)*r,r=>r.k!=1);if(c&&!inside(c.x,c.z)&&(!s||Math.hypot(c.x-b.x,c.z-b.z)<Math.hypot(s.x-b.x,s.z-b.z)))s=c}
