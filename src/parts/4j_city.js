@@ -35,6 +35,6 @@ function carSound(){
     lvl(I,m?0:(.34+gas*.10)*(1-w*.85),.09);glide(I.s.playbackRate,.95+r*1.1,.09);lvl(V,m?0:w*(.15+gas*.26),.09);glide(V.s.playbackRate,.50+r*.62,.09);lvl(M,m?.12+r*.10+gas*.20:0,.09);glide(M.s.playbackRate,.36+r*.80,.09);
     const sl=v.slip>2.6&&a>5&&!W.sand(v.x,v.z)?Math.min(.42,v.slip*.055)*(raining?.35:1):0;lvl(S,sl,.07);glide(S.s.playbackRate,.88+Math.min(.25,a*.008),.1)}
   else for(const o of[I,V,M,S])lvl(o,0,.08);
-  let d=1e9;for(const c of street.cops)if(c.siren)d=Math.min(d,Math.hypot(c.x-bike.x,c.z-bike.z));lvl(N,street.on&&mode=='ride'&&d<260?.42/(1+d/26):0,.2);return true}
+  let d=1e9;for(const c of street.cops)if(c.siren)d=Math.min(d,Math.hypot(c.x-bike.x,c.z-bike.z));if(street.stars)for(const c of life.air?.B||[])if(!c.gone&&c.driver)d=Math.min(d,Math.hypot(c.x-bike.x,c.z-bike.z));lvl(N,street.on&&mode=='ride'&&d<260?.42/(1+d/26):0,.2);return true}
 /* a footstep every time a foot comes down */
 let trod=0;function footfalls(dt){const p=me();if(!p||p.car||p.down>0||p.air>0||!(p.go>.5)||story.film)return;trod+=p.go*dt;const run=p.go>3.2,len=run?1.28:.74;if(trod<len)return;trod%=len;const s=W.sand(p.x,p.z)&&!((W.near(p.x,p.z)?.edge??9)<0);fxShot(s?'sand':'steps',(s?.30:.26)*(run?1.45:1),run?1.08:1,run?.24:.32)}

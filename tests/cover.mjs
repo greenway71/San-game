@@ -18,7 +18,7 @@ await p.evaluate(()=>{const g=game,W=g.world,s=g.street;window.H=()=>g.life.craf
 
 await p.evaluate(()=>{const g=game,W=g.world,s=g.street;window.den=()=>W.gangs.find(c=>c.id=='den');window.L=()=>g.life.gang.L.filter(f=>f.crew=='den');
   window.atDen=(a,o)=>{const P=den().P;return[P.x+Math.cos(P.h)*(P.half+o)+Math.sin(P.h)*a,P.z-Math.sin(P.h)*(P.half+o)+Math.cos(P.h)*a]};
-  window.setup=()=>{const m=g.me();g.street.stars=0;if(m.car)g.getOut(true);g.crewReset(den());Object.assign(m,{hp:100,down:0,vest:0,low:false,act:'stand'});}});
+  window.setup=()=>{const m=g.me();g.street.arrest=g.street.out=null;document.body.classList.remove('fade');fresh();m.up=0;g.street.stars=0;if(m.car)g.getOut(true);g.crewReset(den());Object.assign(m,{hp:100,down:0,vest:0,low:false,act:'stand'});}});
 if(parts.includes('you')){
   /* twelve seconds under fire: standing free, and crouched behind a car */
   let r=await p.evaluate(()=>{const g=game,m=g.me(),s=g.street,c=den();setup();const lost=low=>{setup();const[x,z]=atDen(.7,-2.7);m.x=x;m.z=z;g.life.first=true;run(.2);if(low){const e=L()[0],v=c.cars[0],q=g.findCover(v.x,v.z,6,e.x,e.y+1.4,e.z,m);if(!q)return'no place';m.x=q.x;m.z=q.z;g.step(1/30)}g.gangMad('den');let sum=0,hp=100;s.stars=0;run(1.5);g.goLow(low);const free=[];run(8,()=>{m.hp<hp&&(sum+=hp-m.hp);hp=m.hp;if(m.hp<50)hp=m.hp=100;return false});return Math.round(sum)};const open=lost(false),low=lost(true);return{open,low,down:+m.lowK.toFixed(2),still:m.low}});ok('crouching behind a car saves you',r.low<r.open*.5&&r.open>15,r);

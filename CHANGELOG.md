@@ -2,6 +2,13 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v22 - 24 December 2026
+Police in the air and at sea.
+- From three stars a police helicopter comes. It circles above you with a searchlight that really lights up the street at night, and tells the others where you are. From four stars, or when you fly yourself, it shoots.
+- Lose it by keeping a building or a roof between you and it. Or shoot it down: about twenty rifle bullets. Another one comes later.
+- From two stars police boats chase you on the water. They ram, shoot from three stars, and arrest you when you stop.
+- Fixed: after eight officers were down, no new ones came while you looked at them.
+
 ## v21 - 24 December 2026
 Better gunfights.
 - Bullets stop at cars, walls, crates and trunks, for everybody. Press C (Cover on a phone) to crouch behind the nearest thing. Aim to come up and shoot, let go to drop down again.

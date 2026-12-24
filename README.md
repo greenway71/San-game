@@ -43,7 +43,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **Shops:** each of the 16 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
 
-**Police:** officers get out of their cars, run to you and arrest you if you stand still, also out of a car. From four stars, or if you shoot, they shoot back. Drive off and they go back to their cars.
+**Police:** officers get out of their cars, run to you and arrest you if you stand still, also out of a car. From four stars, or if you shoot, they shoot back. Drive off and they go back to their cars. From three stars a helicopter with a searchlight follows you: keep a building or a roof between you and it, or shoot it down. On the water police boats come from two stars, and they board you when you stop.
 
 **Guns:** five invented ones. Gull (pistol), Rip (machine pistol), Dumper (shotgun), Headland (rifle) and Lookout (long rifle with a scope). Everyone starts with the Gull. It and the Rip also work from a car. People who are hit fall down and get up later. There is no blood.
 
@@ -164,6 +164,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node fly_thumbs.mjs             # flying with two thumbs on a phone
     node fly_speed.mjs              # how smooth flying and boating are, in a real window
     node ask.mjs surfers file.js    # runs a small file inside the game and prints what it returns
+    node airsea.mjs surfers         # police helicopter and boats (then parts: heli,hide,down,air,sea,board)
     node cover.mjs surfers          # taking cover, first aid and armour (then parts: you,them,kits)
     node guns.mjs surfers           # shooting, police on foot, arrests and dealers (then parts: hold,shoot,bust,fight,deal)
     node guns_mouse.mjs             # guns and the shop with a real mouse and keyboard
