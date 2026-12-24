@@ -1,7 +1,7 @@
 # Glitter Strip
 
 A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
-Three friends to switch between, a story in five chapters, a surfing mission, five kinds of side job, cars and motorbikes to take, and police to lose.
+Three friends to switch between, a story in five chapters, a surfing mission, five kinds of side job, cars and motorbikes to take, guns, dealers, and police who get out and arrest you.
 All names, brands and people are invented. All code and art here is our own or free to use (see Credits).
 
 ## Play
@@ -18,13 +18,17 @@ The first load of the real map can take up to a minute. With no map access, it u
 | Space | jump, or handbrake |
 | F | get in or out of any car or motorbike |
 | X or click | shove |
+| Tab or mouse wheel | take out a gun, next gun, put it away |
+| 4 to 9 | 4 is empty hands, 5 to 9 are the guns |
+| Left click / right click | shoot / hold to aim |
+| R | reload with a gun in your hand (in a car: radio) |
 | 1 2 3 | switch to Kai, Jess or Marco |
 | M | map (click it to set a route) |
 | V / C | camera distance / look back |
-| G | start the side job you are standing in |
+| G | start the side job, or open the shop, you are standing in |
 | J | stop a mission |
 | H / Q | horn / picture quality |
-| R | car radio: next station or off |
+| R in a car | radio: next station or off |
 | Space or Enter | skip a film scene |
 
 On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Menu is in the top right corner.
@@ -36,6 +40,12 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 **Time and weather:** they change by themselves. A whole day takes about 22 minutes: sunrise, midday, sunset, then night with street lamps and lit windows. Showers come and go. The game remembers the hour when you come back.
 
 **Shops:** each of the 16 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
+
+**Police:** officers get out of their cars, run to you and arrest you if you stand still, also out of a car. From four stars, or if you shoot, they shoot back. Drive off and they go back to their cars.
+
+**Guns:** five invented ones. Gull (pistol), Rip (machine pistol), Dumper (shotgun), Headland (rifle) and Lookout (long rifle with a scope). Everyone starts with the Gull. It and the Rip also work from a car. People who are hit fall down and get up later. There is no blood.
+
+**Dealers:** orange dot on the map for guns and bullets, green dot for vehicles. Buy a hatch, sedan, ute, SUV, coupe or motorbike in a colour you pick, or drive one there to sell it. Guns and bought vehicles are saved.
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
@@ -95,7 +105,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -140,6 +150,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node hunt.mjs burleigh 12       # wanders on foot and by car looking for glitches, takes 12 pictures
     node look.mjs name "return [[x,y,z, tx,ty,tz]]"  # a picture from anywhere
     node drive.mjs                  # real speed of the street game (opens a window)
+    node guns.mjs surfers           # shooting, police on foot, arrests and dealers (then parts: hold,shoot,bust,fight,deal)
+    node guns_mouse.mjs             # guns and the shop with a real mouse and keyboard
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone
     node cars.mjs                   # pictures of every vehicle
     node spot.mjs burleigh 64,831   # what is at one place on the map
@@ -168,7 +180,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - On the real map, two moving cars can still touch now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - You can look into the shops but not walk in yourself. Rooms appear when you come within about 80 metres.
-- No guns, and the police stay in their cars.
+- Officers walk straight at you and step around things, so a fence or wall can hold them up for a moment.
 - Crashed cars get scratched and bent all over, not just where they were hit.
 - The drawn story panels were made before the new characters, so their faces differ.
 - Trees, planters, tram stops and lifeguard towers do not break.

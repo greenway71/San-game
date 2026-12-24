@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v19 - 24 December 2026
+Police on foot, guns, and dealers.
+- Police officers get out of their cars, run to you and arrest you: hands up, then handcuffs. They also pull you out of a car. Drive off and they get back in.
+- Five guns with invented names for Kai, Jess and Marco. Tab or the mouse wheel switches, right click aims, left click shoots, R reloads. Phones have a gun button and a Fire button.
+- Shooting brings the police, and people run or duck. Officers shoot back when you shoot or from four stars. Cars can be shot until they burn and blow up. No blood.
+- A gun dealer sells guns and bullets. A car dealer sells cars and motorbikes in six colours, and buys the ones you drive there. Both are on the map and in the menu under Missions.
+- Guns, bullets and bought vehicles are saved.
+
 ## v18 - 24 December 2026
 Living shops, and a day that goes by.
 - Shop windows open into real rooms with counters, shelves, stock, lamps, stools and tables, instead of a flat picture. 16 kinds of shop, about 1,900 in Surfers Paradise.
