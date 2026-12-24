@@ -4,7 +4,7 @@ import {createServer} from 'http';import {readFileSync,existsSync} from 'fs';imp
 const sizes=(process.argv[2]||'S,M,L,XL').split(','),cams=(process.argv[3]||'0,1,2,3').split(',').map(Number),RUNS=+(process.argv[4]||2);
 const ROOT=fileURLToPath(new URL('..',import.meta.url));const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore-gpu-blocklist','--use-angle=d3d11','--mute-audio']});try{const p=await b.newPage({viewport:{width:500,height:300}});p.on('pageerror',e=>console.log('PAGE ERROR',e.stack.slice(0,500)));
-await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:45000});await p.evaluate(()=>game.pause(true));await p.click('#go');
+await p.addInitScript(()=>{try{localStorage.setItem('ride-straight','1')}catch{}});await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:45000});await p.evaluate(()=>game.pause(true));await p.click('#go');
 await p.evaluate(()=>{const g=game;for(let i=0;i<8;i++)g.frame(1);g.story.cut?.();const m=g.me();m.car=null;m.x=g.world.shoreAt(m.z)-24;g.life.first=true;g.frame(1/30);g.surfOpen();g.surfGo();
  const V=g.SF.r&&g.me().wv.p.constructor,wv=g.wave.wv,o=new V;
  /* is a point inside the water? the slice of the wave through it is closed far below */

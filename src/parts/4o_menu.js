@@ -19,7 +19,7 @@ let savedT=0,signT;
 function saveSign(t){const s=$('#saving');s.lastChild.textContent=t;s.classList.add('on');clearTimeout(signT);signT=setTimeout(()=>s.classList.remove('on'),t=='Saving'?1500:4000)}
 /* write everything down; true if the browser really kept it */
 function saveGame(){
-  if(!life||!W?.spots||mode=='intro')return false;savedT=0;const old=J.saved,s=street,k=placeKey(),places={...old?.places},r1=v=>Math.round(v*10)/10,put=(o,home)=>{const q=Math.abs(o.x)<1e4&&Number.isFinite(o.x+o.z)?o:home;return{x:r1(q.x),z:r1(q.z),h:+(fin(q.h,-1e4,1e4,0)%TAU).toFixed(2)}};
+  if(!life||!W?.spots||mode=='intro'||OPEN.on)return false;savedT=0;const old=J.saved,s=street,k=placeKey(),places={...old?.places},r1=v=>Math.round(v*10)/10,put=(o,home)=>{const q=Math.abs(o.x)<1e4&&Number.isFinite(o.x+o.z)?o:home;return{x:r1(q.x),z:r1(q.z),h:+(fin(q.h,-1e4,1e4,0)%TAU).toFixed(2)}};
   const finds=W.finds.filter(f=>f.got).map(f=>f.name);if(s.on)places[k]={who:s.swap&&!s.swap.done?s.swap.to:s.i,men:life.heroes.map(f=>put(f==me()&&SF.on?SF.home:f.car||f,{x:f.home.px,z:f.home.pz,h:f.home.h})),rides:life.heroes.map(f=>life.extraCars.includes(f.ride)&&f.ride.hp>0&&!f.ride.gone?put(f.ride,f.home):null),finds,cars:garageSave()};else if(places[k])places[k].finds=finds;
   J.saved={v:SAVE_V,at:Date.now(),map:cur,cash:s.on?s.cash:old?.cash??cashNow(),story:J.done(),sides:sidesDone(),radio:radio.n,quality:SET.quality,busy:s.on&&J.on&&!J.over&&J.job?J.job.name:'',guns:s.on?gunsSave():old?.guns||null,shop:s.on?perkSave():old?.shop||null,places,stats:{...stat}};
   store('save',J.saved);store('cash',J.saved.cash);const ok=store.ok;saveSign(ok?'Saving':'This browser cannot keep a save');if(!ok)J.noSave=true;return ok}

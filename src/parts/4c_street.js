@@ -102,9 +102,10 @@ function steerAlong(v,P,max,dt,off=.3){
   const a=Math.abs(v.v),pt=m=>{const j=Math.min(P.length-1,b+Math.max(1,Math.round(m/5))),p=P[j],q=P[Math.max(0,j-1)],h=Math.atan2(p[0]-q[0],p[1]-q[1]),o=j>=P.length-2?0:p[2]*off;return[p[0]+Math.cos(h)*o,p[1]-Math.sin(h)*o]},dir=p=>turn(0,Math.atan2(p[0]-v.x,p[1]-v.z)-v.h,1),e=dir(pt(6+a*.55)),far=dir(pt(13+a*1.35)),near2=dir(pt(9+a*.7));let bias=0,cap=max;
   const sh=Math.sin(v.h),ch=Math.cos(v.h);carsNear(v.x,v.z,30,u=>{if(u==v||u==v.prey||u.gone)return;const x=u.x-v.x,z=u.z-v.z,f=x*sh+z*ch,s=x*ch-z*sh;if(f>2&&f<9+a*1.1&&Math.abs(s)<2.3){bias+=(s>0?-1:1)*(1-f/(10+a*1.1))*.55;if(f<5+a*.35)cap=Math.min(cap,Math.max(5,(u.v||0)+5))}});
   const want=Math.min(cap,lerp(max,7,clamp((Math.max(Math.abs(far),Math.abs(near2))-.10)/.85,0,1)));return{on:1,s:clamp((e+clamp(bias,-.5,.5))*2.3,-1,1),t:v.v<want?clamp((want-v.v)*.5,.15,1):0,b:v.v>want+1.5?clamp((v.v-want)*.16,.2,1):0}}
-function computerDrive(v,P,max,dt,off){
+function pilot(v,P,max,dt,off){
   let I=steerAlong(v,P,max,dt,off);if(v.back>0){v.back-=dt;I={on:1,t:0,b:1,s:-I.s||.6};if(v.back<=0)v.jam=0}else if(Math.abs(v.v)<1.2&&I.t>0){v.jam=(v.jam||0)+dt;if(v.jam>1.3){v.back=1.2+Math.min(3,v.tries||0)*.5;v.tries=(v.tries||0)+1}}else{v.jam=0;if(v.v>8)v.tries=0}
-  drive(v,I,dt);return move(v,dt,false)}
+  return I}
+function computerDrive(v,P,max,dt,off){drive(v,pilot(v,P,max,dt,off),dt);return move(v,dt,false)}
 
 /* ---- trouble ---- */
 function heat(n,why){if(street.calm>U.t.value||story.on&&(story.step<2||story.quiet))return;const was=street.stars;street.stars=Math.min(story.on?3:5,Math.max(street.stars,0)+n);street.hid=0;if(was==0&&street.stars>0){street.met=false;toast('The police are after you','Get out of sight to lose them')}}
@@ -119,11 +120,11 @@ function police(dt){
     c.siren=1;c.prey=p.car;close=Math.min(close,d);const los=d<95&&visible(c.x,c.z,X,Z);if(los&&Math.hypot(d,away?mine.y||0:0)<(story.on?52:66))seen=true;if(los&&d<19&&Math.abs(c.v)<2)close=Math.min(close,10);c.plan=(c.plan||0)-dt;
     if(d<38&&los)c.path=[[c.x,c.z,4],[lerp(c.x,X,.5),lerp(c.z,Z,.5),4],[X+(mine.vx||0)*.35,Z+(mine.vz||0)*.35,4]],c.pi=0;else if(c.plan<=0||c.direct){c.plan=1.3+Math.random()*.6;c.path=route(c.x,c.z,X+(mine.vx||0)*1.2,Z+(mine.vz||0)*1.2,c.h);c.pi=0}c.direct=d<38&&los;
     /* near enough: stop, and the officers get out */
-    const out=!away&&los&&c.hp>0&&(d<(p.car?10:15)&&sp<(p.car?3:5)||hot&&d<30&&sp<9||!p.car&&d<36&&(c.tries||0)>0),stop=c.crew||c.hp<=0||out&&freeCop()||d<(p.car?7:9)&&sp<2.5;if(stop){drive(c,{on:1,t:0,b:Math.abs(c.v)>.3?1:0,s:0},dt);move(c,dt,false);if(out&&!c.crew&&Math.abs(c.v)<1.3)crewOut(c)}else computerDrive(c,c.path,c.direct?Math.min(34,sp<5?Math.max(4,(d-6)*.55):sp+7):(story.on?22:25)+s.stars*1.6,dt,.12);
+    const out=!away&&los&&c.hp>0&&(d<(p.car?10:15)&&sp<(p.car?3:5)||hot&&d<30&&sp<9||!p.car&&d<36&&(c.tries||0)>0),stop=c.crew||c.hp<=0||out&&freeCop()||d<(p.car?7:9)&&sp<2.5;if(stop){drive(c,{on:1,t:0,b:Math.abs(c.v)>.3?1:0,s:0},dt);move(c,dt,false);if(out&&!c.crew&&Math.abs(c.v)<1.3)crewOut(c)}else computerDrive(c,OPEN.on&&c.tp||c.path,OPEN.on?OPEN.tail(c,sp,d):c.direct?Math.min(34,sp<5?Math.max(4,(d-6)*.55):sp+7):(story.on?22:25)+s.stars*1.6,dt,.12);
     if(c.hp<=-40){c.driver=null;c.siren=0}if(!c.crew&&((c.tries||0)>3&&!inView(c.x,c.z,X,Z)||d>330))c.gone=c.dead=true}
   if(s.stars){if(seen)s.met=true;s.hid=seen?0:s.hid+dt*(s.met||story.on?1:.3)*(PERK.scan?1.5:1);   /* they keep coming until somebody has seen you */if(s.hid>(story.on?3:5)+s.stars*1.5){s.stars=0;s.hid=0;s.calm=U.t.value+4;toast('You lost them','The police have given up')}
     s.slow=!away&&!IN.u&&sp<2.4&&close<14?(s.slow||0)+dt:0;const held=!away&&s.reach||s.slow>11&&!hot;s.bust=held&&sp<2.4&&!s.out?s.bust+dt*(s.reach?1.7:1):Math.max(0,s.bust-dt*1.5);if(s.bust>3)arrest(s.reach)}else s.bust=0}
-function hurt(n){const p=me();if(street.out||street.arrest||p.hp<=0)return;n/=CREW[street.i].tough*(PERK.ink[p.n]?1.1:1);if(p.vest>0){const a=Math.min(p.vest,n*.72);p.vest-=a;n-=a;if(p.vest<1)p.vest=0}p.hp-=n;p.hurt=U.t.value;street.shake=Math.min(1,street.shake+n*.02);if(p.hp<=0){p.hp=0;knockedOut('Knocked out')}}
+function hurt(n){const p=me();if(OPEN.on||street.out||street.arrest||p.hp<=0)return;n/=CREW[street.i].tough*(PERK.ink[p.n]?1.1:1);if(p.vest>0){const a=Math.min(p.vest,n*.72);p.vest-=a;n-=a;if(p.vest<1)p.vest=0}p.hp-=n;p.hurt=U.t.value;street.shake=Math.min(1,street.shake+n*.02);if(p.hp<=0){p.hp=0;knockedOut('Knocked out')}}
 function knockedOut(t){if(street.out)return;street.out={t:0,text:t};document.body.classList.add('fade');$('#over b').textContent=t;$('#over span').textContent=story.on?'Trying that part again':'Back on your feet in a moment';freeMouse();for(const[i,f]of[330,262,196].entries())setTimeout(()=>beep(f),i*170)}
 function backUp(){const s=street,p=me();s.out=null;lawOff();if(s.zoom0){s.zoom=SET.zoom;s.zoom0=0}$('#talk').textContent='';document.body.classList.remove('fade');s.stars=0;s.bust=0;s.hid=0;s.cops.forEach(c=>c.gone=c.dead=true);life.extraCars=life.extraCars.filter(c=>c.driver!='cop');s.cops=[];life.heroes.forEach(f=>{f.hp=100;f.down=0});if(story.on)return story.again();s.cash=Math.max(0,s.cash-50);if(p.car){p.car.driver=null;p.car=null}park(p.ride,p.home);if(!life.extraCars.includes(p.ride)){p.ride.gone=false;life.extraCars.push(p.ride)}stand(p,p.home,-.6);focus(true)}
 function flatten(f,vx,vz,t=3.5){if(f.down>0)return;f.was='stand';f.down=t+Math.random();f.act='down';f.phone=false;f.pal=null;f.fx=vx;f.fz=vz;if(f.kind==0){f.rv=4.2;f.clip=4;f.jog=true}}
@@ -157,7 +158,7 @@ function playerStep(dt){
   Object.assign(bike,{x:p.x,z:p.z,h:p.car?p.car.h:p.h,v:p.car?p.car.v:p.go});
   for(const f of life.heroes)if(f!=p&&!f.car){f.go=0;if(f.down>0){f.down-=dt;const q=Math.exp(-3*dt),X=f.x+(f.fx||0)*dt,Z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!W.inside(X,Z)){f.x=X;f.z=Z}}if(f.act=='down'&&!(f.down>0))f.act='stand';f.gy=f.top!=null&&supAt(f.x,f.z)>0?f.top:groundP(f.x,f.z);f.y=f.gy}
   for(const v of life.extraCars)if(!v.driver)loose(v,dt);const E=life.extraCars;for(let i=E.length-1;i>=0;i--){const v=E[i];if(v.gone||!v.own&&!v.keep&&!v.driver&&Math.hypot(v.x-bike.x,v.z-bike.z)>(E.length>24?60:240)&&!inView(v.x,v.z,bike.x,bike.z)){if(v!=p.car)E.splice(i,1)}}
-  police(dt);if(!race){for(const o of W.finds)if(!o.got&&Math.hypot(o.sx-bike.x,o.sz-bike.z)<11){o.got=true;s.cash+=250;const n=W.finds.filter(f=>f.got).length;toast(o.name+'  +$250',`Landmark ${n} of ${W.finds.length}`);ring()}}}
+  police(dt);if(!race&&!OPEN.on){for(const o of W.finds)if(!o.got&&Math.hypot(o.sx-bike.x,o.sz-bike.z)<11){o.got=true;s.cash+=250;const n=W.finds.filter(f=>f.got).length;toast(o.name+'  +$250',`Landmark ${n} of ${W.finds.length}`);ring()}}}
 const CC1=v=>v.craft?v.kind==HELI?.22:.17:.15;
 const sit=(f,v)=>{f.act='moto';f.rz=v.rz;f.rx=v.rx;f.h=v.h;f.x=v.x+Math.sin(v.h)*SEATZ;f.z=v.z+Math.cos(v.h)*SEATZ;f.y=v.y+SEATY;f.go=0};
 /* people jump clear of a moving car; anyone it does reach is knocked over, gets up and runs */
@@ -174,7 +175,7 @@ const TG=new T.Vector3,CP=new T.Vector3,CE=new T.Euler(0,0,0,'YXZ');
 function follow(dt){
   const s=street,p=me(),v=p.car,moto=v&&KINDS[v.kind].moto,sp=v?Math.abs(v.v):0;
   if(v&&s.still>1.1&&!(drag&&!drag.t)){const h=v.v<-1.5?v.h+Math.PI:sp>4?Math.atan2(v.vx,v.vz):v.h;s.yaw=turn(s.yaw,v.v<-1.5?v.h:h,Math.min(1,dt*(1.2+sp*.09)));s.pit=lerp(s.pit,moto?.13:CC1(v),Math.min(1,dt*1.5))}
-  const yaw=s.yaw+(keys.KeyC&&v?Math.PI:0),az=v?0:GUN.z,scp=GUNS[p.sel||0]?.scope,CC=v?.craft?craftCam(v):null,far0=CC?(CC[0]+sp*(v.kind==YACHT?.1:.05))*(v.kind==YACHT?Math.sqrt(s.zoom):s.zoom)*(cam.aspect<1?1.2:1):lerp((v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),scp?.8:1.75,az),up=CC?CC[1]:v?(moto?1.35:1.45):lerp(1.52,1.58,az)-(p.lowK||0)*.42-(p.sit?.38:0);
+  const yaw=s.yaw+(v&&(keys.KeyC||OPEN.back)?Math.PI:0),az=v?0:GUN.z,scp=GUNS[p.sel||0]?.scope,CC=v?.craft?craftCam(v):null,far0=CC?(CC[0]+sp*(v.kind==YACHT?.1:.05))*(v.kind==YACHT?Math.sqrt(s.zoom):s.zoom)*(cam.aspect<1?1.2:1):lerp((v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),scp?.8:1.75,az),up=CC?CC[1]:v?(moto?1.35:1.45):lerp(1.52,1.58,az)-(p.lowK||0)*.42-(p.sit?.38:0);
   const hx=v?v.x:p.x,hz=v?v.z:p.z,sx=Math.sin(yaw),cx=Math.cos(yaw),side=v||(IN.cam?camHit(hx-cx*.62,p.y+1.5,hz+sx*.62):W.hitB(hx-cx*.62,hz+sx*.62)>p.y+1)?0:lerp(.42*Math.min(1,s.zoom),cam.aspect<1?.3:.52,az);TG.set(hx-cx*side,(v?v.y:lerp(p.gy??0,p.y,.6))+up,hz+sx*side);
   /* weight: the camera drops back when the car pulls away and leans in when it brakes */
   if(v){const g=clamp((v.v-(s.pv??v.v))/Math.max(dt,.004),-24,16);s.push=lerp(s.push||0,g>0?g*.055:g*.03,Math.min(1,dt*3))}else s.push=lerp(s.push||0,0,Math.min(1,dt*4));s.pv=v?v.v:undefined;const shop=!v&&IN.cam,far=far0*(1-.22*(s.in||0))+s.push;

@@ -1,0 +1,11 @@
+/* Plays the opening of a new game from start to end and checks it (opening.js). node opening.mjs [suburb] */
+import {createServer} from 'http';import {readFileSync,existsSync,mkdirSync} from 'fs';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
+const ROOT=fileURLToPath(new URL('..',import.meta.url)),[id='surfers',file,name='A',light='day']=[process.argv[2],new URL('opening.js',import.meta.url),'opening'];mkdirSync(ROOT+'tests/pictures',{recursive:true});
+const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':f.endsWith('json')?'application/json':f.endsWith('mp4')?'video/mp4':f.endsWith('jpg')?'image/jpeg':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
+const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore-gpu-blocklist','--use-angle=d3d11']}),p=await b.newPage({viewport:{width:1280,height:720}});let n=0;
+p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&n++<6&&console.log(m.text().slice(0,700)));p.on('pageerror',e=>{if(n++<6)console.log('PAGE ERROR',e.message,e.stack.slice(0,700));if(!started)process.exit(1)});let started=false;
+await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:60000});await ready();started=true;if(id!='surfers'){await p.click(`#places button[data-id=${id}]`);await p.waitForTimeout(300);await ready()}
+await p.evaluate(()=>game.pause(true));await p.click('#go');await p.evaluate(()=>{window.run=(s,fn)=>{for(let i=0;i<s*30;i++){game.step(1/30);if(fn?.(i/30))return i/30}return s}});
+await p.exposeFunction('snap',async k=>{await p.screenshot({path:`${ROOT}tests/pictures/${name}_${k}.png`})});
+await p.evaluate(()=>{window.shot=async(k,...v)=>{if(v.length)game.shot(...v);else{game.settle(8);game.frame(.03);game.settle(3)}await snap(k)}});
+const out=await p.evaluate(`(async()=>{const g=game,s=g.street,W=g.world;${readFileSync(file,'utf8')}\n})()`).catch(e=>'STOPPED '+String(e.stack).slice(0,900));console.log(typeof out=='string'?out:JSON.stringify(out));await b.close();web.close();

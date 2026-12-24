@@ -16,7 +16,7 @@ function circle(p,ids){const s=Math.sin(p.h),c=Math.cos(p.h),in_=W.inside(p.px+c
 function beside(f,v,d=1.75){const s=Math.sin(v.h),c=Math.cos(v.h),k=W.inside(v.x+c*d,v.z-s*d)?-1:1;setAt(f,v.x+c*d*k+s*.6,v.z-s*d*k+c*.6,v.x+c*d*k*3,v.z-s*d*k*3)}
 /* camera moves */
 const CAM={
-  face:(who,o={})=>()=>{const f=who(),d=o.d||1.9,y=f.y+1.60*(f.sz||1),a=FILM.pick(f.x,f.z,f.h+(o.a??.42),d+.25,1.6,f);return k=>{const q=a+(k-.5)*.10,D=d+.25-k*.35;return[f.x+Math.sin(q)*D,y+.02,f.z+Math.cos(q)*D,f.x-Math.cos(a)*.12,y-.10,f.z+Math.sin(a)*.12,o.fov||34]}},
+  face:(who,o={})=>()=>{const f=who(),d=o.d||1.9,y=f.y+(f.act=='sit'?1.2:1.60)*(f.sz||1),a=FILM.pick(f.x,f.z,f.h+(o.a??.42),d+.25,1.6,f);return k=>{const q=a+(k-.5)*.10,D=d+.25-k*.35;return[f.x+Math.sin(q)*D,y+.02,f.z+Math.cos(q)*D,f.x-Math.cos(a)*.12,y-.10,f.z+Math.sin(a)*.12,o.fov||34]}},
   orbit:(at,o={})=>()=>{const p=at(),r=o.r||4.2,y=o.y||1.7,a=FILM.pick(p.x,p.z,(p.h||0)+(o.a??2.4),r,y);return k=>{const q=a+(k-.5)*(o.turn??.5),R=r*(1.08-k*.16),P=o.live?at():p;return[P.x+Math.sin(q)*R,y+(o.up||0)*k,P.z+Math.cos(q)*R,P.x,o.look||1.2,P.z,o.fov||42]}},
   /* flies in from the side with the fewest towers in the way */
   drone:(at,o={})=>()=>{const p=at(),r=o.r||150,y=o.y||85,L=o.look||12,go=(a,k)=>{const q=a+k*(o.turn??.35),R=r*lerp(1.25,o.end||.75,k);return[p.x+Math.sin(q)*R,lerp(y*1.2,y*(o.low||.8),k),p.z+Math.cos(q)*R]};let A=0,low=1e9;for(let n=0;n<20;n++){const a=n*.314;let c=0;for(let k=0;k<=1.4;k+=.1){const v=go(a,k);for(let t=0;t<.97;t+=.04)if(W.hitB(lerp(v[0],p.x,t),lerp(v[2],p.z,t))>lerp(v[1],L,t)-2)c+=t<.3?6:1}if(c<low){low=c;A=a}}return k=>[...go(A,k),p.x,L,p.z,o.fov||50]},
@@ -27,10 +27,10 @@ const mid=(p,h=0)=>({x:p.px??p.x,z:p.pz??p.z,h});
 /* the scenes themselves; each takes the places of its chapter */
 const SCENES={
   bag(){const H=W.spots,A=spotNear(H[2].x,H[2].z,340,720,11);let C,V;return[
-    {s:7,card:['Glitter Strip','Gold Coast, Queensland'],cam:CAM.sea(),at:()=>({x:W.shoreAt(W.home.z)-60,z:W.home.z}),say:[['Marco','The Gold Coast. Sun, surf, and a lot of people pretending to be rich.',4]]},
-    {s:3.5,card:['Kai','Surfer'],at:()=>HH(0),cam:CAM.face(()=>HH(0)),say:[['Kai','I came here for the waves. I stayed because I am broke.',3.4]]},
-    {s:3.5,card:['Jess','Driver'],at:()=>HH(1),cam:CAM.face(()=>HH(1),{a:-.42}),say:[['Jess','I drive. Fast, mostly. Do not ask about the speeding fines.',3.6]]},
-    {s:3.5,card:['Marco','Mechanic'],at:()=>HH(2),cam:CAM.face(()=>HH(2)),say:[['Marco','I fix cars. And sometimes, other people\'s problems.',3.2]]},
+
+
+
+
     {s:3,card:['Vince Harlow','The problem'],begin(){V=FILM.car({kind:0,col:'#c9962c'},A);beside(VIN(),V)},at:()=>V,cam:CAM.low(()=>V)},
     {s:3,at:()=>V,cam:CAM.face(()=>VIN(),{d:2.1}),say:[['Vince','Forty thousand dollars for the surf club? Please. That is a new set of wheels.',4.6]]},
     {s:3,card:['Chapter 1','The Bag'],begin(){C=circle(H[2],[2,1,0])},at:()=>C,cam:CAM.orbit(()=>({...C,h:H[2].h}),{r:4.4}),say:[['Marco','He took it from the kids at the surf club.',2.6]]},
@@ -116,7 +116,7 @@ let talkF=null,voxT=0;
 function mouth(){const n=voxNow;if(!n?.buffer||!ac)return 0;const d=n.buffer.getChannelData(0),i=Math.floor((n.at+ac.currentTime-voxT)*n.buffer.sampleRate),w=n.buffer.sampleRate*.035|0;let s=0;for(let k=Math.max(0,i-w);k<Math.min(d.length,i+w);k+=4)s+=d[k]*d[k];return clamp(Math.sqrt(s/(w/2))*7.5-.08,0,1.15)}
 function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():who=='Crane'?BOSS():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
 addEventListener('keydown',e=>{if(!story.film||menu.on||askF||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
-$('#skip').onclick=()=>{story.skipFilm();$('#skip').blur()};
+$('#skip').onclick=()=>{OPEN.on?OPEN.skip():story.skipFilm();$('#skip').blur()};
 
 /* ---- voices: one sound file for each person, cut into lines by VOX ---- */
 const voxBuf={};let voxNow=null,voxAsked=false;
@@ -131,13 +131,13 @@ const STATIONS=[
   {name:'Block 95',kind:'hip hop',list:['h2','block1','h3','block2']},
   {name:'Rip Rock',kind:'surf rock',list:['h4','rip1','h5','rip2']}];
 const radio={n:[0,1,2,3].includes(store('radio'))?store('radio'):0,duck:false,vol:0,el:null,on:false,state:[]},themeEl=new Audio();themeEl.loop=true;themeEl.preload='none';let themeOn=false;
-function theme(on){themeOn=on;if(on){if(!themeEl.src)themeEl.src='audio/theme.mp3';themeEl.muted=!SET.music;themeEl.currentTime=0;themeEl.volume=.0;themeEl.play().catch(()=>{})}}
+function theme(on){const was=themeOn&&!themeEl.paused;themeOn=on;if(on&&!was){if(!themeEl.src)themeEl.src='audio/theme.mp3';themeEl.muted=!SET.music;themeEl.currentTime=0;themeEl.volume=.0;themeEl.play().catch(()=>{})}}
 function playItem(){const r=radio,S=STATIONS[r.n],st=r.state[r.n]||={i:Math.random()*2|0?1:0,t:0,at:0};if(!r.el){r.el=new Audio();r.el.muted=!SET.music;r.el.onended=()=>{const q=r.state[r.n];if(q){q.i=(q.i+1)%4;q.t=0;playItem()}};r.el.onloadedmetadata=()=>{const q=r.state[r.n];if(q&&!r.cut&&q.t>1&&q.t<r.el.duration-3)r.el.currentTime=q.t}}
   const id=S.list[st.i],h=/^h/.test(id)&&VOX['radio|'+id[1]];r.cut=h?h[1]+h[2]:0;r.el.src=(h?'audio/host.mp3#t='+h[1].toFixed(2)+','+r.cut.toFixed(2):'audio/'+id+'.mp3');r.el.volume=0;r.vol=0;r.el.play().catch(()=>{})}
-function radioStep(dt){const r=radio,v=street.on&&mode=='ride'?me()?.car:null,want=!!v&&!KINDS[v.kind].moto&&r.n<STATIONS.length&&!story.film&&!street.swap&&!document.hidden;
+function radioStep(dt){const r=radio,v=street.on&&mode=='ride'?me()?.car:null,want=!!v&&!KINDS[v.kind].moto&&r.n<STATIONS.length&&!story.film&&!OPEN.on&&!street.swap&&!document.hidden;
   if(want&&!r.on){r.on=true;playItem()}else if(!want&&r.on&&(!v||r.vol<.02)){r.on=false;const q=r.state[r.n];if(q&&r.el){q.t=r.cut?0:r.el.currentTime;r.el.pause()}}
   if(r.on&&r.el){r.vol=lerp(r.vol,want?(r.duck?.10:.42):0,Math.min(1,dt*(r.duck?7:2.5)));r.el.volume=clamp(r.vol*SET.music,0,1);if(r.cut&&r.el.currentTime>=r.cut-.05&&!r.el.paused)r.el.onended()}
   if(themeEl.src){const w=themeOn?(voxNow?.18:.42)*SET.music:0;themeEl.volume=clamp(lerp(themeEl.volume,w,Math.min(1,dt*2.2)),0,1);if(!themeOn&&themeEl.volume<.02&&!themeEl.paused)themeEl.pause()}
-  const b=$('#radio'),on=!!v&&!KINDS[v.kind].moto&&!story.film&&!street.swap;if(b.on!==on||b.n!==r.n){b.on=on;b.n=r.n;b.style.display=on?'block':'none';b.textContent=r.n<STATIONS.length?`♪ ${STATIONS[r.n].name}`:'♪ Radio off'}}
+  const b=$('#radio'),on=!!v&&!KINDS[v.kind].moto&&!story.film&&!OPEN.on&&!street.swap;if(b.on!==on||b.n!==r.n){b.on=on;b.n=r.n;b.style.display=on?'block':'none';b.textContent=r.n<STATIONS.length?`♪ ${STATIONS[r.n].name}`:'♪ Radio off'}}
 function tune(){const r=radio,v=me()?.car;if(!v||KINDS[v.kind].moto||story.film)return;if(r.on){const q=r.state[r.n];if(q)q.t=r.cut?0:r.el.currentTime;r.el.pause();r.on=false}r.n=(r.n+1)%(STATIONS.length+1);store('radio',r.n);const S=STATIONS[r.n];S?toast(S.name,S.kind):toast('Radio off','');beep(520)}
 $('#radio').onclick=()=>{tune();$('#radio').blur()};

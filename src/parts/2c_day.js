@@ -26,7 +26,7 @@ function skyBake(){const q=[NU.uNt.value,NU.uWet.value,U.gd.value,SUN.x,SUN.y];i
 function setLight(n){DAY.h=HOUR[n]??9;DAY.wet=raining?1:0;skyAt(DAY.h,DAY.wet,true);light=LIGHTS[n]?n:'day';DAY.was=null;skyBake()}
 function dayLoad(){const s=store('sky');if(Number.isFinite(s?.h)){DAY.h=s.h;raining=!!s.wet;DAY.next=clamp(+s.next||120,20,400)}else{DAY.h=8.4;raining=false;DAY.next=260}DAY.wet=raining?1:0;skyAt(DAY.h,DAY.wet,true);DAY.was=null;skyBake()}
 function dayReset(){DAY.h=8.4;raining=false;DAY.wet=0;DAY.next=260;DAY.was=null;skyAt(DAY.h,0,true);skyBake();dayKeep()}
-function dayKeep(){store('sky',{h:+DAY.h.toFixed(2),wet:raining,next:Math.round(DAY.next)})}
+function dayKeep(){if(OPEN.on)return;store('sky',{h:+DAY.h.toFixed(2),wet:raining,next:Math.round(DAY.next)})}
 function dayStep(dt){
   if(SF.on){if(DAY.sf!==light){DAY.sf=light;setLight(light)}return}DAY.sf=null;      // surfing has its own choice of light
   if(mode=='intro')dt*=.25;const nt=NU.uNt.value;DAY.h=(DAY.h+dt/60*(nt>.9?1.45:DAY.h>4.6&&DAY.h<7||DAY.h>17&&DAY.h<19.6?.8:1))%24;

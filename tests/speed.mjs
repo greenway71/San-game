@@ -7,7 +7,7 @@ const EXE=[process.env.CHROME,'/usr/bin/google-chrome','C:/Program Files/Google/
 const b=await chromium.launch({executablePath:EXE,headless:false,args:['--start-maximized','--ignore-gpu-blocklist','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']});
 const c=await b.newContext({viewport:null}),p=await c.newPage();p.on('pageerror',e=>console.log('PAGE ERROR',e.message));p.on('console',m=>/error/i.test(m.type())&&console.log('console:',m.text().slice(0,300)));
 if(FAKE)await p.route(/interpreter|\/maps\//,r=>r.abort());
-let t=Date.now();await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled&&/Play/.test(document.querySelector('#go').textContent),null,{timeout:300000});
+let t=Date.now();await p.addInitScript(()=>{try{localStorage.setItem('ride-straight','1')}catch{}});await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled&&/Play/.test(document.querySelector('#go').textContent),null,{timeout:300000});
 if(PLACE){await p.click(`#places button[data-id=${PLACE}]`);await p.waitForTimeout(300);await p.waitForFunction(()=>!document.querySelector('#go').disabled,null,{timeout:200000})}
 console.log(tag,'| ready in',((Date.now()-t)/1000).toFixed(1),'s |',await p.evaluate(()=>document.querySelector('#src').textContent));
 console.log(await p.evaluate(()=>{const g=game.R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return JSON.stringify({gpu:x&&g.getParameter(x.UNMASKED_RENDERER_WEBGL),win:[innerWidth,innerHeight],dpr:devicePixelRatio,roads:game.world.roads.length})}));

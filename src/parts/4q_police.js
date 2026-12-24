@@ -49,3 +49,11 @@ function speakCop(){const b=document.createElement('b');b.textContent='Police ';
 function arrestStep(dt){const s=street,a=s.arrest;if(!a)return;const p=me(),f=a.f,was=a.t;a.t+=dt;s.still=0;s.yaw+=dt*.10;p.go=0;if(a.t>1.15){p.up=2;if(was<=1.15)clicks([[0,2400,.30],[.10,3000,.26],[.34,2400,.30],[.43,3000,.26]])}
   if(f&&!f.hide&&!(f.down>0)){const x=p.x-Math.sin(p.h)*.60,z=p.z-Math.cos(p.h)*.60,k=Math.min(1,dt*7);f.go=0;f.gun=0;f.aimK=0;f.x=lerp(f.x,x,k);f.z=lerp(f.z,z,k);f.h=turn(f.h,p.h,k);f.y=f.gy=groundP(f.x,f.z);f.grab=1}
   if(a.t>2.9){s.arrest=null;knockedOut('Busted')}}
+
+/* red and blue light from the roof bars: a glow on each lamp and colour that sweeps over the road around the car */
+const copGlowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.12,'#aaa');g.addColorStop(.4,'#2c2c2c');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})(),
+  copAdd={map:copGlowT,transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor},
+  copL=Array.from({length:5},()=>{const a=[0,1].map(()=>new T.Sprite(new T.SpriteMaterial(copAdd))),p=[0,1].map(()=>new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial(copAdd)));for(const o of[...a,...p]){o.visible=false;o.renderOrder=5;o.frustumCulled=true;scene.add(o)}return{a,p}});
+function copLights(){const C=street.on?street.cops:[],n=NU.uNt.value,t=U.t.value;copL.forEach((L,i)=>{const c=C[i],on=c&&c.siren&&!c.gone&&c.hp>0&&Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<170;for(const o of[...L.a,...L.p])o.visible=!!on;if(!on)return;const s=Math.sin(c.h),k=Math.cos(c.h),q=(t*2.6+i*.37)%1;
+  [0,1].forEach(j=>{const m=j?1:-1,f=((q+j*.5)%1),e=f<.34?(f<.12||f>.2?1:.25):.03,g=e*lerp(.5,1.5,n),col=j?[.10,.28,1]:[1,.08,.05],X=c.x+k*m*.42-s*.15,Z=c.z-s*m*.42-k*.15;L.a[j].position.set(X,(c.y||0)+1.62,Z);L.a[j].scale.setScalar(lerp(.9,2.3,n));L.a[j].material.color.setRGB(...col.map(v=>v*g*2.6));
+    L.p[j].position.set(c.x+k*m*2.2+s*1.5,(c.y||0)+.07,c.z-s*m*2.2+k*1.5);L.p[j].scale.set(15,1,15);L.p[j].material.color.setRGB(...col.map(v=>v*e*n*.55))})})}

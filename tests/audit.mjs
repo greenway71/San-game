@@ -7,7 +7,7 @@ const p=await b.newPage({viewport:{width:900,height:540}});
 p.on('console',m=>/error|warn/.test(m.type())&&!/ReadPixels|ERR_FAILED|GPU stall/.test(m.text())&&console.log(m.type(),m.text().slice(0,900)));p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,600)));
 await p.route('**/*',r=>{const u=r.request().url();if(/^(file|data|blob):/.test(u))return r.continue();const m=u.match(/three@[\d.]+\/(.*)/);if(m)return r.fulfill({path:ROOT+'tests/node_modules/three/'+m[1],contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});
  if(/interpreter/.test(u)&&live)return r.fulfill({path:ROOT+(process.argv[2]=='real'?'play/maps/surfers.json':'tests/fixture.json'),contentType:'application/json',headers:{'access-control-allow-origin':'*'}});return r.abort()});
-await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world,null,{timeout:120000});
+await p.addInitScript(()=>{try{localStorage.setItem('ride-straight','1')}catch{}});await p.goto(PAGE);await p.waitForFunction(()=>window.game?.world,null,{timeout:120000});
 await p.evaluate(()=>{game.pause(true);game.quality=1});await p.click('#go');await p.evaluate(()=>game.cycle());await p.evaluate(()=>{game.frame(.01);game.frame(6);game.frame(.01);game.frame(.01)});
 console.log(JSON.stringify(await p.evaluate(()=>{const g=game,W=g.world,L=g.life,o={frames:0,carCar:0,carParked:0,carBuilding:0,carOffRoad:0,carJump:0,carSpin:0,carSpawnNear:0,carStuckMax:0,redRun:0,folkBuilding:0,folkRoad:0,folkCar:0,folkJump:0,folkPopNear:0,tramCar:0,tramFolk:0,ghost:0};
  const roads=W.roads.filter(r=>r.k>=2&&r.L>60);{const a=[g.bike.x,g.bike.z];g.keys.KeyW=1;for(let i=0;i<180;i++){g.ride(.033);g.live(.033,g.bike.x,g.bike.z)}o.startMoved=+Math.hypot(g.bike.x-a[0],g.bike.z-a[1]).toFixed(1);

@@ -3,7 +3,7 @@ import {createServer} from 'http';import {readFileSync,existsSync,mkdirSync} fro
 const ROOT=fileURLToPath(new URL('..',import.meta.url)),id='surfers',list=(process.argv[2]||[...Array(34).keys()].join(',')).split(',').map(Number),hour=+(process.argv[3]||10),wait=+(process.argv[4]||4),shots=+(process.argv[5]||1),side=+(process.argv[6]||0),near=+(process.argv[7]||5.6);mkdirSync(ROOT+'tests/pictures',{recursive:true});
 const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':f.endsWith('json')?'application/json':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore-gpu-blocklist','--use-angle=d3d11','--mute-audio']}),p=await b.newPage({viewport:{width:1120,height:630}});let bad=0;p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&bad++<5&&console.log(m.text().slice(0,1500)));p.on('pageerror',e=>{console.log('PAGE ERROR',e.stack.slice(0,600));if(!bad++)setTimeout(()=>process.exit(1),1500)});
-await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:80000});await ready();
+await p.addInitScript(()=>{try{localStorage.setItem('ride-straight','1')}catch{}});await p.goto('http://127.0.0.1:'+web.address().port+'/');const ready=()=>p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:80000});await ready();
 await p.evaluate(()=>{game.pause(true);game.auto=false});await p.click('#go');await p.evaluate(()=>{for(let i=0;i<8;i++)game.frame(1)});
 
 

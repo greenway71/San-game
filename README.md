@@ -61,6 +61,8 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
+**The opening:** a new game starts in the middle of a police chase in a storm, then goes back nine days. It can be skipped at any point. The five second video of Marco (`play/video/storm.mp4`) was made with Kling 3 Pro in ElevenLabs from a picture of the game. If it cannot load, the picture is shown instead.
+
 **The story:** walk into the yellow light. Vince Harlow has robbed the surf club, and the three friends want the money back.
 
 | Chapter | You play | What you do |
@@ -120,7 +122,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `3a_shops2` eighteen more kinds of room and small details in all of them, `3a_signs` shop names, signs and what stands outside the door (names in `src/data/names.json`: latitude, longitude, kind, name), `4x_inside` walking into shops, buying things, clothes and flats, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `3a_shops2` eighteen more kinds of room and small details in all of them, `3a_signs` shop names, signs and what stands outside the door (names in `src/data/names.json`: latitude, longitude, kind, name), `4x_inside` walking into shops, buying things, clothes and flats, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `4y_opening` the start of a new game, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -187,6 +189,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node quality.mjs                # three quality levels and automatic speed control
     node speed.mjs                  # real speed on this computer's graphics card (opens a window)
     node real.mjs burleigh          # pictures from the real streets
+    node opening.mjs surfers       # plays the opening of a new game: driving, skipping, leaving, saving
     node race.mjs broadbeach sunrise # a robot rides the whole timed ride
     node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
     node day.mjs                    # pictures through the day, then a whole day at speed, looking for jumps in the light

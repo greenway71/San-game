@@ -2,6 +2,15 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v27 - 24 December 2026
+A new opening: press Play and you are already in a police chase.
+- A new game starts at night in a storm. Jess is at the wheel, Kai is beside her and the police are right behind. The car drives itself until you touch the controls, and nobody can lose here.
+- Then a short video of Marco on the beach, the title "Glitter Strip: King Tide", and "Nine days earlier": a sunny morning, the three friends, and breakfast at a café table, where Marco hears that the surf club's rent is gone.
+- Everything can be skipped. A saved game goes on where you left it, without the opening. "New game" plays it again.
+- Police cars now throw red and blue light on the road, in the whole game.
+- Chapter 1 starts faster, because the three friends have already been introduced.
+- Fewer keys on the screen when you start. The menu still lists all of them.
+
 ## v26 - 24 December 2026
 Every shop is open: walk in, look around, buy things and use them.
 - Every shop in Surfers Paradise, Broadbeach and Burleigh Heads now has a door you can walk through. There is no loading screen and the camera follows you in.

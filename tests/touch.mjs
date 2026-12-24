@@ -6,7 +6,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/goog
 p.on('console',m=>/error/.test(m.type())&&!/404/.test(m.text())&&console.log(m.text().slice(0,300)));p.on('pageerror',e=>console.log('PAGE ERROR',e.stack.slice(0,400)));
 const pic=n=>p.screenshot({path:`${ROOT}tests/pictures/M_${n}.png`}),v=()=>p.evaluate(()=>({v:+game.bike.v.toFixed(1),h:+game.bike.h.toFixed(2),t:+(game.race?.t??-1).toFixed(1),mode:game.mode,race:!!game.race})),say=async n=>console.log(n,JSON.stringify(await v()));
 const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type=='touchEnd'?[]:[{x,y}]});
-await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:90000});await p.waitForTimeout(800);await pic(0);
+await p.addInitScript(()=>{try{localStorage.setItem('ride-straight','1')}catch{}});await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:90000});await p.waitForTimeout(800);await pic(0);
 await p.evaluate(()=>game.startRide());await p.waitForFunction(()=>game.mode=='ride'&&game.race.hold<=0,null,{timeout:30000});await p.waitForTimeout(3500);await say('pedals by itself');await pic(1);
 await touch('touchStart',200,450);await touch('touchMove',150,450);await p.waitForTimeout(700);await say('dragged left (h goes up)');await touch('touchEnd');
 await p.tap('#stop');await p.waitForTimeout(2500);await say('stop');await p.tap('#stop');await p.waitForTimeout(2500);await say('go');await p.tap('#uturn');await p.waitForTimeout(1200);await say('turned round');await p.tap('#uturn');await p.waitForTimeout(1200);
