@@ -11,7 +11,7 @@ function gangPlaces(){const H=W.home;
       /* a barrel with a fire in it */
       const D=new M3,[bx,bz]=at4(P,2.6,2.7);put3(D,new T.CylinderGeometry(.29,.29,.86,18,1,true).translate(0,.43,0),'#5a3a2a',7,.8);for(const y of[.03,.3,.56,.85])put3(D,new T.TorusGeometry(.295,.014,6,20).rotateX(Math.PI/2).translate(0,y,0),'#3b261c',7,.7);put3(D,new T.CircleGeometry(.28,16).rotateX(-Math.PI/2).translate(0,.72,0),'#ff7a22',9);const b=craftMesh(D.geo(),mt);b.setMatrixAt(0,M4.makeTranslation(bx,ground(bx,bz),bz));b.instanceMatrix.needsUpdate=true;b.geometry.attributes.st.setY(0,.5);put(W.solid,hash(bx,bz),[bx,bz,.4]);
       W.gangs.push({...CREWS[0],P,x,z,cy:ground(x,z)+.72,fire:[bx,ground(bx,bz)+.8,bz],m:craftMesh(cg,mt),posts:[[-1.7,1.3,.4],[.7,1.0,-1.2],[1.5,2.6,-2.4],[-.7,3.0,1.6],[3.5,1.5,-.6],[-4.4,1.4,.2]]})}
-    if(W.yacht)W.gangs.push({...CREWS[1],x:0,z:0,cy:3.02,m:craftMesh(cg,mt),posts:[[1.4,-14.8,2.8],[-2.6,-22.7,3.1],[1.2,10.2,.2],[-3.75,-2,-1.5],[-1.5,18,.3]]})}
+    if(W.yacht)W.gangs.push({...CREWS[1],x:0,z:0,cy:2.77,m:craftMesh(cg,mt),posts:[[1.4,-14.8,2.8],[-2.6,-22.7,3.1],[.15,-4.9,3.14],[-3.75,-2,-1.5],[.3,1.6,3.3]]})}
   for(const c of W.gangs)crewReset(c)}
 /* back to their posts, a new cash case on the table */
 function crewReset(c){Object.assign(c,{mad:0,warn:0,said:0,done:false,taken:false,back:0,chase:null,see:0});const L=crewL(c.id);if(c.cars)for(const v of c.cars)if(v.driver!='me'){v.gone=true;v.keep=false;v.driver=null}
@@ -26,7 +26,7 @@ function gangDown(f,d){f.hp=0;f.gun=0;f.aimK=0;f.ride=null;f.loot=true;f.down=0;
 /* out of their car, on their feet again */
 function gangOutCar(c){const h=c.chase;if(!h)return;h.v.driver=h.v.driver=='gang'?null:h.v.driver;h.L.forEach((f,k)=>{if(f.hp<=0)return;let[x,z]=byDoor(h.v,k?1:-1);if(W.inside(x,z)||deep(x,z))[x,z]=byDoor(h.v,k?-1:1,.9);Object.assign(f,{x,z,h:h.v.h,hide:false,ride:null,posed:false,cool:.7+k*.4});f.y=f.gy=ground(x,z)});c.chase=null;c.again=U.t.value+7;sfx('door')}
 /* on the yacht nobody walks through walls: a few points on the deck, and always the shortest free way over them */
-const YWAY=[[0,-23],...[-1,1].flatMap(s=>[[s*3.08,-22.4],[s*3.08,-19.05],[s*3.68,-18.6],[s*3.66,-15.7],[s*1.55,-15.7],[s*1.55,-17.6],[s*3.62,-11.4],[s*3.72,-2],[s*3.62,9.3]]),[0,-13],[0,11.5],[0,18]];let yWay=null;
+const YWAY=[[0,-23],...[-1,1].flatMap(s=>[[s*3.08,-22.4],[s*3.08,-19.05],[s*3.68,-18.6],[s*3.66,-15.7],[s*1.55,-15.7],[s*1.55,-17.6],[s*3.62,-11.4],[s*3.72,-2],[s*3.62,9.3]]),[0,-13],[0,-11.7],[0,-9.6],[.3,-7.2],[.1,-4.9],[-.1,-2.6],[-.1,-.2],[.2,2.2],[0,3.5],[0,11.5],[0,18]];let yWay=null;
 function yFree(p,q){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.ceil(L/.25));let h=yachtDeck(p[0],p[1]);for(let i=0;i<=n;i++){const a=lerp(p[0],q[0],i/n),b=lerp(p[1],q[1],i/n),y=yachtDeck(a,b);if(y===null||h!==null&&Math.abs(y-h)>.6)return false;h=y;if(i>1)for(const[a0,a1,b0,b1]of YSOLID)if(a>a0-.29&&a<a1+.29&&b>b0-.29&&b<b1+.29)return false}return true}
 function onBoard(f,X,Z){const y=W.yacht,A=near2D(y,f.x,f.z),t=near2D(y,X,Z);if(!A||!t)return[X,Z];const N=YWAY.length,D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   if(!yWay){yWay=YWAY.map((p,i)=>YWAY.map((q,j)=>i==j?0:yFree(p,q)?D(p,q):1e6));for(let k=0;k<N;k++)for(let i=0;i<N;i++)for(let j=0;j<N;j++)yWay[i][j]=Math.min(yWay[i][j],yWay[i][k]+yWay[k][j])}
@@ -36,7 +36,7 @@ function gangBail(v){const c=W.gangs?.find(c=>c.chase?.v==v);if(c)gangOutCar(c)}
 const GGUN=[null,GUNS[1],GUNS[2]];
 function gangShot(f){const g=GGUN[f.arm];copShot(f,g,f.arm==2?2.6:4.6,story.on?.6:.72);if(f.arm==2){f.burst=(f.burst||0)+1;if(f.burst<4){f.cool=.09;return}f.burst=0}f.cool=(1+Math.random()*1.3)*(PHONE?1.35:1)}
 function gangStep(dt){if(!W.gangs||!life.gang)return;const s=street,p=me(),v=p.car,now=U.t.value,X=v?v.x:p.x,Z=v?v.z:p.z,sp=v?spd2(v):p.go,quiet=s.out||s.arrest||s.swap||story.film;
-  for(const c of W.gangs){if(c.id=='yacht'){const[x,z]=spotOn(W.yacht,0,-16.9);c.x=x;c.z=z}const L=crewL(c.id),d=Math.hypot(c.x-X,c.z-Z),mad=c.mad>now&&!quiet,show=d<(c.id=='yacht'?420:200),py=v?v.y:p.y;
+  for(const c of W.gangs){if(c.id=='yacht'){const[x,z]=spotOn(W.yacht,-1.1,-7.1);c.x=x;c.z=z}const L=crewL(c.id),d=Math.hypot(c.x-X,c.z-Z),mad=c.mad>now&&!quiet,show=d<(c.id=='yacht'?420:200),py=v?v.y:p.y;
     /* the cash case */
     c.m.visible=!c.taken&&d<230;if(c.m.visible){M4.makeRotationY((c.id=='yacht'?W.yacht.h:c.P.h+Math.PI/2)+.25);M4.setPosition(c.x,c.cy+(c.id=='yacht'?W.yacht.y:0),c.z);c.m.setMatrixAt(0,M4);c.m.instanceMatrix.needsUpdate=true}
     if(!c.taken&&!v&&d<1.75&&!quiet&&!(p.down>0)){c.taken=true;s.cash+=c.pay;sfx('cash');toast(c.name+'  +'+money(c.pay),c.done?'The cash case is yours':'Now run!');if(!c.done)gangMad(c.id)}

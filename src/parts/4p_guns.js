@@ -58,7 +58,7 @@ function trace(o,d,range,from,self,car){const best={t:range,k:'',o:null,head:fal
   carsNear(cx,cz,half,(v,kind)=>{if(v==car||v.gone)return;const k=KINDS[v.kind];for(const[q,r]of circles(v)){const x=v.x+Math.sin(v.h)*q-o.x,z=v.z+Math.cos(v.h)*q-o.z,m=(x*d.x+z*d.z)/hh,e=Math.hypot(d.x*m-x,d.z*m-z);if(e>r)continue;const t=m-Math.sqrt((r*r-e*e)/hh);if(t<from||t>best.t)continue;const y=o.y+d.y*t-(v.y||0);if(y<.12||y>(k.moto?1.1:TOPOF(v)))continue;Object.assign(best,{t,k:'car',o:v,kind,head:false})}});
   /* helicopters in the air: a few round shapes */
   for(const v of life.air?[life.air.H,...life.craft]:[]){if(v.kind!=HELI||v.gone||v==car||v.y<3||v.hp<=0)continue;const s=Math.sin(v.h),c=Math.cos(v.h);for(const[b,h,r]of[[.6,1.35,1.35],[-1.6,1.6,1.0],[-3.6,1.75,.55],[-6.2,1.9,.6]]){const x=v.x+s*b-o.x,y=v.y+h-o.y,z=v.z+c*b-o.z,m=(x*d.x+y*d.y+z*d.z)/(hh+d.y*d.y),e=Math.hypot(d.x*m-x,d.y*m-y,d.z*m-z);if(e>r||m<from||m>best.t)continue;Object.assign(best,{t:m-Math.sqrt(r*r-e*e),k:'car',o:v,kind:3,head:false})}}
-  for(let t=from;t<best.t;t+=.35){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<=ground(x,z)+.01){best.t=t;best.k='ground';break}if(y>120)break;if(W.hitB(x,z)>y&&!((W.near(x,z,r=>r.k>0)?.edge??9)<0)){best.t=t-.2;best.k='wall';break}}
+  for(let t=from;t<best.t;t+=.35){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<=ground(x,z)+.01){best.t=t;best.k='ground';break}if(y>120)break;{const ry=roofAt(x,z);if(ry&&(y-ry)*(y-d.y*.35-ry)<=0){best.t=t-.2;best.k='wall';break}}if(W.hitB(x,z)>y&&!((W.near(x,z,r=>r.k>0)?.edge??9)<0)){best.t=t-.2;best.k='wall';break}}
   best.x=o.x+d.x*best.t;best.y=o.y+d.y*best.t;best.z=o.z+d.z*best.t;return best}
 /* thin bright lines for bullets in the air */
 let lineM=null,lines=[];

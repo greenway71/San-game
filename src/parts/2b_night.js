@@ -1,11 +1,12 @@
 /* ===== 2b. NIGHT AND RAIN =====
    Hundreds of street lamps would be far too slow as real lights. Instead the light they throw on the ground is painted once onto a
    map of the suburb (lampMap), and every surface looks up how much lamp light reaches it. Headlights of the closest cars are added on top. */
-const NL=PHONE?3:6,NU={uNt:{value:0},uWet:{value:0},uPool:{value:null},uLb:{value:new T.Vector4(0,0,1,1)},uHp:{value:Array.from({length:NL},()=>new T.Vector4)},uHd:{value:Array.from({length:NL},()=>new T.Vector2(0,1))},uSl:{value:new T.Vector4(0,0,0,0)},uSp:{value:new T.Vector3(0,50,0)}};
-const NIGHT=`uniform float uNt,uWet;uniform sampler2D uPool;uniform vec4 uLb,uHp[${NL}];uniform vec2 uHd[${NL}];uniform vec4 uSl;uniform vec3 uSp;vec3 EMI=vec3(0.);
+const NL=PHONE?3:6,NU={uNt:{value:0},uWet:{value:0},uPool:{value:null},uLb:{value:new T.Vector4(0,0,1,1)},uHp:{value:Array.from({length:NL},()=>new T.Vector4)},uHd:{value:Array.from({length:NL},()=>new T.Vector2(0,1))},uSl:{value:new T.Vector4(0,0,0,0)},uSp:{value:new T.Vector3(0,50,0)},uYb:{value:new T.Vector4(0,0,1,0)},uYk:{value:0}};
+const NIGHT=`uniform float uNt,uWet;uniform sampler2D uPool;uniform vec4 uLb,uHp[${NL}];uniform vec2 uHd[${NL}];uniform vec4 uSl;uniform vec3 uSp;uniform vec4 uYb;uniform float uYk;vec3 EMI=vec3(0.);
   vec3 lampLight(vec3 N){vec3 L=texture2D(uPool,(vP.xz-uLb.xy)/uLb.zw).rgb;L*=L*2.3*(1.-smoothstep(6.,15.,vP.y))*(.55+.45*max(N.y,0.));
     for(int i=0;i<${NL};i++){if(uHp[i].w<=0.)continue;vec3 d=vP-uHp[i].xyz;float f=dot(d.xz,uHd[i]);if(f<.15||f>55.)continue;float s=dot(d.xz,vec2(uHd[i].y,-uHd[i].x)),w=.75+f*.30;
       float k=exp(-s*s/(w*w))*smoothstep(.1,3.2,f)/(1.+f*f*.006)*(1.-smoothstep(.1+f*.02,.5+f*.10,d.y))*(1.-smoothstep(40.,55.,f));L+=vec3(1.,.93,.80)*k*uHp[i].w*(.10+.55*max(N.y,0.)+0.30*max(-dot(N.xz,uHd[i]),0.));}
+    if(uYk>0.){vec2 d=vP.xz-uYb.xy,q=vec2(d.x*uYb.z-d.y*uYb.w,d.x*uYb.w+d.y*uYb.z);float w=smoothstep(3.02,2.90,abs(q.x))*smoothstep(-10.42,-10.30,q.y)*step(q.y,4.92),o=smoothstep(3.6,2.6,abs(q.x))*smoothstep(-14.6,-10.6,q.y)*step(q.y,-10.42)*.45;L+=vec3(1.,.80,.56)*uYk*max(w,o)*step(2.2,vP.y)*step(vP.y,4.86)*(.34+.66*max(N.y,0.)+.18*abs(N.x)+.18*abs(N.z));}
     if(uSl.w>0.){vec3 a=vP-uSp,x=normalize(uSl.xyz-uSp);float f=max(dot(a,x),.1),s=length(a-x*f)/(f*.105);L+=vec3(.88,.95,1.)*uSl.w*(1.-smoothstep(.72,1.02,s))*(.8+.2*smoothstep(.9,.0,s))*(.22+.78*max(-dot(N,x),0.));}
     return L/(1.+.28*max(L.r,max(L.g,L.b)));}
   vec2 ring(vec2 p){vec2 c=floor(p),f=fract(p)-.5;float t=fract(uT*1.5+h1(c));f-=(vec2(h1(c+7.),h1(c+13.))-.5)*.5;float l=length(f),r=t*.42;return f/max(l,.001)*sin((l-r)*55.)*smoothstep(.07,0.,abs(l-r))*(1.-t);}

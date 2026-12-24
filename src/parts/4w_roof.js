@@ -1,0 +1,23 @@
+/* ===== 4w. ON TOP: walking on roofs and on the yacht's upper deck =====
+   You get there by helicopter. me().top is the height you stand on. You stop at the edge, but a jump takes you over it, and a long fall hurts.
+   A stair house stands on every roof you land on: it takes you down to the street. */
+const yachtUp=(x,z)=>{const l=W.yacht&&near2D(W.yacht,x,z);if(!l)return 0;const a=Math.abs(l[0]),b=l[1];return a<2.35&&b>-3.5&&b<5?7.2:a<3.3&&b>-14&&b<8?5.06:0};
+const supAt=(x,z)=>W.hitB0(x,z)||yachtUp(x,z);
+/* the building under a point, when its roof is flat enough to walk on */
+function flatRoof(x,z){let b=null;for(const o of W.bgrid.get(hash(x,z))||[])if(x>=o.bb[0]&&x<=o.bb[1]&&z>=o.bb[2]&&z<=o.bb[3]&&(!b||o.h>b.h)&&W.pip(o.p,x,z))b=o;return b&&!b.house&&!b.q1&&!/\bsoul\b/i.test(b.t.name||'')?b:null}
+function roofSpot(v){if(v.y<2.8)return null;const yu=yachtUp(v.x,v.z)>0&&v.y<9;if(!yu&&!flatRoof(v.x,v.z))return null;const ok=(x,z)=>{for(const[a,b]of[[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]]){const d=supAt(x+a,z+b)-v.y;if(d>.7||d<(yu?-2.3:-.7)||yu&&W.hitB0(x+a,z+b))return false}return true};let best=null,bd=1e9;for(let r=1.7;r<6;r+=.4)for(let i=0;i<20;i++){const a=v.h+Math.PI/2+i/20*TAU,x=v.x+Math.sin(a)*r,z=v.z+Math.cos(a)*r,q=r+Math.min(i,20-i)*.06;if(q<bd&&ok(x,z)){bd=q;best=[x,z]}}return best}
+/* ---- the stair house ---- */
+let hutM=null;const HUT={on:false};
+function hutPlace(p,v){HUT.on=false;HUT.b=flatRoof(p.x,p.z);HUT.yacht=!HUT.b;if(!HUT.b)return;const y=p.top;let best=null,bq=1e9;for(let r=4;r<22;r+=1.5)for(let i=0;i<18;i++){const a=i/18*TAU,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r,d=Math.hypot(x-v.x,z-v.z);if(d<8.2)continue;const q=Math.abs(d-10)+r*.2;if(q>=bq)continue;let free=true;for(let k=0;k<12&&free;k++)for(const R of[1.2,2.3])if(Math.abs(W.hitB0(x+Math.sin(k*.524)*R,z+Math.cos(k*.524)*R)-y)>.1)free=false;if(free){bq=q;best=[x,z]}}
+  if(!best)return;const[x,z]=best,h=Math.atan2(p.x-x,p.z-z);Object.assign(HUT,{on:true,x,z,y,h});
+  if(!hutM||hutM.parent!=W.group){const M=new M3;put3(M,brick(0,1.25,-.25,2.1,2.5,2.0),'#d9d5cb',7,.85);put3(M,brick(0,2.56,-.2,2.4,.12,2.4),'#8f9498',7,.6);put3(M,brick(0,1.05,.76,1.06,2.12,.06),'#5d6468',7,.5);put3(M,brick(0,1.05,.80,.92,2.0,.04),'#2f6f8f',7,.4);put3(M,brick(.34,1.02,.85,.05,.16,.05),'#d5dade',7,.2);put3(M,brick(0,1.52,.825,.34,.46,.01),'#1a2a30',7,.06);put3(M,brick(0,2.30,.80,.60,.10,.10),'#fff0d2',9);put3(M,brick(0,2.72,-.5,.9,.24,.7),'#aeb4b7',7,.5);for(let i=0;i<4;i++)put3(M,brick(1.06,1.5+i*.12,-.4,.03,.05,.7),'#6b7276',7,.6);hutM=craftMesh(M.geo(),craftParts().plain)}
+  M4.makeRotationY(h);M4.setPosition(x,y,z);hutM.setMatrixAt(0,M4);hutM.instanceMatrix.needsUpdate=true}
+const inHut=(x,z,y)=>{if(!HUT.on||Math.abs(y-HUT.y)>2.4)return false;const l=near2D({x:HUT.x,z:HUT.z,h:HUT.h,R:3},x,z);return!!l&&Math.abs(l[0])<1.35&&l[1]>-1.55&&l[1]<1.05};
+/* standing at the door, or anywhere when there is no room for a stair house */
+const stairs=p=>p.top!=null&&!p.car&&!(p.air>0)&&!(p.down>0)&&(yachtUp(p.x,p.z)>0?!nearCraft(p):HUT.on?Math.hypot(p.x-HUT.x-Math.sin(HUT.h)*1.6,p.z-HUT.z-Math.cos(HUT.h)*1.6)<1.5:!nearCraft(p));
+function goDown(){const p=me();if(!stairs(p))return false;if(yachtUp(p.x,p.z)>0){const[x,z]=spotOn(W.yacht,0,-12.7);p.x=x;p.z=z}else{const q=safeSpot(p.x,p.z);if(!q)return false;p.x=q.x;p.z=q.z}p.top=null;p.air=p.vy=0;p.go=0;p.y=p.gy=ground(p.x,p.z);sfx('door');focus(true);return true}
+/* one step on foot up there; false when you are back on the ground */
+function roofStep(p,vx,vz,dt){let y=p.y;const free=(x,z)=>{const s=Math.hypot(vx,vz)||1,ax=x+vx/s*.32,az=z+vz/s*.32,h=supAt(ax,az);if(h>y+.6||inHut(ax,az,y))return false;if(h>=y-.6||supAt(x,z)>0&&h>0&&y-h<1.2)return true;return p.air>.12||p.fly},go=(dx,dz)=>{if(!dx&&!dz||!free(p.x+dx,p.z+dz))return false;p.x+=dx;p.z+=dz;return true};
+  if(!go(vx*dt,vz*dt)&&!(go(vx*dt,0)||go(0,vz*dt))&&p.go>1){p.go*=.6;const w=W.hitB0(p.x+vx*.2,p.z+vz*.2);if(!street.toldEdge&&w<y-2){street.toldEdge=1;toast('Careful, that is a long way down',kb('Space jumps off the edge','Jump takes you over the edge'))}}
+  const h=supAt(p.x,p.z),f=h>0&&h<=y+.6?h:ground(p.x,p.z);if(p.air>0||p.vy>0||y>f+.7){p.fly=true;p.vy=(p.vy||0)-12.5*dt;y+=p.vy*dt;if(y<=f){y=f;const v=-p.vy;p.vy=0;p.fly=false;if(v>9.5){sfx('thud');hurt((v-9.5)*20);if(!street.out){p.down=1+Math.min(1.4,v*.06);p.act='down';p.go=0}}}}else y=lerp(y,f,Math.min(1,dt*13));
+  p.air=p.fly?Math.max(.002,y-f):0;p.gy=y-p.air;p.y=y;if(h>0&&h<=y+.6)p.top=h;if(!p.fly&&!(h>0)){p.top=null;p.air=p.vy=0;if(deep(p.x,p.z)){const q=safeSpot(p.x,p.z);if(q){p.x=q.x;p.z=q.z;p.gy=p.y=ground(q.x,q.z)}toast('Washed ashore','Lucky the water was deep')}return false}return true}

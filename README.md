@@ -53,7 +53,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **Dealers:** orange dot on the map for guns and bullets, green dot for vehicles. Buy a hatch, sedan, ute, SUV, coupe or motorbike in a colour you pick, or drive one there to sell it. Guns and bought vehicles are saved.
 
-**Helicopter, boats and yacht:** white dot for the helicopter, light blue for the speedboats. In the helicopter Space goes up, Shift comes down, W A S D flies. To get out, land first, or stop the boat at a beach, a jetty or the yacht. Not during missions, and they go back to their places when you leave them far away.
+**Helicopter, boats and yacht:** white dot for the helicopter, light blue for the speedboats. In the helicopter Space goes up, Shift comes down, W A S D flies. To get out, land first (flat roofs work too, and a stair house takes you down), or stop the boat at a beach, a jetty or the yacht. The yacht's wheel is at the front of the cabin. Not during missions, and they go back to their places when you leave them far away.
 
 **The Undertow:** red dots. A gang on a street corner ($2,500 in the case) and guards on the yacht ($7,000). They warn you once.
 
@@ -164,6 +164,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node fly_thumbs.mjs             # flying with two thumbs on a phone
     node fly_speed.mjs              # how smooth flying and boating are, in a real window
     node ask.mjs surfers file.js    # runs a small file inside the game and prints what it returns
+    node roof.mjs surfers           # rooftops and the yacht cabin (then parts: roof,cabin)
     node airsea.mjs surfers         # police helicopter and boats (then parts: heli,hide,down,air,sea,board)
     node cover.mjs surfers          # taking cover, first aid and armour (then parts: you,them,kits)
     node guns.mjs surfers           # shooting, police on foot, arrests and dealers (then parts: hold,shoot,bust,fight,deal)

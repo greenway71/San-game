@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v23 - 24 December 2026
+Inside the yacht, up on the roofs, and finer detail.
+- The yacht has a cabin you can walk into: lounge, bar, dining table, bookshelf, and the wheel at the front with the sea behind the windows. It is lit at night. The cash case lies on the low table, and two guards wait inside.
+- Land the helicopter on a flat roof and get out. A stair house takes you down to the street. You stop at the edge, but a jump takes you over it, and a long fall knocks you out. Police on the street cannot arrest you up there. The yacht's upper deck works the same way.
+- You can no longer fly through the machine rooms on top of the towers.
+- Cars have clear door lines, handles, a chrome line under the windows, wheel arches, bumpers, exhausts, fog lamps, wipers and readable number plates.
+- The helicopter has rivets, grilles, steps and wipers. The yacht has rails, cleats, a life ring, seats upstairs and a name: Low Tide.
+
 ## v22 - 24 December 2026
 Police in the air and at sea.
 - From three stars a police helicopter comes. It circles above you with a searchlight that really lights up the street at night, and tells the others where you are. From four stars, or when you fly yourself, it shoots.
