@@ -30,8 +30,8 @@ function passing(x,z,q){if(!fxB.idle)return;const h=cam.rotation.y,rx=Math.cos(h
     const v=p.car,e=far(v),sp=v.v!==undefined&&v.r?Math.abs(v.v):Math.hypot(v.vx||0,v.vz||0),dx=(v.x-x)/(e||1),dz=(v.z-z)/(e||1),to=-(Math.sin(v.h)*dx+Math.cos(v.h)*dz)*sp;lvl(p,q*(.20+Math.min(.35,sp*.028))/(1+Math.pow(e/7,1.7)),.12);glide(p.s.playbackRate,(.95+sp*.055)*(1+clamp(to,-30,30)*.006),.12);if(p.p)glide(p.p.pan,clamp(dx*rx+dz*rz,-1,1)*.75,.12)}}
 /* the car or motorbike you drive, tyres and sirens; returns false while the recordings are still loading */
 function carSound(){
-  if(!fxB.idle||!fxB.rev||!fxB.moto||!fxB.skid||!fxB.siren)return false;const p=me(),v=street.on&&mode=='ride'?p?.car:null,I=bedOf('idle','mine'),V=bedOf('rev'),M=bedOf('moto'),S=bedOf('skid'),N=bedOf('siren');for(const g of[eng.g,eng.kg,eng.sg])glide(g.gain,0,.1);
-  if(v&&v.hp>0){const m=KINDS[v.kind].moto,a=Math.abs(v.v),G=[0,9,17,26,36,99],g=clamp(G.findIndex(x=>a<x)-1,0,4),lo=G[g],hi=g==4?48:G[g+1],r=clamp(g?.38+.62*(a-lo)/(hi-lo):a/hi,0,1),gas=(press('KeyW')||press('ArrowUp')||stick.gas)?1:0,w=clamp((r-.12)/.4,0,1);
+  if(!fxB.idle||!fxB.rev||!fxB.moto||!fxB.skid||!fxB.siren)return false;const p=me(),v=street.on&&mode=='ride'?p?.car:null,I=bedOf('idle','mine'),V=bedOf('rev'),M=bedOf('moto'),S=bedOf('skid'),N=bedOf('siren');for(const g of[eng.g,eng.kg,eng.sg])glide(g.gain,0,.1);craftSound(I,V,M,S,street.on&&mode=='ride'?1:0);
+  if(v?.craft);else if(v&&v.hp>0){const m=KINDS[v.kind].moto,a=Math.abs(v.v),G=[0,9,17,26,36,99],g=clamp(G.findIndex(x=>a<x)-1,0,4),lo=G[g],hi=g==4?48:G[g+1],r=clamp(g?.38+.62*(a-lo)/(hi-lo):a/hi,0,1),gas=(press('KeyW')||press('ArrowUp')||stick.gas)?1:0,w=clamp((r-.12)/.4,0,1);
     lvl(I,m?0:(.34+gas*.10)*(1-w*.85),.09);glide(I.s.playbackRate,.95+r*1.1,.09);lvl(V,m?0:w*(.15+gas*.26),.09);glide(V.s.playbackRate,.50+r*.62,.09);lvl(M,m?.12+r*.10+gas*.20:0,.09);glide(M.s.playbackRate,.36+r*.80,.09);
     const sl=v.slip>2.6&&a>5&&!W.sand(v.x,v.z)?Math.min(.42,v.slip*.055)*(raining?.35:1):0;lvl(S,sl,.07);glide(S.s.playbackRate,.88+Math.min(.25,a*.008),.1)}
   else for(const o of[I,V,M,S])lvl(o,0,.08);

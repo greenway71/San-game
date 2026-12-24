@@ -1,7 +1,7 @@
 # Glitter Strip
 
 A 3D open-world browser game on the real streets of the Gold Coast, seen from behind your character.
-Three friends to switch between, a story in five chapters, a surfing mission, five kinds of side job, cars and motorbikes to take, guns, dealers, and police who get out and arrest you.
+Three friends to switch between, a story in five chapters, a surfing mission, five kinds of side job, cars and motorbikes to take, guns, dealers, police who get out and arrest you, a helicopter, speedboats, a yacht, and a gang.
 All names, brands and people are invented. All code and art here is our own or free to use (see Credits).
 
 ## Play
@@ -46,6 +46,10 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 **Guns:** five invented ones. Gull (pistol), Rip (machine pistol), Dumper (shotgun), Headland (rifle) and Lookout (long rifle with a scope). Everyone starts with the Gull. It and the Rip also work from a car. People who are hit fall down and get up later. There is no blood.
 
 **Dealers:** orange dot on the map for guns and bullets, green dot for vehicles. Buy a hatch, sedan, ute, SUV, coupe or motorbike in a colour you pick, or drive one there to sell it. Guns and bought vehicles are saved.
+
+**Helicopter, boats and yacht:** white dot for the helicopter, light blue for the speedboats. In the helicopter Space goes up, Shift comes down, W A S D flies. To get out, land first, or stop the boat at a beach, a jetty or the yacht. Not during missions, and they go back to their places when you leave them far away.
+
+**The Undertow:** red dots. A gang on a street corner ($2,500 in the case) and guards on the yacht ($7,000). They warn you once.
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
@@ -105,7 +109,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -150,6 +154,10 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node hunt.mjs burleigh 12       # wanders on foot and by car looking for glitches, takes 12 pictures
     node look.mjs name "return [[x,y,z, tx,ty,tz]]"  # a picture from anywhere
     node drive.mjs                  # real speed of the street game (opens a window)
+    node craft.mjs surfers          # helicopter, boats, yacht and gang (then parts: fly,crash,boat,yacht,den,chase,rules)
+    node fly_thumbs.mjs             # flying with two thumbs on a phone
+    node fly_speed.mjs              # how smooth flying and boating are, in a real window
+    node ask.mjs surfers file.js    # runs a small file inside the game and prints what it returns
     node guns.mjs surfers           # shooting, police on foot, arrests and dealers (then parts: hold,shoot,bust,fight,deal)
     node guns_mouse.mjs             # guns and the shop with a real mouse and keyboard
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone

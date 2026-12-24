@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v20 - 24 December 2026
+Helicopter, speedboats, a yacht, and a gang.
+- A helicopter waits on a round landing pad near the start. Space up, Shift down, W A S D to fly. It hovers by itself and lands on open ground, sand, roofs, water and the yacht. It breaks if you hit towers. Phones get Up and Down buttons.
+- A speedboat lies on the beach and a second one is tied to a small jetty on the river. They bounce over the waves, lean in turns, and leave foam and spray.
+- A 45 metre yacht lies off the beach. You can walk its decks, land on it, and drive it once the guards are gone.
+- The Undertow, an invented gang: six on a street corner and five on the yacht. They warn you first, then shoot, chase on foot, and two follow in a car. Beat them for their cash case. They come back after about five minutes.
+- New dots on the map, and rows in the menu under Missions that set a route. The police cannot arrest you in the air or out at sea.
+
 ## v19 - 24 December 2026
 Police on foot, guns, and dealers.
 - Police officers get out of their cars, run to you and arrest you: hands up, then handcuffs. They also pull you out of a car. Drive off and they get back in.
