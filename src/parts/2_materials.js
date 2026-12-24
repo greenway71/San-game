@@ -62,7 +62,7 @@ function bumps(d,s,n){const o=new Uint8Array(d.length),H=(l,x,y)=>{const i=(l*s*
 async function loadTextures(){
   await loadPeople();
   const[g,b,f,sk,tr,w,le,pl,p2,_]=await Promise.all(['ground.jpg','bays.jpg','fronts.jpg','sky.jpg','tram.jpg','water.jpg','leaves.webp','plants.webp','plants2.webp',].map(img));
-  const gd=slice(g,512,1,9);TEX.ground=arr(gd,512,9,true);TEX.groundN=arr(bumps(gd,512,9),512,9);TEX.bays=arr(slice(b,256,8,14),256,112,true);TEX.fronts=arr(slice(f,512,4,5),512,20,true);
+  const gd=slice(g,512,1,9);TEX.ground=arr(gd,512,9,true);TEX.groundN=arr(bumps(gd,512,9),512,9);TEX.bays=arr(slice(b,256,8,14),256,112,true);{const n=PHONE?20:4+SHOPS.length,d=new Uint8Array(512*512*4*n);d.set(slice(f,512,4,5));TEX.fronts=arr(d,512,n,true)}
   const t2=(i,srgb=true)=>{const t=new T.Texture(i);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.needsUpdate=true;return t};
   TEX.sky=t2(sk);TEX.sky.wrapS=T.MirroredRepeatWrapping;TEX.sky.generateMipmaps=false;TEX.sky.minFilter=T.LinearFilter;
   TEX.water=t2(w,false);TEX.water.wrapS=TEX.water.wrapT=T.RepeatWrapping;
@@ -139,12 +139,12 @@ function makeMaterials(){
       vec3 sc=mix(deep,vec3(.93,.96,.97),clamp(foam,0.,1.));
       A=mix(A,sc,wet);R0=mix(R0,mix(.09,.8,foam),wet);n.x+=cos(ph)*zone*.7;WN=normalize(mix(WN,vec3(n.x*.42,1.,n.y*.42),wet));}
     diffuseColor=vec4(A,1.);`});
-  MAT.build=patch(std({}),{uniforms:{uB:{value:TEX.bays},uF:{value:TEX.fronts},uH:{value:HOLES()},uSr:{value:new T.Vector2(SHOPR[0],SHOPR[1])}},pars:'uniform mediump sampler2DArray uB,uF;uniform vec4 uH[16];uniform vec2 uSr;',color:`
+  MAT.build=patch(std({}),{uniforms:{uB:{value:TEX.bays},uF:{value:TEX.fronts},uH:{value:HOLES()},uLk:{value:SHOPS.map((s,i)=>i<16?i:PHONE?s.like:i+4)},uSr:{value:new T.Vector2(SHOPR[0],SHOPR[1])}},pars:`uniform mediump sampler2DArray uB,uF;uniform vec4 uH[${SHOPS.length}];uniform float uLk[${SHOPS.length}];uniform vec2 uSr;`,color:`
     float code=floor(vI.z+.002),hs=floor(fract(vI.z+.002)*97.+.3)/97.;
     if(code<8.||code>10.5){vec2 q=vI.xy,id=floor(q),f=fract(q),dx=dFdx(q),dy=dFdy(q);f.y=1.-f.y;dx.y=-dx.y;dy.y=-dy.y;vec3 c;
       if(code<2.5||code>10.5){float l=(code<2.5?code:code-8.)*16.+floor(h1(id+hs*57.)*16.);bool mir=h1(id+hs*91.+4.)>.5&&code!=2.&&code!=13.;if(mir){f.x=1.-f.x;dx.x=-dx.x;dy.x=-dy.x;}c=textureGrad(uB,vec3(clamp(f,.006,.994),l),dx*.6,dy*.6).rgb;}
-      else{float l=code<3.5?mod(id.x*5.+floor(hs*16.),16.):code+12.;
-        if(code<3.5&&id.y>1.5){vec4 H=uH[int(l+.5)];float v=1.-f.y;if(f.x>H.x&&f.x<H.z&&v<H.y){float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));if(uCam.y<60.&&dn>=smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz)))discard;}}   // the window is open: a real room stands behind it
+      else{int sk=int(id.x+.5);float l=code<3.5?uLk[sk]:code+12.;
+        if(code<3.5&&id.y>1.5){vec4 H=uH[sk];float v=1.-f.y;if(f.x>H.x&&f.x<H.z&&v<H.y){float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));if(uCam.y<60.&&dn>=smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz)))discard;}}   // the window is open: a real room stands behind it
         c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx*.6,dy*.6).rgb;}
       float g=lum(c),fa=clamp(max(length(dx),length(dy))*1.5,0.,1.);
       float gl=smoothstep(.36,.12,g)*step(c.r,c.b*1.25);if(code==2.)gl=max(gl,step(.05,f.x)*step(f.x,.96)*step(.05,f.y)*step(f.y,.8));

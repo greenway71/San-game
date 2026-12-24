@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v25 - 24 December 2026
+Real shops of the Gold Coast, with a twist.
+- About a thousand real cafes, bars, restaurants and shops now have a twin at the same spot in Surfers Paradise, Broadbeach and Burleigh Heads: the same kind of shop, with a joke for a name.
+- Every shop has its own sign, with its own colours, letters and logo. Some are painted, some are timber, some light up or glow at night. About half also have a small sign hanging over the footpath.
+- Eighteen new kinds of shop, each with its own room, staff and customers: barber, tattoo studio, bottle shop, burger bar, kebab shop, sushi bar, bakery, real estate office, grocer, phone shop, arcade bar, gym, laundromat, clinic, restaurant, hotel lobby, garage and florist.
+- More to see in the old shops: lit OPEN signs, menus, pictures, door mats, sauce bottles, tip jars, hanging sale cards.
+- Things outside the doors: menu boards, pot plants, clothes racks, surfboards, fruit crates, flower buckets, ice boxes, tyres and barber poles. Cars knock them over.
+
 ## v24 - 24 December 2026
 Three new story chapters against the Undertow gang. They follow chapter 5.
 - Chapter 6, Deep Water: Kai chases a courier's black speedboat along the beach. Ram it or shoot at it, then bring the bag ashore.

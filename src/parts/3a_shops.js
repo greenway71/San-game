@@ -24,7 +24,7 @@ const SHOPS=[
  {n:'tours',kind:'store',hole:[.04,.32,.97],D:3.9,wall:'#efe9dc',floor:'#c2a67c',trim:'#17191c',riser:'#9b7a50',door:0,back:[.10,.345,.91,.66,1.05,2.9],lamp:'#ffedd0',wear:'polo-blue'}];
 const HOLES=()=>SHOPS.map(s=>new T.Vector4(s.hole[0],1-s.hole[1],s.hole[2],0));
 /* what stands where people can be: filled in by shopRoom. staff work at these places, guests sit or browse there */
-const PLAN=SHOPS.map(()=>({staff:[],seats:[],spots:[],door:null,front:null}));
+const PLAN=[];                                                                  // one for each kind, made at the end of 3a_shops2
 const PACKS=['#e8eef2','#3c7fc0','#d9413a','#f0c23a','#4aa36a','#ffffff','#8a5fb0','#f08a3a','#2c4f86','#e9a6b8'],CLOTH=['#f2efe6','#2f6f8f','#d9693f','#e2bd4b','#48896b','#26394f','#c94f63','#9fc3cf','#8a6f52','#f3cfc0'];
 
 function shopRoom(t){
@@ -34,10 +34,10 @@ function shopRoom(t){
     lampAt=[],glow=(g,c)=>M.add(g,c,20.5),W2=C('#ffffff');
   /* a wall made of small squares, so the light on it can fall off softly */
   const plane=(o,u,v,N,c,nx,ny,z=.85,crop)=>{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const q=(a,b)=>[o[0]+u[0]*a+v[0]*b,o[1]+u[1]*a+v[1]*b,o[2]+u[2]*a+v[2]*b],s=[[i/nx,j/ny],[(i+1)/nx,j/ny],[(i+1)/nx,(j+1)/ny],[i/nx,(j+1)/ny]];
-    M.quad(s.map(a=>q(...a)),N,crop?W2:C(c),s.map(([a,b])=>crop?[lerp(crop[0],crop[2],a),lerp(crop[3],crop[1],b),2.5+t]:[0,0,z]))}};
+    M.quad(s.map(a=>q(...a)),N,crop?W2:C(c),s.map(([a,b])=>crop?[lerp(crop[0],crop[2],a),lerp(crop[3],crop[1],b),2.5+(S.src??t)]:[0,0,z]))}};
   plane([L,FL,0],[Q-L,0,0],[0,0,B],[0,1,0],S.floor,6,5,.45);plane([L,H,B],[Q-L,0,0],[0,0,-B],[0,-1,0],'#efece4',5,4);
   plane([L,FL,B],[Q-L,0,0],[0,H-FL,0],[0,0,1],S.wall,6,4);plane([L,FL,0],[0,0,B],[0,H-FL,0],[1,0,0],S.wall,5,4);plane([Q,FL,B],[0,0,-B],[0,H-FL,0],[-1,0,0],S.wall,5,4);
-  {const b=S.back,asp=(b[2]-b[0])/(b[3]-b[1]),h=b[5]-b[4],w=Math.min(Q-L-.3,h*asp*1.15),cx=SW/2+(S.kind=='store'&&w<2.6?-.5:0);plane([cx-w/2,b[4],B+.03],[w,0,0],[0,h,0],[0,0,1],'',6,3,0,b);if(w<3.9)for(const s of[-1,1])box(cx+s*(w/2+.03),b[4]-.03,B+.05,.05,h+.06,.07,S.trim)}
+  if(S.back){const b=S.back,asp=(b[2]-b[0])/(b[3]-b[1]),h=b[5]-b[4],w=Math.min(Q-L-.3,h*asp*1.15),cx=SW/2+(S.kind=='store'&&w<2.6?-.5:0);plane([cx-w/2,b[4],B+.03],[w,0,0],[0,h,0],[0,0,1],'',6,3,0,b);if(w<3.9)for(const s of[-1,1])box(cx+s*(w/2+.03),b[4]-.03,B+.05,.05,h+.06,.07,S.trim)}
   box(SW/2,FL,B+.03,Q-L,.10,.05,S.trim);                                             // skirting board
   /* ---- pieces of furniture ---- */
   const pack=(x,y,z,w,h,d,c)=>{const k=C(c),a=x-w/2,b=x+w/2,f=z+d/2,g=z-d/2,s=1.4;M.quad([[a,y,f],[b,y,f],[b,y+h,f],[a,y+h,f]],[0,0,1],k,[[0,0,s],[1,0,s],[1,1,s],[0,1,s]]);for(const[P,N]of[[[[a,y+h,f],[b,y+h,f],[b,y+h,g],[a,y+h,g]],[0,1,0]],[[[a,y,g],[a,y,f],[a,y+h,f],[a,y+h,g]],[-1,0,0]],[[[b,y,f],[b,y,g],[b,y+h,g],[b,y+h,f]],[1,0,0]]])M.quad(P,N,k,[[0,0,.45],[0,0,.45],[0,0,.45],[0,0,.45]])};
@@ -90,7 +90,7 @@ function shopRoom(t){
     const tx=x1-.42;P.till={x:tx,z:P.staffZ,h:0};P.order={x:tx-.1,z:.82,h:Math.PI};
     P.staff.push([{x:tx,z:-1.14,h:0,j:'till'},{x:x0+w*.52,z:-1.14,h:0,j:S.stock=='bottle'?'shake':'wipe'},{x:x0+w*.30,z:-1.14,h:0,j:'serve'},{x:tx-.7,z:bz+.62,h:Math.PI,j:S.stock=='bottle'?'reach':'make'}]);
     P.staff.push([{x:S.n=='cafe'?1.7:1.15,z:bz+.62,h:Math.PI,j:S.n=='noodle'||S.n=='fish'?'pan':'make'},{x:2.35,z:bz+.62,h:Math.PI,j:S.n=='pizza'||S.n=='noodle'||S.n=='fish'?'chop':'make'},{x:x0+w*.2,z:-1.14,h:0,j:S.n=='pizza'?'knead':'make'}])}
-  else if(S.kind=='store'){const left=S.door!=0,right=S.door!=2,kind={chemist:'med',quickstop:'bag',surf:'shirt',gifts:'pack',clothes:'shirt',shades:'shades',opal:'shades',tours:'pack'}[S.n],rows=kind=='shades'?6:5;
+  else if(S.kind=='store'){const left=S.door!=0,right=S.door!=2,kind={chemist:'med',quickstop:'bag',surf:'shirt',gifts:'pack',clothes:'shirt',shades:'shades',opal:'shades',tours:'pack'}[S.n]||S.stk,rows=kind=='shades'?6:5;
     /* the counter stands at the back, on the side away from the door */
     const cx=S.door==2?1.45:3.25,c0=cx-.95,c1=cx+.95,kz=B+1.28;box(cx,FL,kz,1.9,.92,.52,S.n=='chemist'?'#2b6fb0':S.n=='quickstop'?'#d0342c':S.n=='opal'||S.n=='shades'?'#f3efe8':'#a37b50',.5);box(cx,FL+.92,kz,1.98,.04,.60,S.n=='chemist'?'#ffffff':'#d8c3a0',.3);till(cx+.55,kz,FL+.96);
     stock(cx-.35,FL+.96,kz+.12,.8,.2,S.n=='tours'?'pack':kind=='shirt'?'pack':kind,5);
@@ -110,10 +110,18 @@ function shopRoom(t){
     for(const[x,z]of[[1.25,-1.15],[3.55,-1.25]]){table(x,z,.40);for(const s of[-1,1]){chair(x+s*.62,z,-s*Math.PI/2);P.seats.push({x:x+s*.60,y:0,z,h:-s*Math.PI/2,eat:s>0?'drink':'eat'})}cyl(x-.13,FL+.74,z+.1,.035,.028,.14,'#d9a23a',.1,8);cyl(x+.15,FL+.74,z-.08,.13,.10,.02,'#f1eee6',.4,14);ball(x+.15,FL+.78,z-.08,.07,.03,.06,'#c98a45',.7)}
     tv(3.95,2.3,B+.12);for(const[x,z]of[[1.25,-1.15],[3.55,-1.25],[2.4,B+1.2]])pend(x,z,'#22201e',2.2);P.till={x:3.2,z:B+.62,h:0};P.order={x:2.9,z:kz+.72,h:Math.PI};
     P.staff.push([{x:1.7,z:B+.62,h:0,j:'serve'},{x:3.2,z:B+.62,h:0,j:'till'},{x:3.0,z:B+.62,h:Math.PI,j:'reach'},{x:2.4,z:B+.62,h:0,j:'wipe'}]);P.staff.push([{x:2.35,z:-2.25,h:Math.PI,j:'talk',tray:1},{x:1.75,z:-1.75,h:-.65,j:'serve',tray:1},{x:2.35,z:-2.25,h:Math.PI,j:'talk',tray:1},{x:2.95,z:-1.85,h:.65,j:'serve',tray:1}])}
-  else{const c=x=>{box(x,FL,-1.75,.62,.42,.62,'#efe8dc',.8);box(x,FL+.42,-2.04,.62,.52,.12,'#efe8dc',.8);for(const s of[-1,1])box(x+s*.33,FL,-1.75,.08,.60,.62,'#e2d8c6',.8)};for(const x of[1.1,3.6]){c(x);P.seats.push({x,y:.0,z:-1.75,h:0,eat:'rest'})}box(3.05,FL,-1.5,.36,.62,.36,'#b58d5e');for(let i=0;i<5;i++)cyl(2.94+i*.055,FL+.62,-1.5,.018,.02,.09,['#c93a5a','#f0a0b0','#7a3a6a','#e9d9c8','#4a8aa0'][i],.15,8);box(3.3,FL,B+.75,1.6,.95,.5,'#d9c4a2',.5);box(3.3,FL+.95,B+.75,1.68,.04,.58,'#f3efe6',.3);till(3.7,B+.75,FL+.99);plant(.45,-.55,1.0);plant(4.3,-.5,.8);plant(2.35,B+.4,1.1);for(const x of[.95,2.35,3.75])for(const z of[-.9,-2.7])spotL(x,z);
+  else if(S.kind=='spa'){const c=x=>{box(x,FL,-1.75,.62,.42,.62,'#efe8dc',.8);box(x,FL+.42,-2.04,.62,.52,.12,'#efe8dc',.8);for(const s of[-1,1])box(x+s*.33,FL,-1.75,.08,.60,.62,'#e2d8c6',.8)};for(const x of[1.1,3.6]){c(x);P.seats.push({x,y:.0,z:-1.75,h:0,eat:'rest'})}box(3.05,FL,-1.5,.36,.62,.36,'#b58d5e');for(let i=0;i<5;i++)cyl(2.94+i*.055,FL+.62,-1.5,.018,.02,.09,['#c93a5a','#f0a0b0','#7a3a6a','#e9d9c8','#4a8aa0'][i],.15,8);box(3.3,FL,B+.75,1.6,.95,.5,'#d9c4a2',.5);box(3.3,FL+.95,B+.75,1.68,.04,.58,'#f3efe6',.3);till(3.7,B+.75,FL+.99);plant(.45,-.55,1.0);plant(4.3,-.5,.8);plant(2.35,B+.4,1.1);for(const x of[.95,2.35,3.75])for(const z of[-.9,-2.7])spotL(x,z);
     P.till={x:3.6,z:B+.32,h:0};P.order={x:3.1,z:B+1.5,h:Math.PI};P.staff.push([{x:1.1,z:-2.38,h:0,j:'rub'}]);P.staff.push([{x:3.6,z:-1.02,h:Math.PI,j:'nails'}])}
+  /* tools for the rooms in 3a_shops2: a picture on a wall, a flat shiny pane, a screen, a lit menu board, a neon tube */
+  const face=(x,y,z,w,h,c,r,N=[0,0,1])=>M.quad([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],N,C(c),[[0,0,r],[0,0,r],[0,0,r],[0,0,r]]),
+    poster=(x,y,z,w,h,a,c,c2)=>{const m=M.p.length;box(0,y,0,w+.05,h+.05,.03,'#1d1b1a',.5);face(0,y+.025,.017,w,h,c,.6);face(0,y+.025+h*.42,.019,w*.62,h*.40,c2,.6);face(0,y+.025+h*.22,.019,w*.74,h*.07,c2,.6);face(0,y+.025+h*.10,.019,w*.5,h*.05,c2,.6);spin(m,a,x,z)},
+    scr=(x,y,z,w,h)=>M.quad([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],[0,0,1],W2,[[0,0,22.5],[1,0,22.5],[1,1,22.5],[0,1,22.5]]),
+    menu=(x,y,z,w,h,c)=>{box(x,y,z,w,h,.04,'#17181a',.4);face(x,y+.03,z+.022,w-.06,h-.06,c,.5);face(x,y+h-.15,z+.024,w*.5,.05,'#ffffff',.5);const n=Math.floor((h-.24)/.075);for(let i=0;i<n;i++){const q=R0(x*7+i*3+y);face(x-w*.10-(1-q)*w*.08,y+.06+i*.075,z+.024,w*(.36+.18*q),.022,'#efe9d9',.6);face(x+w*.36,y+.06+i*.075,z+.024,w*.10,.022,'#ffd98a',.6)}},
+    neonBar=(x,y,z,w,c)=>glow(new T.BoxGeometry(w,.03,.03).translate(x,y,z),c);
+  const kit={S,M,G,P,B,D,H,W2,R0,x0,x1,w,CH,top,lampAt,box,cyl,ball,glow,stock,shelf,rail,seat,chair,table,till,pend,spotL,plant,tv,tiles,spin,face,poster,pane2:face,scr,menu,neonBar};
+  S.fit?.(kit);shopTrim(kit);
   /* bake the lamp light, and darker corners, into the colours */
-  const lc=C(S.lamp),dark=/^(bar|pub|noodle)$/.test(S.n),amb=dark?.17:.27,pw=dark?1.15:.72;for(let i=0;i<M.p.length;i+=3){if(M.a[i+2]>=20)continue;const x=M.p[i],y=M.p[i+1],z=M.p[i+2],n=[M.n[i],M.n[i+1],M.n[i+2]];let l=0;for(const[a,b,c,p]of lampAt){const X=a-x,Y=b-y,Z=c-z,d2=X*X+Y*Y+Z*Z+.05,d=Math.sqrt(d2);l+=p*Math.max(.12,(X*n[0]+Y*n[1]+Z*n[2])/d)/(.55+d2)}
+  const lc=C(S.lamp),dark=/^(bar|pub|noodle|tattoo|arcade)$/.test(S.n),amb=dark?.17:.27,pw=dark?1.15:.72;for(let i=0;i<M.p.length;i+=3){if(M.a[i+2]>=20)continue;const x=M.p[i],y=M.p[i+1],z=M.p[i+2],n=[M.n[i],M.n[i+1],M.n[i+2]];let l=0;for(const[a,b,c,p]of lampAt){const X=a-x,Y=b-y,Z=c-z,d2=X*X+Y*Y+Z*Z+.05,d=Math.sqrt(d2);l+=p*Math.max(.12,(X*n[0]+Y*n[1]+Z*n[2])/d)/(.55+d2)}
     const ed=Math.min(x-L,Q-x,z-B,y-FL+.1),ao=.48+.52*Math.pow(clamp(ed/.8,0,1),.7),sky=z>-1?.35*(1+z)*(1-amb):0;for(let k=0;k<3;k++){const q=[lc.r,lc.g,lc.b][k];M.c[i+k]*=((amb+l*pw)*ao*q+(z>-.03?.35:0)+sky)}}
   const g=M.geo(),gg=G.p.length?G.geo():null;g.computeBoundingSphere();return{g,gg}}
 
@@ -123,17 +131,17 @@ function shopFits(p,U,L){for(const D of[1,.86,.74]){const d=SHOPS[U.t].D*D,q=(u,
     const me=[q(.02,.1),q(.98,.1),q(.98,d),q(.02,d)];for(const o of L)if(Math.abs(o.x-U.x)+Math.abs(o.z-U.z)<16&&meet(me,o.box)){ok=false;break}if(ok){U.D=D;U.box=me;return true}}return false}
 function meet(A,B){for(const P of[A,B])for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],nx=b[1]-a[1],nz=a[0]-b[0],f=Q=>{let l=1e9,h=-1e9;for(const p of Q){const v=p[0]*nx+p[1]*nz;l=Math.min(l,v);h=Math.max(h,v)}return[l,h]},[a0,a1]=f(A),[b0,b1]=f(B);if(a1<=b0+.02||b1<=a0+.02)return false}return true}
 /* called for every shop wall while the city is built */
-function shopWall(M,wall,p,a,d,l,N,n,o,hs,k,top,L){const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l,w=l/n;for(let i=0;i<n;i++){const t=(((o+i)*5+Math.floor(k/97*16))%16+16)%16,A=[a[0]+ux*w*i,a[1]+uz*w*i],Z=[a[0]+ux*w*(i+1),a[1]+uz*w*(i+1)],U={id:L.length,t,x:(A[0]+Z[0])/2,z:(A[1]+Z[1])/2,ux,uz,nx:N[0],nz:N[2],w,sx:w/SW,sy:top/SH,D:1,h:Math.atan2(N[0],N[2])};
-    const ok=w>3.1&&w<6.6&&top>4.15&&shopFits(p,U,L.slice(-40).concat());if(ok)L.push(U);const v=ok?2:0;wall(M,A,Z,0,top,N,WHITE,[[o+i+.0005,v,3+hs],[o+i+.9995,v,3+hs],[o+i+.9995,v+.9995,3+hs],[o+i+.0005,v+.9995,3+hs]])}}
+function shopWall(M,wall,p,a,d,l,N,n,o,hs,k,top,L){const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l,w=l/n;for(let i=0;i<n;i++){const A=[a[0]+ux*w*i,a[1]+uz*w*i],Z=[a[0]+ux*w*(i+1),a[1]+uz*w*(i+1)],U={id:-1,t:undefined,x:(A[0]+Z[0])/2,z:(A[1]+Z[1])/2,ux,uz,nx:N[0],nz:N[2],w,sx:w/SW,sy:top/SH,D:1,h:Math.atan2(N[0],N[2])};
+    L.push({U,M,o:M.p.length/3,p,ok:w>3.1&&w<6.6&&top>4.15});wall(M,A,Z,0,top,N,WHITE,[[0,0,3+hs],[0,0,3+hs],[0,0,3+hs],[0,0,3+hs]])}}   // which shop it is comes later, from nameShops
 const shopAtW=(U,x,z)=>{const a=(x-SW/2)*U.sx,b=z*(z<0?U.D:1);return[U.x+U.ux*a+U.nx*b,U.z+U.uz*a+U.nz*b]};
 /* rooms close to the camera are drawn from one ready-made room per kind of shop */
 let shopG=null;
-function shopMeshes(group,L){shopG||=SHOPS.map((_,t)=>shopRoom(t));const g0=new T.InstancedBufferAttribute(new Float32Array([0,SHOPR[3]]),2,false,1e6),CAPN=14,mk=(geo,mat,ro)=>{const g=new T.BufferGeometry();for(const q in geo.attributes)g.setAttribute(q,geo.attributes[q]);g.setIndex(geo.index);g.setAttribute('rng',g0);const o=new T.InstancedMesh(g,mat,CAPN);o.count=0;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;o.renderOrder=ro;group.add(o);return o};
+function shopMeshes(group,L){shopG||=SHOPS.map((_,t)=>shopRoom(t));if(!PHONE)bakeFronts();const g0=new T.InstancedBufferAttribute(new Float32Array([0,SHOPR[3]]),2,false,1e6),CAPN=14,mk=(geo,mat,ro)=>{const g=new T.BufferGeometry();for(const q in geo.attributes)g.setAttribute(q,geo.attributes[q]);g.setIndex(geo.index);g.setAttribute('rng',g0);const o=new T.InstancedMesh(g,mat,CAPN);o.count=0;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;o.renderOrder=ro;group.add(o);return o};
   const grid=new Map();for(const U of L){const q=shopAtW(U,SW/2,1.2);U.wx=q[0];U.wz=q[1];put(grid,hash(U.wx,U.wz),U);const P=PLAN[U.t];if(P.door!==null)U.dr=shopAtW(U,P.door,.9)}
-  return{L,grid,rooms:shopG.map(q=>mk(q.g,MAT.shop,0)),glass:shopG.map(q=>q.gg&&mk(q.gg,MAT.shopGlass,5)),near:[],n:0}}
+  return{L,grid,signs:shopSigns(group,L.all),rooms:shopG.map(q=>mk(q.g,MAT.shop,0)),glass:shopG.map(q=>q.gg&&mk(q.gg,MAT.shopGlass,5)),near:[],n:0}}
 const sM=new T.Matrix4,sX=new T.Vector3,sY=new T.Vector3,sZ=new T.Vector3;
 function drawShops(S){if(!S)return;const X=cam.position.x,Z=cam.position.z,ch=cam.rotation.y,fx=-Math.sin(ch),fz=-Math.cos(ch),n=S.rooms.map(()=>0),near=S.near;near.length=0;
   for(const U of S.L){const dx=U.x-X,dz=U.z-Z,d=Math.hypot(dx,dz);if(d>SHOPR[3]||cam.position.y>60)continue;U.d=d;near.push(U)}near.sort((a,b)=>a.d-b.d);S.n=0;
   for(const U of near){const dx=U.x-X,dz=U.z-Z;U.seen=(dx*fx+dz*fz>-6||U.d<8)&&dx*U.nx+dz*U.nz<.5;if(!U.seen)continue;const k=n[U.t];if(k>=S.rooms[U.t].instanceMatrix.count)continue;n[U.t]++;S.n++;
     sM.makeBasis(sX.set(U.ux*U.sx,0,U.uz*U.sx),sY.set(0,U.sy,0),sZ.set(U.nx*U.D,0,U.nz*U.D));const q=shopAtW(U,0,0);sM.setPosition(q[0],0,q[1]);S.rooms[U.t].setMatrixAt(k,sM);S.glass[U.t]?.setMatrixAt(k,sM)}
-  for(let t=0;t<16;t++)for(const o of[S.rooms[t],S.glass[t]])if(o){o.count=n[t];if(n[t])o.instanceMatrix.needsUpdate=true}}
+  for(let t=0;t<SHOPS.length;t++)for(const o of[S.rooms[t],S.glass[t]])if(o){o.count=n[t];if(n[t])o.instanceMatrix.needsUpdate=true}}

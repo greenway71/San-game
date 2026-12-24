@@ -1,7 +1,7 @@
 /* ===== 4e. SMASH: chairs, tables, umbrellas, bins, seats, signs and poles that vehicles can knock over =====
    Everything stands in the big still groups made in 3_world. When a vehicle hits something, that one item is taken out of its group
    and drawn by a small "moving" group instead: tall things topple from the base, the rest tumbles along the ground. */
-const BREAK={cafe:[1.2,.965],um:[1,.98],flag:[1,.98],sign:[1.5,.97],wheel:[2,.95],post:[3.5,.90],bin:[4,.86],bench:[5.5,.78,1],lamp:[6,.76,1],pole:[6,.76,1]};   // speed needed (m/s), speed kept, too heavy for a motorbike
+const BREAK={cafe:[1.2,.965],um:[1,.98],flag:[1,.98],sign:[1.5,.97],wheel:[2,.95],post:[3.5,.90],bin:[4,.86],board:[.8,.985],pot:[2.5,.95],rack:[1.2,.97],crate:[2.5,.93],bucket:[1.2,.97],ice:[5,.82,1],tyre:[2.5,.94],surf:[1.5,.96],bench:[5.5,.78,1],lamp:[6,.76,1],pole:[6,.76,1]};   // speed needed (m/s), speed kept, too heavy for a motorbike
 const SM={M:new T.Matrix4,A:new T.Matrix4,q:new T.Quaternion,a:new T.Vector3,b:new T.Vector3,c:new T.Color,Z:new T.Matrix4().makeScale(0,0,0)};
 function moverPlain(){return MAT.plainM||=(()=>{const m=MAT.plain,f=m.onBeforeCompile,n=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide});n.onBeforeCompile=(s,r)=>{f(s,r);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=.16;')};const k=m.customProgramCacheKey()+'fallen';n.customProgramCacheKey=()=>k;return n})()}
 const poolKey=o=>o.geometry.attributes.position;

@@ -41,7 +41,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **Time and weather:** they change by themselves. A whole day takes about 22 minutes: sunrise, midday, sunset, then night with street lamps and lit windows. Showers come and go. The game remembers the hour when you come back.
 
-**Shops:** each of the 16 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
+**Shops:** about a thousand real businesses of the three suburbs have a twisted twin at the same spot: the same kind of shop, with a joke for a name. Each of the 34 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, barbers, tattooists, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
 
 **Police:** officers get out of their cars, run to you and arrest you if you stand still, also out of a car. From four stars, or if you shoot, they shoot back. Drive off and they go back to their cars. From three stars a helicopter with a searchlight follows you: keep a building or a roof between you and it, or shoot it down. On the water police boats come from two stars, and they board you when you stop.
 
@@ -118,7 +118,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `3a_shops2` eighteen more kinds of room and small details in all of them, `3a_signs` shop names, signs and what stands outside the door (names in `src/data/names.json`: latitude, longitude, kind, name), `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -188,7 +188,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node race.mjs broadbeach sunrise # a robot rides the whole timed ride
     node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
     node day.mjs                    # pictures through the day, then a whole day at speed, looking for jumps in the light
-    node shops.mjs 1,12 21 4        # looks into shops (kinds 0 to 15, hour, seconds to let people work)
+    node shops.mjs 1,12 21 4        # looks into shops (kinds 0 to 33, hour, seconds to let people work)
     node shop_life.mjs              # four minutes of street life: do visitors get in, served and out again
     node city_sound.mjs             # city, engine and weather sounds load and follow the game
     node touch.mjs                  # phone-sized run with taps and drags
@@ -200,6 +200,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
 - On the real map, two moving cars can still touch now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
+- On phones, the newer kinds of shop show a similar shop's picture from far away, to save memory.
+- Shops without a real business behind them share about a hundred spare names, so far apart you will see some names again.
 - You can look into the shops but not walk in yourself. Rooms appear when you come within about 80 metres.
 - Officers walk straight at you and step around things, so a fence or wall can hold them up for a moment.
 - Crashed cars get scratched and bent all over, not just where they were hit.
@@ -216,4 +218,5 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - Barrel Run was inspired by the surf game Greenroom by seftsaint. The code, wave and pictures here are our own.
 - People: changed versions of characters from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT, licence in `play/licences.txt`).
 - Walking and jogging: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu.
-- Pictures: generated with ElevenLabs. People and shop names are invented.
+- Pictures: generated with ElevenLabs. People and shop names are invented. Where each kind of shop stands comes from OpenStreetMap; the names are jokes and are not the names of real businesses.
+- Shop signs, logos and the newer shop rooms are drawn by code.
