@@ -2,6 +2,18 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v16 - 24 December 2026
+Your game is saved, and there is a pause menu.
+- The game saves by itself on your own device: who you play, where all three friends stand, cash, chapters, suburb, light, rain, radio and picture quality. A small "Saving" sign shows when it does.
+- The start screen shows Continue and New game. New game asks first. Best times and settings stay.
+- You always come back standing somewhere safe. A mission you left can be started again.
+- New pause menu: the Menu button, P or Esc. The game stops and goes quiet. It has a map, missions, stats, settings, controls and a Game page.
+- The Game page can save, load the last save, restart the mission, start a new game or go back to the start screen, all without reloading the page.
+- Any open chapter, side job, surf session or the timed ride can be started from the Missions page.
+- Settings for game sound, music, radio, light, rain, camera distance and picture quality are kept for next time.
+- Surfing: "Back to the start screen" on the pause panel and "Back to the beach" on the result.
+- Fixed: the timed ride had no way out, the big map had no close button, a light you had chosen was forgotten, and buttons and words sat on top of each other on phones.
+
 ## v15 - 24 December 2026
 Barrel Run fixes: smoother surfing, fewer glitches.
 - The Rider camera went black when you stood up. It now shows the wave from paddling to the barrel.

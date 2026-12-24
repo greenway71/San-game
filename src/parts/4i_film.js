@@ -115,7 +115,7 @@ function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6)
 let talkF=null,voxT=0;
 function mouth(){const n=voxNow;if(!n?.buffer||!ac)return 0;const d=n.buffer.getChannelData(0),i=Math.floor((n.at+ac.currentTime-voxT)*n.buffer.sampleRate),w=n.buffer.sampleRate*.035|0;let s=0;for(let k=Math.max(0,i-w);k<Math.min(d.length,i+w);k+=4)s+=d[k]*d[k];return clamp(Math.sqrt(s/(w/2))*7.5-.08,0,1.15)}
 function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
-addEventListener('keydown',e=>{if(!story.film||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
+addEventListener('keydown',e=>{if(!story.film||menu.on||askF||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
 $('#skip').onclick=()=>{story.skipFilm();$('#skip').blur()};
 
 /* ---- voices: one sound file for each person, cut into lines by VOX ---- */
@@ -130,14 +130,14 @@ const STATIONS=[
   {name:'Coast FM',kind:'beach house',list:['h0','coast1','h1','coast2']},
   {name:'Block 95',kind:'hip hop',list:['h2','block1','h3','block2']},
   {name:'Rip Rock',kind:'surf rock',list:['h4','rip1','h5','rip2']}];
-const radio={n:store('radio')??0,duck:false,vol:0,el:null,on:false,state:[]},themeEl=new Audio();themeEl.loop=true;themeEl.preload='none';let themeOn=false;
-function theme(on){themeOn=on;if(on){if(!themeEl.src)themeEl.src='audio/theme.mp3';themeEl.currentTime=0;themeEl.volume=.0;themeEl.play().catch(()=>{})}}
-function playItem(){const r=radio,S=STATIONS[r.n],st=r.state[r.n]||={i:Math.random()*2|0?1:0,t:0,at:0};if(!r.el){r.el=new Audio();r.el.onended=()=>{const q=r.state[r.n];if(q){q.i=(q.i+1)%4;q.t=0;playItem()}};r.el.onloadedmetadata=()=>{const q=r.state[r.n];if(q&&!r.cut&&q.t>1&&q.t<r.el.duration-3)r.el.currentTime=q.t}}
+const radio={n:[0,1,2,3].includes(store('radio'))?store('radio'):0,duck:false,vol:0,el:null,on:false,state:[]},themeEl=new Audio();themeEl.loop=true;themeEl.preload='none';let themeOn=false;
+function theme(on){themeOn=on;if(on){if(!themeEl.src)themeEl.src='audio/theme.mp3';themeEl.muted=!SET.music;themeEl.currentTime=0;themeEl.volume=.0;themeEl.play().catch(()=>{})}}
+function playItem(){const r=radio,S=STATIONS[r.n],st=r.state[r.n]||={i:Math.random()*2|0?1:0,t:0,at:0};if(!r.el){r.el=new Audio();r.el.muted=!SET.music;r.el.onended=()=>{const q=r.state[r.n];if(q){q.i=(q.i+1)%4;q.t=0;playItem()}};r.el.onloadedmetadata=()=>{const q=r.state[r.n];if(q&&!r.cut&&q.t>1&&q.t<r.el.duration-3)r.el.currentTime=q.t}}
   const id=S.list[st.i],h=/^h/.test(id)&&VOX['radio|'+id[1]];r.cut=h?h[1]+h[2]:0;r.el.src=(h?'audio/host.mp3#t='+h[1].toFixed(2)+','+r.cut.toFixed(2):'audio/'+id+'.mp3');r.el.volume=0;r.vol=0;r.el.play().catch(()=>{})}
 function radioStep(dt){const r=radio,v=street.on&&mode=='ride'?me()?.car:null,want=!!v&&!KINDS[v.kind].moto&&r.n<STATIONS.length&&!story.film&&!street.swap&&!document.hidden;
   if(want&&!r.on){r.on=true;playItem()}else if(!want&&r.on&&(!v||r.vol<.02)){r.on=false;const q=r.state[r.n];if(q&&r.el){q.t=r.cut?0:r.el.currentTime;r.el.pause()}}
-  if(r.on&&r.el){r.vol=lerp(r.vol,want?(r.duck?.10:.42):0,Math.min(1,dt*(r.duck?7:2.5)));r.el.volume=clamp(r.vol,0,1);if(r.cut&&r.el.currentTime>=r.cut-.05&&!r.el.paused)r.el.onended()}
-  if(themeEl.src){const w=themeOn?(voxNow?.18:.42):0;themeEl.volume=clamp(lerp(themeEl.volume,w,Math.min(1,dt*2.2)),0,1);if(!themeOn&&themeEl.volume<.02&&!themeEl.paused)themeEl.pause()}
+  if(r.on&&r.el){r.vol=lerp(r.vol,want?(r.duck?.10:.42):0,Math.min(1,dt*(r.duck?7:2.5)));r.el.volume=clamp(r.vol*SET.music,0,1);if(r.cut&&r.el.currentTime>=r.cut-.05&&!r.el.paused)r.el.onended()}
+  if(themeEl.src){const w=themeOn?(voxNow?.18:.42)*SET.music:0;themeEl.volume=clamp(lerp(themeEl.volume,w,Math.min(1,dt*2.2)),0,1);if(!themeOn&&themeEl.volume<.02&&!themeEl.paused)themeEl.pause()}
   const b=$('#radio'),on=!!v&&!KINDS[v.kind].moto&&!story.film&&!street.swap;if(b.on!==on||b.n!==r.n){b.on=on;b.n=r.n;b.style.display=on?'block':'none';b.textContent=r.n<STATIONS.length?`♪ ${STATIONS[r.n].name}`:'♪ Radio off'}}
 function tune(){const r=radio,v=me()?.car;if(!v||KINDS[v.kind].moto||story.film)return;if(r.on){const q=r.state[r.n];if(q)q.t=r.cut?0:r.el.currentTime;r.el.pause();r.on=false}r.n=(r.n+1)%(STATIONS.length+1);store('radio',r.n);const S=STATIONS[r.n];S?toast(S.name,S.kind):toast('Radio off','');beep(520)}
 $('#radio').onclick=()=>{tune();$('#radio').blur()};
