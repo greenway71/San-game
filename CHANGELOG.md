@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## vNEXT - 24 December 2026
+Living shops, and a day that goes by.
+- Shop windows open into real rooms with counters, shelves, stock, lamps, stools and tables, instead of a flat picture. 16 kinds of shop, about 1,900 in Surfers Paradise.
+- People work there, dressed for the job: chefs, baristas, chemists in white coats, bartenders, waiters with trays and shop assistants tidying shelves. Guests eat and drink at the counters and tables.
+- People from the street walk in, order, and leave with a cup or a bag.
+- Time of day and weather change by themselves. Sun, sky, shadows, windows and street lamps change smoothly, and showers build up and dry off. The L and K keys are gone.
+- Fixed: ragged white patches on some house doors at night.
+
 ## v15 - 24 December 2026
 Barrel Run fixes: smoother surfing, fewer glitches.
 - The Rider camera went black when you stood up. It now shows the wave from paddling to the barrel.

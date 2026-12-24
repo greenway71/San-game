@@ -23,12 +23,14 @@ The first load of the real map can take up to a minute. With no map access, it u
 | G | start the side job you are standing in |
 | J | stop a mission |
 | H / Q | horn / picture quality |
-| L | morning, sunrise or night |
-| K | rain on or off |
 | R | car radio: next station or off |
 | Space or Enter | skip a film scene |
 
 On a phone: left thumb moves, right thumb looks, and the buttons do the rest.
+
+**Time and weather:** they change by themselves. A whole day takes about 22 minutes: sunrise, midday, sunset, then night with street lamps and lit windows. Showers come and go. The game remembers the hour when you come back.
+
+**Shops:** each of the 16 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
@@ -88,7 +90,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -146,6 +148,9 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node real.mjs burleigh          # pictures from the real streets
     node race.mjs broadbeach sunrise # a robot rides the whole timed ride
     node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
+    node day.mjs                    # pictures through the day, then a whole day at speed, looking for jumps in the light
+    node shops.mjs 1,12 21 4        # looks into shops (kinds 0 to 15, hour, seconds to let people work)
+    node shop_life.mjs              # four minutes of street life: do visitors get in, served and out again
     node city_sound.mjs             # city, engine and weather sounds load and follow the game
     node touch.mjs                  # phone-sized run with taps and drags
     node motion.mjs                 # measures flicker while riding
@@ -156,6 +161,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - Speed is only measured on one computer (Intel Arc graphics). Phones are untested for speed.
 - On the real map, two moving cars can still touch now and then.
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
+- You can look into the shops but not walk in yourself. Rooms appear when you come within about 80 metres.
 - No guns, and the police stay in their cars.
 - Crashed cars get scratched and bent all over, not just where they were hit.
 - The drawn story panels were made before the new characters, so their faces differ.
