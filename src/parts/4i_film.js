@@ -135,7 +135,7 @@ function filmCam(){const F=story.film,S=F.shots[F.i],r=clamp(F.t/(S.s+.6),0,1.6)
 /* mouths follow the loudness of the voice */
 let talkF=null,voxT=0;
 function mouth(){const n=voxNow;if(!n?.buffer||!ac)return 0;const d=n.buffer.getChannelData(0),i=Math.floor((n.at+ac.currentTime-voxT)*n.buffer.sampleRate),w=n.buffer.sampleRate*.035|0;let s=0;for(let k=Math.max(0,i-w);k<Math.min(d.length,i+w);k+=4)s+=d[k]*d[k];return clamp(Math.sqrt(s/(w/2))*7.5-.08,0,1.15)}
-function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():who=='Crane'?BOSS():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
+function talker(who){for(const f of[...life.heroes,...life.guests]){if(f.idle0){f.idle=f.idle0;f.idle0=0}}const n=CREW.findIndex(c=>c.name==who),f=n>=0?life.heroes[n]:who=='Vince'?VIN():who=='Rico'?RIC():who=='Crane'?BOSS():who=='Danny'?DAN():null;talkF=f;if(f&&story.film){f.idle0=f.idle;f.idle=8}}
 addEventListener('keydown',e=>{if(!story.film||menu.on||askF||e.repeat||!/^(Space|Enter)$/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();story.skipFilm()},true);
 $('#skip').onclick=()=>{OPEN.on?OPEN.skip():story.skipFilm();$('#skip').blur()};
 

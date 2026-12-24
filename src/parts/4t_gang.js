@@ -1,7 +1,7 @@
 /* ===== 4t. THE UNDERTOW: an invented gang with a street corner and a yacht =====
    They warn you once, then they chase and shoot. When everybody is down their cash is yours. After five minutes a new crew stands there. */
 const NG=PHONE?8:12,GANGCOL='#d7263d',CREWS=[{id:'den',name:'Undertow corner',pay:2500,say:['This is our corner. Keep walking.','You lost? Move along.']},{id:'yacht',name:'Undertow yacht',pay:7000,say:['Private boat. Get off!','Wrong yacht, friend.']}];
-const GLOOK=[[4,'#17181c','#1b1d22'],[6,'#4b2470','#1b1d22'],[3,'#17181c','#2a2d33'],[0,'#4b2470','#17181c'],[6,'#202228','#17181c'],[4,'#4b2470','#22252b']];
+const GLOOK=[[4,'#17181c','#1b1d22'],[8,'#4b2470','#1b1d22'],[3,'#17181c','#2a2d33'],[0,'#4b2470','#17181c'],[9,'#202228','#17181c'],[4,'#4b2470','#22252b']];
 function makeGang(i0,pm){const c=new T.Color,n0=PHONE?4:6,L=[...Array(NG)].map((_,k)=>{const[who,top,legs]=k==NG-1?[PB.bodies.findIndex(b=>b.n=='denim'),'#17181c','#121317']:GLOOK[k%GLOOK.length],f={i:i0+k,gang:true,crew:k==NG-1?'boss':k<n0?'den':'yacht',kind:1,x:9e5,y:0,z:9e5,h:0,v:1,act:'stand',hide:true,go:0,mix:0,ph:0,it:Math.random(),idle:5+k%2*4,clip:1,look:0,who,sz:1+(k*29%10)*.006,down:0,hp:100,arm:k%3==1?2:1},o=f.i*ROW*4+RB*4,B=PB.bodies[who],put=(q,col,ref)=>{if(!ref){pm.data[q]=-1;return}c.set(col);pm.data[q]=c.r/ref;pm.data[q+1]=c.g/ref;pm.data[q+2]=c.b/ref};put(o,top,B.r[0]);pm.data[o+3]=who;put(o+4,legs,B.r[1]);return f});return{L}}
 const crewL=id=>life.gang.L.filter(f=>f.crew==id),upright=f=>f.hp>0;
 function gangPlaces(){const H=W.home;
@@ -14,7 +14,7 @@ function gangPlaces(){const H=W.home;
     if(W.yacht)W.gangs.push({...CREWS[1],x:0,z:0,cy:2.77,m:craftMesh(cg,mt),posts:[[1.4,-14.8,2.8],[-2.6,-22.7,3.1],[.15,-4.9,3.14],[-3.75,-2,-1.5],[.3,1.6,3.3]]})}
   for(const c of W.gangs)crewReset(c)}
 /* back to their posts, a new cash case on the table */
-function crewReset(c){Object.assign(c,{mad:0,warn:0,said:0,done:false,taken:false,back:0,chase:null,see:0});const L=crewL(c.id);if(c.cars)for(const v of c.cars)if(v.driver!='me'){v.gone=true;v.keep=false;v.driver=null}
+function crewReset(c){Object.assign(c,{sly:false,mad:0,warn:0,said:0,done:false,taken:false,back:0,chase:null,see:0});const L=crewL(c.id);if(c.cars)for(const v of c.cars)if(v.driver!='me'){v.gone=true;v.keep=false;v.driver=null}
   if(c.id=='den'){const P=c.P,mk=(kind,col,a)=>{const v=newCar({kind,col,keep:true,hero:true,gang:true});park(v,{...P,x:P.x+Math.sin(P.h)*a,z:P.z+Math.cos(P.h)*a});return v};c.cars=[mk(1,'#121317',-3.2),mk(4,'#3a1c58',4.6)]}
   L.forEach((f,k)=>{Object.assign(f,{hp:100,down:0,act:'stand',go:0,gun:0,aimK:0,mad:0,felt:0,loot:false,ride:null,post:c.posts[k%c.posts.length],cool:1+Math.random(),near:false,see:false,seeT:Math.random()*.3,dodge:0,stuck:0});toPost(c,f)})}
 function postOf(c,f){const[a,b,h]=f.post;if(c.id=='den'){const[x,z]=at4(c.P,a,b);return[x,z,c.P.h-Math.PI/2+h]}const y=W.yacht,[x,z]=spotOn(y,a,b);return[x,z,y.h+h]}
@@ -39,7 +39,7 @@ function gangStep(dt){if(!W.gangs||!life.gang)return;const s=street,p=me(),v=p.c
   for(const c of W.gangs){if(c.id=='yacht'){const[x,z]=spotOn(W.yacht,-1.1,-7.1);c.x=x;c.z=z}const L=crewL(c.id),d=Math.hypot(c.x-X,c.z-Z),mad=c.mad>now&&!quiet,show=d<(c.id=='yacht'?420:200),py=v?v.y:p.y;
     /* the cash case */
     c.m.visible=!c.taken&&d<230;if(c.m.visible){M4.makeRotationY((c.id=='yacht'?W.yacht.h:c.P.h+Math.PI/2)+.25);M4.setPosition(c.x,c.cy+(c.id=='yacht'?W.yacht.y:0),c.z);c.m.setMatrixAt(0,M4);c.m.instanceMatrix.needsUpdate=true}
-    if(!c.taken&&!v&&d<1.75&&!quiet&&!(p.down>0)){c.taken=true;sfx('cash');if(J.type=='loot'&&story.on&&!story.over)continue;s.cash+=c.pay;toast(c.name+'  +'+money(c.pay),c.done?'The cash case is yours':'Now run!');if(!c.done)gangMad(c.id)}
+    if(!c.taken&&!v&&d<1.75&&!quiet&&!(p.down>0)){c.taken=true;sfx('cash');if((J.type=='loot'||J.type=='creep')&&story.on&&!story.over)continue;s.cash+=c.pay;toast(c.name+'  +'+money(c.pay),c.done?'The cash case is yours':'Now run!');if(!c.done)gangMad(c.id)}
     if(c.fire&&d<90&&Math.random()<dt*22)puff(1,c.fire[0]+rn(.14),c.fire[1],c.fire[2]+rn(.14),rn(.15),1+Math.random()*.8,rn(.15),.35+Math.random()*.25,.15,.04,[1,.50,.12],.9,.6,.6);
     if(c.back&&now>c.back&&d>170&&!L.some(f=>inView(f.x,f.z,X,Z)&&Math.hypot(f.x-X,f.z-Z)<200)){crewReset(c);continue}
     /* a warning first, then trouble */
@@ -66,6 +66,6 @@ function gangStep(dt){if(!W.gangs||!life.gang)return;const s=street,p=me(),v=p.c
         f.gun=f.arm;const lo=(c.id=='yacht'?20:9)+(f.i%4)*2.4,home=Math.hypot(f.x-c.x,f.z-c.z);f.aimP=clamp(((v?v.y+.9:p.y+1.15)-f.y-1.42)/Math.max(far,1),-.9,.9);
         if(coverFight(f,dt,X,Z,py,far,gangShot))continue;if(f.see&&!(f.blk>4.5&&f.i%3)&&far<(f.near?34:lo+6)&&!(f.dodge>0)){f.near=true;f.go=lerp(f.go,0,Math.min(1,dt*9));if(f.go<.05)f.go=0;f.h=turn(f.h,Math.atan2(X-f.x,Z-f.z),Math.min(1,dt*9));f.aimK=lerp(f.aimK||0,1,Math.min(1,dt*7));f.y=f.gy=ground(f.x,f.z);if((f.cool-=dt)<0&&f.aimK>.9&&!(f.flinch>now)&&Math.hypot(far,py-f.y)<60)gangShot(f)}
         else{f.near=false;f.aimK=lerp(f.aimK||0,0,Math.min(1,dt*8));if(c.id=='yacht'){if(deckAt(X,Z)!==null&&near2D(W.yacht,X,Z)){const[x,z]=onBoard(f,X,Z);walkTo(f,x,z,3.4,dt,.2)}else walkTo(f,X,Z,0,dt)}else if(home<85||far<home)walkTo(f,X,Z,5.2,dt,3);else walkTo(f,X,Z,0,dt)}}
-      else{f.aimK=lerp(f.aimK||0,0,Math.min(1,dt*6));if(f.aimK<.05)f.gun=0;const[x,z,h]=postOf(c,f),q=Math.hypot(f.x-x,f.z-z);if(q>.7){if(q>150&&far>90)toPost(c,f);else if(c.id=='yacht'){const[u,w]=onBoard(f,x,z);walkTo(f,u,w,2,dt,.2)}else walkTo(f,x,z,2,dt,.4)}else{f.go=lerp(f.go,0,Math.min(1,dt*8));if(f.go<.05)f.go=0;f.clip=1;f.y=f.gy=ground(f.x,f.z);f.h=turn(f.h,far<11&&!quiet?Math.atan2(X-f.x,Z-f.z):h,Math.min(1,dt*4))}}}
+      else{f.aimK=lerp(f.aimK||0,0,Math.min(1,dt*6));if(f.aimK<.05)f.gun=0;const[x,z,h]=postOf(c,f),q=Math.hypot(f.x-x,f.z-z);if(q>.7){if(q>150&&far>90)toPost(c,f);else if(c.id=='yacht'){const[u,w]=onBoard(f,x,z);walkTo(f,u,w,2,dt,.2)}else walkTo(f,x,z,2,dt,.4)}else{f.go=lerp(f.go,0,Math.min(1,dt*8));if(f.go<.05)f.go=0;f.clip=1;f.y=f.gy=ground(f.x,f.z);f.h=turn(f.h,far<11&&!quiet&&!c.sly?Math.atan2(X-f.x,Z-f.z):h+(c.sly?Math.sin(now*.6+f.i*2.1)*1.25:0),Math.min(1,dt*4))}}}
     if(mad&&sees&&d<240)c.mad=Math.max(c.mad,now+9);if(c.was&&!(c.mad>now)&&!c.done&&!quiet)toast('You lost the Undertow','They went back to their '+(c.id=='den'?'corner':'yacht'));c.was=c.mad>now&&!c.done;
     for(const u of cars)if(u.driver=='me'){u.gang=u.keep=false}}}

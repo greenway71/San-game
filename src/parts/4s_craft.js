@@ -121,7 +121,7 @@ function craftHurt(v,hit,mine){if(hit>2.6){const soft=v.kind==BOAT&&hit<4;if(!so
   if(v.hp<=0&&!v.burnt){if(v.kind==HELI){if(!v.told){v.told=1;if(mine)toast('The engine is gone','Hold on')}if(v.y<=(v.f0??0)+.3)wreck(v,mine)}else if(v.kind==BOAT)wreck(v,mine)}}
 function wreck(v,mine){const p=me();v.lamps=0;boom(v);v.hv=0;v.rp=0;v.idleT=-25;if(mine&&p.car==v)hurt(400)}
 function craftStep(dt){const p=me();if(!life.craft)return;for(const v of life.craft){if(v==p?.car&&street.on&&!street.swap)continue;const c=craftOf(v),far=Math.hypot(v.x-bike.x,v.z-bike.z),I=c=='heli'?{f:0,s:0,u:0}:{t:0,b:0,s:0},rest=!v.driver&&spd2(v)<.05&&Math.abs(v.w)<.01&&(c!='heli'||v.y<=(v.f0??0)+.02&&!(v.rp>0));
-      if(!v.driver)v.lamps=dim()&&c=='yacht'?.8:0;if(!rest||c!='heli'&&far<300)craftHurt(v,craftGo(v,I,dt),false);
+      if(!v.driver)v.lamps=dim()&&c=='yacht'?.8:0;if(!rest||v.hp<=0&&!v.burnt||c!='heli'&&far<300)craftHurt(v,craftGo(v,I,dt),false);
       /* one left behind goes back to where you found it, when nobody is looking */
       const a=homeOf(v),away=Math.hypot(v.x-a.x,v.z-a.z)>4||v.hp<60;if(!v.driver&&away){v.idleT=(v.idleT||0)+dt;if(far>(v.hp<=0?110:260)&&v.idleT>20&&!life.heroes.some(f=>Math.hypot(f.x-v.x,f.z-v.z)<40)&&(!inView(v.x,v.z,bike.x,bike.z)||far>420)&&Math.hypot(a.x-bike.x,a.z-bike.z)>60)craftHome(v)}else v.idleT=0;
       if(v.hp<=0&&v.burnt&&far<150&&Math.random()<dt*9)puff(0,v.x+rn(.6),v.y+1,v.z+rn(.6),rn(.3),1.4,rn(.3),2.4,.4,2.6,SOOT,.45,.5,.8)}

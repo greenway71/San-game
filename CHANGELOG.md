@@ -2,6 +2,16 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v30 - 24 December 2026
+Act two, "Undertow": chapters 6 to 8 are rewritten and carry on from the end of act one.
+- Chapter 6, Deep Water: chase a courier who never speaks and never takes off his helmet. His boat smokes and slows down as it is damaged.
+- Chapter 7, Low Tide: you can now sneak onto the yacht. Stay low, wait until the guard looks away and take the case. If you are seen, the fight starts. Unseen, there are fewer guards.
+- Chapter 8, High Ground: free Kai from the roof, then follow the black boat from the air until it runs for the beach.
+- 10 new film scenes. Act two has words on the screen, no voices yet.
+- Pay is lower, in line with act one: $5,000, $6,000 and $7,000.
+- Fixed: a parked helicopter that was shot to pieces could not be entered and did not explode, so chapter 8 could get stuck.
+- Fixed: gang guards no longer have the same face as Dominic Crane.
+
 ## v29 - 24 December 2026
 The opening and all of act one are now spoken.
 - 78 new recorded lines for Kai, Jess, Marco, Vince and Rico, in the same voices as before.
