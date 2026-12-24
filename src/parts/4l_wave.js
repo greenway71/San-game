@@ -29,7 +29,7 @@ const TB=(()=>{   /* four numbers each: [s, y, arc length up from the trough, th
 /* read the table: i is a sample number (0 to 127, may be a fraction), k picks one of the numbers */
 function tb(i,b,k){const j=bCol(b),j0=Math.min(WJ-2,Math.floor(j)),i0=clamp(Math.floor(i),0,WI-2),u=clamp(i,0,WI-1)-i0,v=j-j0,A=TB.A,o=(j0*WI+i0)*4+k,w=WI*4;return(A[o]*(1-u)+A[o+4]*u)*(1-v)+(A[o+w]*(1-u)+A[o+w+4]*u)*v}
 const iOf=t=>{let a=0,b=WI-1;while(b-a>1){const m=(a+b)>>1;WT_[m]<=t?a=m:b=m}return a+(t-WT_[a])/(WT_[b]-WT_[a]||1)};
-const I5=iOf(5),I9=iOf(9),I11=iOf(11),I14=iOf(14);
+const I5=iOf(5),I9=iOf(9),I11=iOf(11),I14=iOf(14),I126=iOf(12.6);
 /* the sample at a height q metres up the face (wave of 1 m), searched from the flat water up */
 function iAtQ(q,b,top=I5){let lo=top,hi=WI-1;for(let n=0;n<16;n++){const m=(lo+hi)/2;tb(m,b,2)>q?lo=m:hi=m}return(lo+hi)/2}
 
@@ -44,7 +44,7 @@ const swell=s=>{let y=0;for(const k of[-2,-1,1])y+=(k<0?.30:.10)*wv.H*Math.exp(-
 /* where sample i of the wave is, in the world */
 function wpos(i,p,o){const b=bAt(p),s=tb(i,b,0)*wv.H+bend(p),x=wv.X-s,z=wv.z0+wv.dir*p;o.x=x;o.z=z;o.y=SEA0+tb(i,b,1)*wv.H+chop(x,z)*.8+swell(s);return o}
 /* height of the open water s metres in front of (+) or behind (-) the crest */
-function yAt(s,p){const b=bAt(p),q=(s-bend(p))/wv.H,front=q>tb(I14,b,0);let y=0;if(q>-9&&q<8){let lo=front?I14:0,hi=front?WI-1:I5;if(q>tb(I5,b,0)&&!front)lo=hi=I5;for(let n=0;n<14;n++){const m=(lo+hi)/2;tb(m,b,0)<q?lo=m:hi=m}y=tb((lo+hi)/2,b,1)}const x=wv.X-s,z=wv.z0+wv.dir*p;return SEA0+y*wv.H+chop(x,z)*.8+swell(s)}
+function yAt(s,p){const b=bAt(p),q=(s-bend(p))/wv.H,front=q>tb(I14,b,0);let y=0;if(q>-9&&q<8){let lo=front?I14:0,hi=front?WI-1:I5;if(b<-.15){lo=0;hi=WI-1}else if(!front&&q>tb(I126,b,0)){lo=I126;hi=I14}else if(q>tb(I5,b,0)&&!front)lo=hi=I5;for(let n=0;n<14;n++){const m=(lo+hi)/2;tb(m,b,0)<q?lo=m:hi=m}y=tb((lo+hi)/2,b,1)}const x=wv.X-s,z=wv.z0+wv.dir*p;return SEA0+y*wv.H+chop(x,z)*.8+swell(s)}
 
 const wu={tA:{value:null},tB:{value:null},uw:{value:null},fo:{value:null},env:{value:null},sh:{value:null},
   H:{value:1},c:{value:1},Lb:{value:1},X:{value:0},P:{value:0},cap:{value:0},z0:{value:0},dir:{value:-1},t:{value:0},hz:{value:1},
@@ -69,7 +69,7 @@ function makeWave(){
   wu.tA.value=half(TB.A);wu.tB.value=half(TB.B);wu.uw.value=TEX.water;wu.fo.value=foamT=foamTex();
   const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:wu,toneMapped:false,
     vertexShader:WAVEGL+`uniform vec3 cam;attribute vec3 g;varying vec3 vP,vN,vTq,vTp;varying vec4 vA;varying vec3 vB;varying float vO;
-      vec3 at(float i,float p,float e){float b=bOf(p);vec4 a=texture2D(tA,vec2(i,col(b)));float s=a.x*H+e+bendOf(p),x=X-s,z=z0+dir*p,y=a.y*H;
+      vec3 at(float i,float p,float e){float b=bOf(p),si=i*128.-.5,lw=smoothstep(14.,43.,si)*(1.-smoothstep(43.,92.,si))*smoothstep(-.1,.35,b)*(1.-smoothstep(1.1,1.7,b));float bl=b-lw*(.30*ns(vec2(p*.55,3.))+.07*ns(vec2(p*1.3,7.)));vec4 a=texture2D(tA,vec2(i,col(bl)));float s=a.x*H+e+bendOf(p),x=X-s,z=z0+dir*p,y=a.y*H;
         float rough=smoothstep(2.1,3.4,b)*smoothstep(-3.2,-.8,a.x)*smoothstep(2.4,1.0,a.x);if(rough>0.){vec2 q=vec2(p*.55,a.z*H*.6-c*t*.55);y+=rough*H*.20*(ns(q*1.3+t*.5)+ns(q*3.1-t*1.1)*.55-.62);s+=0.;x-=rough*H*.22*(ns(q*1.7+9.+t*.8)-.5);}
         return vec3(x,.42+y+chop(vec2(x,z))*.8+swell(s),z);}
       void main(){float i=(g.x+.5)/128.,di=1./128.,p=P+g.y;vec3 w=at(i,p,g.z);float ep=.12+abs(g.y)*.01;bool ext=g.z!=0.;
@@ -90,7 +90,7 @@ function makeWave(){
         nd*=mix(mix(.26,.42,up),.16,far)*mix(1.,.72,inner);nd.y+=(texture2D(fo,f*vec2(.21,.016)).b-.5)*.30*up;                       // long lines drawn up the face
         vec3 n=normalize(N+normalize(vTp)*nd.x+normalize(vTq)*nd.y);if(dot(n,V)<.02)n=normalize(n+V*(.04-dot(n,V)));
         /* how much of the sky and sun this point can see past the wave itself */
-        vec2 N2=vec2(-N.x,N.y),L2=vec2(-L.x,L.y);float aL=atan(L2.x*N2.y-L2.y*N2.x,dot(L2,N2)),open=clamp((sin(vA.y)-sin(vA.x))*.5,.04,1.),sv=smoothstep(vA.x-.10,vA.x+.16,aL)*smoothstep(vA.y+.10,vA.y-.16,aL);
+        vec2 N2=vec2(-N.x,N.y),L2=vec2(-L.x,L.y);float aL=atan(L2.x*N2.y-L2.y*N2.x,dot(L2,N2)),open=mix(clamp((sin(vA.y)-sin(vA.x))*.5,.04,1.),1.,smoothstep(1.9,2.7,b)*.8),sv=smoothstep(vA.x-.10,vA.x+.16,aL)*smoothstep(vA.y+.10,vA.y-.16,aL);
         if(inner<.01&&b<.1)sv=mix(sv,1.,.0);
         vec3 q=vP-rp;float along=dot(q,-L);if(ron>.5&&along>-.3){vec3 e=q+L*along;e.y*=.72;sv*=1.-.72*smoothstep(.62,.18,length(e))*exp(-along*.10);}
         vec3 sunE=Lc,amb=sky(vec3(0.,1.,0.),7.)*.9+sky(normalize(vec3(-.6,.5,.2)),7.)*.35;
@@ -115,16 +115,17 @@ function makeWave(){
         float a=0.;
         a=max(a,(.30+.34*smoothstep(-4.,0.,b))*smoothstep(.50,.72,cl)*smoothstep(4.,12.,k)*(1.-smoothstep(15.3,16.,k)*.6));           // old foam lifted by the face
         a=max(a,.20*smoothstep(.56,.74,cl)*(1.-far));
-        float tip=smoothstep(6.3,8.,k)*(1.-smoothstep(8.2,10.4,k))*smoothstep(-.25,.35,b);a=max(a,tip*(.55+.55*cl2));                    // the thrown edge
+        float tip=smoothstep(6.3,8.,k)*(1.-smoothstep(8.2,10.4,k))*smoothstep(-.25,.35,b);a=max(a,tip*(.20+.95*smoothstep(.34,.64,cl2)+.45*smoothstep(7.2,8.,k)*(1.-smoothstep(8.3,9.,k))));                    // the thrown edge
         a=max(a,smoothstep(4.4,5.4,k)*(1.-smoothstep(5.8,7.,k))*smoothstep(-1.4,.2,b)*(.28+.5*cl2));                                    // the crest feathers
         float rag=(cl-.5)*1.1,land=smoothstep(13.6,15.,k)*(1.-smoothstep(14.95+rag,15.3+rag,k))*smoothstep(.75,1.15,b);a=max(a,land*(.62+.5*cl));
         a=max(a,smoothstep(1.35,2.5,b)*smoothstep(8.8,10.5,k)*(1.-smoothstep(15.0+rag,15.35+rag,k))*(.45+.65*cl2+.4*smoothstep(1.8,2.6,b)));
         a=max(a,smoothstep(2.0,2.9,b)*smoothstep(1.6,3.8,k)*(1.-smoothstep(14.95+rag,15.35+rag,k))*(1.10-.07*max(b-3.,0.)-.30*smoothstep(.55,.35,cl2)));                     // white water
         a=max(a,smoothstep(1.4,3.2,b)*(1.-smoothstep(2.2,4.4,k))*(.40+.34*(cl-.4)*2.)*(1.-.10*max(b-3.,0.)));       // the marbled water it leaves behind
+        a=min(a,mix(1.3,.70,inner*(1.-smoothstep(2.2,2.8,b))));                                                                           // in the tube foam stays lace, never fog
         float w=max(web,web2*.82)*.75+bub*.25,foam=smoothstep(1.02-a,1.32-a*.86,w+a*.36)*step(.01,a);foam=mix(foam,smoothstep(.0,1.1,a*w*1.4),far);
         float milk=clamp(a*.55,0.,1.)*(1.-foam);c0=mix(c0,vec3(.10,.42,.42)*(amb*.55+sunE*.20*(.3+.7*sv)),milk*.5);                       // bubbles under the surface
         vec3 fn=normalize(n+(normalize(vTp)*(texture2D(fo,ff*.33+vec2(.02,0.)).b-texture2D(fo,ff*.33-vec2(.02,0.)).b)+normalize(vTq)*(texture2D(fo,ff*.33+vec2(0.,.02)).b-texture2D(fo,ff*.33-vec2(0.,.02)).b))*4.5*smoothstep(.7,1.1,a));
-        float nl=dot(fn,L)*.6+.4;vec3 am=mix(vec3(dot(amb,vec3(.33))),amb,.35);vec3 fc=vec3(.87,.91,.91)*(sunE*max(nl,0.)*mix(.20,1.,sv)*.85+am*(.30+.70*open)*(.62+.35*smoothstep(-.4,.8,fn.y))+sunE*fw*.20);fc*=(.62+.42*bub+.30*(cl2-.35))*(1.-.35*smoothstep(.62,.30,texture2D(fo,ff*.33).b)*smoothstep(1.4,2.4,b));
+        float nl=dot(fn,L)*.6+.4;float dim=(1.-open)*(1.-.6*sv);vec3 am=mix(vec3(dot(amb,vec3(.33))),amb,.55);vec3 fc=mix(vec3(.87,.91,.91),vec3(.66,.90,.92),dim)*(sunE*max(nl,0.)*mix(.12,1.,sv)*.85+am*(.42+.58*open)*(.62+.35*smoothstep(-.4,.8,fn.y))+sunE*fw*.20*mix(.25,1.,sv)+vec3(.10,.30,.29)*sunE*.35*inner);{float lu=dot(fc,vec3(.3,.5,.2)),sh=clamp(max(dim,inner*(1.-.5*sv)),0.,1.);fc=mix(fc,lu*mix(vec3(.95,1.75,2.55),vec3(.92,1.46,1.48),smoothstep(.03,.22,dot(sunE+amb,vec3(.33))*.35)),sh*.9);}fc*=(.62+.42*bub+.30*(cl2-.35))*(1.-.35*smoothstep(.62,.30,texture2D(fo,ff*.33).b)*smoothstep(1.4,2.4,b));
         c0=mix(c0,fc,foam*.97);
         float fg=1.-exp(-fd*fd*D*D*2.2);vec3 hz=sky(normalize(vec3(-V.x,.02,-V.z)),3.)*.6+haze*.4;if(c0!=c0||D>2600.)c0=hz;else c0=mix(c0,hz,clamp(max(fg,smoothstep(500.,2600.,D)),0.,1.));gl_FragColor=vec4(c0,.16);}`});
   waveM=mat;
@@ -144,7 +145,7 @@ function makeWave(){
         float gH=sqrt(9.81*H);vec3 v;float z0s=.2,z1s=.5,al=.5;
         if(kd<.5){v=vec3(c*(.55+.55*h.y)+gH*.25*h.z,gH*(.25+1.05*h.w*h.w+.2*h.z),(h.z-.5)*gH*.7+Vp*.25);z0s=.10*H;z1s=(.20+.30*h.y)*H;al=.55;}
         else if(kd<1.5){v=vec3(c*.45-3.2*h.z,gH*(.12+.32*h.w),Vp*.1);bool fine=h.y>.45;z0s=fine?.012:.05*H;z1s=fine?.018:.20*H;al=fine?.95:.20;}
-        else if(kd<2.5){v=vec3(c,gH*(h.w-.3)*.4,Vp*(.9+.6*h.y));z0s=.10*H;z1s=.26*H;al=.40;}
+        else if(kd<2.5){v=vec3(c,gH*(h.w-.3)*.4,Vp*(.9+.6*h.y));z0s=.10*H;z1s=.26*H;al=.24;}
         else{v=vec3(c*(.9+.25*h.y),gH*(.10+.42*h.w*h.w),(h.z-.5)*2.);z0s=.10*H;z1s=(.16+.18*h.y)*H;al=.42*(1.-.10*max(b-3.,0.));}
         float dr=(1.-exp(-1.1*a))/1.1,e=a/T;vec3 w=vec3(X+c*a-(s.x*H+bendOf(p+Vp*a)+(kd<.5?(h.w-.3)*.35*H:0.))-v.x*dr,.42+s.y*H+v.y*dr-4.0*a*a*(kd<1.5&&kd>.5?.6:1.),z0+dir*(p+v.z*dr));
         q=position.xy;m=vec4(al*ok*min(1.,e*9.)*(1.-e)*(1.-e*.3),r.x*9.,z1s<.03?1.:0.,h.y);vec4 cc=viewMatrix*vec4(w,1.);float sz=mix(z0s,z1s,sqrt(e)),an=r.y*6.3+e*(r.z-.5)*2.;vec2 o=mat2(cos(an),sin(an),-sin(an),cos(an))*position.xy;cc.xy+=o*sz;vz=-cc.z;gl_Position=w.y<.1?vec4(2.,2.,2.,1.):projectionMatrix*cc;}`,

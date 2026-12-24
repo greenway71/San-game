@@ -125,6 +125,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node surf_play.mjs desk         # the surfing mission with real keys (or: phone, with taps)
     node surf.mjs 0 day 0           # a robot rides every wave size (last number: 0 a lot of help, 1 some, 2 none)
     node surf_barrel.mjs            # times how long the barrel takes when you hold S
+    node surf_smooth.mjs M 0 1      # counts jumps of the camera and surfer, and heads in the water (sizes, cameras, rides)
+    node surf_film.mjs a M -1 1 0 day 1 "0:-,1.5:S" 0 .5 12  # pictures of one ride, step by step
     node surf_memory.mjs            # opens and closes the mission nine times and watches memory
     node surf_hang.mjs              # lets it run and shows where it is stuck if it stops
     node hunt.mjs burleigh 12       # wanders on foot and by car looking for glitches, takes 12 pictures

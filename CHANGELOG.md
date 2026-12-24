@@ -2,6 +2,17 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v15 - 24 December 2026
+Barrel Run fixes: smoother surfing, fewer glitches.
+- The Rider camera went black when you stood up. It now shows the wave from paddling to the barrel.
+- The camera follows one smooth path in and out of the barrel instead of jumping. The Photographer and Drone cameras no longer lose the surfer inside the wave.
+- The surfer no longer jumps at the top of the wave, spins at the end of a ride, or flashes far away for a moment.
+- The surfer ducks and leans under the roof, so the head very rarely touches the water.
+- After a fall the surfer comes back up and sits on the board, beside the score.
+- Every wave size now starts at the same easy moment. Small waves no longer break on you before you can stand.
+- Foam looks like foam: no grey, purple or brown patches. The lip has a natural ragged edge and the board's trail is softer.
+- The tip to let go of S only shows while you hold S.
+
 ## v14 - 24 December 2026
 Barrel Run: go surfing from any beach.
 - Surfboards stand in the sand and show as blue dots on the map. Press G there to paddle out.

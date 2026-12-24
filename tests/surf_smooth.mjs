@@ -1,0 +1,24 @@
+/* Plays waves with changing keys and counts what looks wrong: camera or rider jumping between two frames, head or camera inside the water, rider hidden behind the wave.
+   node surf_smooth.mjs [sizes S,M,L,XL] [cams 0,1,2,3] */
+import {createServer} from 'http';import {readFileSync,existsSync} from 'fs';import {fileURLToPath} from 'url';import {chromium} from 'playwright-core';
+const sizes=(process.argv[2]||'S,M,L,XL').split(','),cams=(process.argv[3]||'0,1,2,3').split(',').map(Number),RUNS=+(process.argv[4]||2);
+const ROOT=fileURLToPath(new URL('..',import.meta.url));const web=createServer((q,r)=>{const f=ROOT+'play'+(q.url=='/'?'/index.html':q.url);if(!existsSync(f))return r.writeHead(404).end();r.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(readFileSync(f))}).listen(0,'127.0.0.1');await new Promise(k=>web.on('listening',k));
+const b=await chromium.launch({executablePath:process.env.CHROME,args:['--ignore-gpu-blocklist','--use-angle=d3d11','--mute-audio']});try{const p=await b.newPage({viewport:{width:500,height:300}});p.on('pageerror',e=>console.log('PAGE ERROR',e.stack.slice(0,500)));
+await p.goto('http://127.0.0.1:'+web.address().port+'/');await p.waitForFunction(()=>window.game?.world&&!document.querySelector('#go').disabled,null,{timeout:45000});await p.evaluate(()=>game.pause(true));await p.click('#go');
+await p.evaluate(()=>{const g=game;for(let i=0;i<8;i++)g.frame(1);g.story.cut?.();const m=g.me();m.car=null;m.x=g.world.shoreAt(m.z)-24;g.life.first=true;g.frame(1/30);g.surfOpen();g.surfGo();
+ const V=g.SF.r&&g.me().wv.p.constructor,wv=g.wave.wv,o=new V;
+ /* is a point inside the water? the slice of the wave through it is closed far below */
+ window.wet=(x,y,z)=>{const p=(z-wv.z0)*wv.dir;let c=false,px=null,py,fx,fy;const pts=[];for(let i=0;i<128;i++){g.wave.wpos(i,p,o);pts.push([o.x,o.y])}pts.push([pts[127][0]-60,pts[127][1]],[pts[127][0]-60,-50],[pts[0][0]+60,-50],[pts[0][0]+60,pts[0][1]]);for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[a,b]=pts[i],[d,e]=pts[j];if((b>y)!=(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+ window.K=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,key:c,bubbles:true}));window.seed=1;window.rnd=()=>(seed=(seed*16807)%2147483647)/2147483647});
+for(const cam of cams)for(const size of sizes)console.log('cam',cam,size,await p.evaluate(([cam,size,RUNS])=>{const g=game,S=g.SF,wv=g.wave.wv,Q=g.me().wv.q.constructor,V=g.me().wv.p.constructor,R={};S.set.cam=cam;S.set.size=size;
+ const add=(k,v,info)=>{const e=R[k]||={n:0,max:0,at:''};e.n++;if(v>e.max){e.max=+v.toFixed(2);e.at=info}};let frames=0;const starts=[];
+ for(let run=0;run<RUNS;run++)for(const help of[0,1])for(const dir of[-1,1]){S.set.help=help;S.set.dir=dir;g.newWave();for(const c of['KeyA','KeyD','KeyS','KeyW','Space'])K(c,0);K('KeyW',1);let H=[],B=[],n=0,rode=0,change=0,prev='';
+  while(n++<2400&&S.st!='result'){if(S.st=='catch')K('Space',S.stT>.12+.3*(run%2));if(/ride|air/.test(S.st)){if(!rode){rode=1;K('KeyW',0);K('Space',0);starts.push(size+wv.dir+':'+S.r.b.toFixed(2))}if((change-=1/60)<0){change=.4+rnd()*1.5;const q=rnd();for(const c of['KeyA','KeyD','KeyS','KeyW','Space'])K(c,0);if(q<.22)K('KeyA',1);else if(q<.44)K('KeyD',1);else if(q<.7)K('KeyS',1);else if(q<.8)K('Space',1);else if(q<.88)K('KeyW',1)}}
+   g.surfStep(1/60);g.surfCam(1/60);frames++;const c=g.eye,w=g.me().wv,st=S.st,i=`${st} help${help} dir${dir} t${S.stT.toFixed(1)} b${S.r.b.toFixed(2)} q${(S.r.q||0).toFixed(2)} from ${prev}`;
+   if(!(c.position.length()<1e6)||c.rotation.y!==c.rotation.y)add('camera lost (black screen)',1,i);const cp=c.position.clone(),cq=c.quaternion.clone(),wp=w.p.clone(),wq=w.q.clone();if(st==prev||/ride|air/.test(st)&&/ride|air|catch/.test(prev)){if(H.length>1){const a=H.at(-1),b2=H.at(-2);const j=cp.clone().sub(a.cp).sub(a.cp.clone().sub(b2.cp)).length();if(j>.12)add('camera jump (m)',j,i);const t=cq.angleTo(a.cq)*57.3;if(t>4)add('camera turn (deg a frame)',t,i);const m=wp.clone().sub(a.wp).sub(a.wp.clone().sub(b2.wp)).length();if(m>.12&&st!='wipe')add('rider jump (m)',m,i);const u=wq.angleTo(a.wq)*57.3;if(u>14&&st!='wipe')add('rider turn (deg a frame)',u,i)}}else H=[];
+   H.push({cp,cq,wp,wq});if(H.length>3)H.shift();
+   if(/ride|catch/.test(st)){const h=1.62-.62*Math.min(1,S.r.crouch),t=new V(0,h,0).applyQuaternion(w.q).add(w.p);if(w.body=='stand'&&w.ph!==0&&wet(t.x,t.y-.0,t.z))add('head in water',1,i)}
+   if(cam!=3&&wet(cp.x,cp.y,cp.z))add('camera in water',1,i);
+   if(/ride|air/.test(st)&&cam!=3&&frames%6==0){const t=new V(0,.9,0).applyQuaternion(w.q).add(w.p);let hid=0;for(let k=1;k<14;k++){const l=cp.clone().lerp(t,k/15);if(wet(l.x,l.y,l.z)){hid=1;break}}if(hid)add('rider hidden (of '+'1/6 frames)',1,i)}
+   prev=st}}
+ return JSON.stringify({frames,starts:[...new Set(starts)].join(' '),...R},null,0).replace(/\},/g,'},\n   ')},[cam,size,RUNS]))}finally{await b.close();web.close()}
