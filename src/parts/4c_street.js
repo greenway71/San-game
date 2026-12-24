@@ -53,7 +53,7 @@ const newCar=o=>{const v={vx:0,vz:0,v:0,y:.02,rx:0,rz:0,w:0,steer:0,spin:0,hp:10
 function park(v,p,side=1){const o=p.half-(v.kind==MOTO?.7:1.15);clearLot(p.x+Math.cos(p.h)*o,p.z-Math.sin(p.h)*o,6.4);Object.assign(v,{x:p.x+Math.cos(p.h)*o,z:p.z-Math.sin(p.h)*o,h:p.h,vx:0,vz:0,w:0,hp:100,driver:null,rx:0,rz:0,steer:0})}
 function stand(f,p,along=0){f.x=p.px+Math.sin(p.h)*along;f.z=p.pz+Math.cos(p.h)*along;f.h=p.h+Math.PI/2+Math.PI;f.car=null;f.hide=false;f.act='stand';f.go=0;f.down=0;f.y=f.gy=ground(f.x,f.z)}
 function castPlaces(){const H=W.home,sea=p=>clamp(1-(W.shoreAt(p.z)-p.x)/500,0,1)*.8,a=spotNear(H.x,H.z,0,90,3),b=spotNear(a.x,a.z,260,560,5,sea),c=spotNear(a.x,a.z,260,620,9,p=>Math.hypot(p.x-b.x,p.z-b.z)>240?.7:0);W.spots=[b,c,a];
-  life.extraCars=life.extraCars.filter(v=>!v.own);W.spots.forEach((p,n)=>{const f=life.heroes[n];f.home=p;const v=newCar({...ride0[n],own:true,hero:true});park(v,p);f.ride=v;stand(f,p,-.6)});sidePlaces();dealPlaces();craftPlaces();gangPlaces()}
+  life.extraCars=life.extraCars.filter(v=>!v.own);W.spots.forEach((p,n)=>{const f=life.heroes[n];f.home=p;const v=newCar({...ride0[n],own:true,hero:true});park(v,p);f.ride=v;stand(f,p,-.6)});sidePlaces();dealPlaces();craftPlaces();gangPlaces();kitPlaces()}
 
 /* ---- what is solid ---- */
 function deep(x,z){if(!W.wet(x,z)||deckAt(x,z)!==null)return false;const n=W.near(x,z,r=>r.k>0);if(n&&n.edge<0)return false;const d=W.shoreAt(z)-x;return d<-4||d>3&&!((W.near(x,z)?.edge??9)<.5)}
@@ -123,7 +123,7 @@ function police(dt){
     if(c.hp<=-40){c.driver=null;c.siren=0}if(!c.crew&&((c.tries||0)>3&&!inView(c.x,c.z,X,Z)||d>330))c.gone=c.dead=true}
   if(s.stars){if(seen)s.met=true;s.hid=seen?0:s.hid+dt*(s.met||story.on?1:.3);   /* they keep coming until somebody has seen you */if(s.hid>(story.on?3:5)+s.stars*1.5){s.stars=0;s.hid=0;s.calm=U.t.value+4;toast('You lost them','The police have given up')}
     s.slow=!away&&sp<2.4&&close<14?(s.slow||0)+dt:0;const held=!away&&s.reach||s.slow>11&&!hot;s.bust=held&&sp<2.4&&!s.out?s.bust+dt*(s.reach?1.7:1):Math.max(0,s.bust-dt*1.5);if(s.bust>3)arrest(s.reach)}else s.bust=0}
-function hurt(n){const p=me();if(street.out||street.arrest||p.hp<=0)return;p.hp-=n/CREW[street.i].tough;p.hurt=U.t.value;street.shake=Math.min(1,street.shake+n*.02);if(p.hp<=0){p.hp=0;knockedOut('Knocked out')}}
+function hurt(n){const p=me();if(street.out||street.arrest||p.hp<=0)return;n/=CREW[street.i].tough;if(p.vest>0){const a=Math.min(p.vest,n*.72);p.vest-=a;n-=a;if(p.vest<1)p.vest=0}p.hp-=n;p.hurt=U.t.value;street.shake=Math.min(1,street.shake+n*.02);if(p.hp<=0){p.hp=0;knockedOut('Knocked out')}}
 function knockedOut(t){if(street.out)return;street.out={t:0,text:t};document.body.classList.add('fade');$('#over b').textContent=t;$('#over span').textContent=story.on?'Trying that part again':'Back on your feet in a moment';freeMouse();for(const[i,f]of[330,262,196].entries())setTimeout(()=>beep(f),i*170)}
 function backUp(){const s=street,p=me();s.out=null;lawOff();if(s.zoom0){s.zoom=SET.zoom;s.zoom0=0}$('#talk').textContent='';document.body.classList.remove('fade');s.stars=0;s.bust=0;s.hid=0;s.cops.forEach(c=>c.gone=c.dead=true);life.extraCars=life.extraCars.filter(c=>c.driver!='cop');s.cops=[];life.heroes.forEach(f=>{f.hp=100;f.down=0});if(story.on)return story.again();s.cash=Math.max(0,s.cash-50);if(p.car){p.car.driver=null;p.car=null}park(p.ride,p.home);if(!life.extraCars.includes(p.ride)){p.ride.gone=false;life.extraCars.push(p.ride)}stand(p,p.home,-.6);focus(true)}
 function flatten(f,vx,vz,t=3.5){if(f.down>0)return;f.was='stand';f.down=t+Math.random();f.act='down';f.phone=false;f.pal=null;f.fx=vx;f.fz=vz;if(f.kind==0){f.rv=4.2;f.clip=4;f.jog=true}}
@@ -139,7 +139,7 @@ function getOut(thrown){const p=me(),v=p.car;if(!v)return;if(v.craft)return leav
 const press=c=>keys[c]?1:0;
 function playerStep(dt){
   const s=street,p=me(),c=CREW[s.i];s.still+=dt;s.shake=Math.max(0,s.shake-dt*2.2);
-  if(U.t.value-p.hurt>5&&p.hp<100)p.hp=Math.min(100,p.hp+7*dt);
+  if(p.hp<100){const q=U.t.value-p.hurt;if(q>5&&p.hp<60)p.hp=Math.min(60,p.hp+7*dt);else if(q>25)p.hp=Math.min(100,p.hp+3*dt)}
   const go=(press('KeyW')||press('ArrowUp'))-(press('KeyS')||press('ArrowDown')),sd=(press('KeyA')||press('ArrowLeft'))-(press('KeyD')||press('ArrowRight')),frozen=s.out||story.freeze||s.arrest||DEAL.on;
   if(p.car?.craft)playerCraft(p.car,dt,go,sd,frozen);
   else if(p.car){const v=p.car;let I=frozen?{on:1,t:0,b:Math.abs(v.v)>.4?1:0,s:0}:{on:1,t:Math.max(go,stick.gas,0),b:Math.max(-go,stick.brake,0),s:clamp(sd-stick.x,-1,1),hand:!!keys.Space};if(s.bot&&!frozen)I=s.bot(v,dt)||I;
@@ -150,7 +150,7 @@ function playerStep(dt){
   else{
     let mx=0,mz=0,want=0;if(p.down>0){p.down-=dt;p.act='down';if(p.fx||p.fz){const q=Math.exp(-3*dt),X=p.x+p.fx*dt,Z=p.z+p.fz*dt;if(!W.inside(X,Z)&&!deep(X,Z)){p.x=X;p.z=Z}p.fx*=q;p.fz*=q}if(p.down<=0){p.act='stand';p.fx=p.fz=0}}
     else if(!frozen){const f=go-stick.y,l=sd-stick.x,m=Math.min(1,Math.hypot(f,l));if(m>.08){const a=s.yaw+Math.atan2(l,f);mx=Math.sin(a);mz=Math.cos(a);want=(keys.ShiftLeft||keys.ShiftRight||stick.run?6.3:m>.75?3.3:1.7)*c.run}if(s.bot){const b=s.bot(p,dt);if(b){mx=b[0];mz=b[1];want=b[2]}}if(keys.Space&&p.air<=0&&!p.held){p.vy=4.3;p.air=.001;p.held=1}if(!keys.Space)p.held=0}
-    const aim=s.aim&&!frozen&&!(p.down>0);if(aim)want=Math.min(want,GUN.z>.5?1.9:3);p.go=lerp(p.go,want,Math.min(1,dt*(want>p.go?6:9)));if(p.go<.05)p.go=0;if(want){p.mh=Math.atan2(mx,mz);if(!aim)p.h=turn(p.h,p.mh,Math.min(1,dt*11))}if(aim){p.h=turn(p.h,s.yaw,Math.min(1,dt*18));p.strafe=turn(0,(p.mh??p.h)-p.h,1)}else{p.mh=p.h;p.strafe=0}   /* aiming: face where the camera looks and step sideways or backwards */
+    if(p.slip&&!frozen){const a=p.slip.x-p.x,b=p.slip.z-p.z,d=Math.hypot(a,b);if((p.slip.t-=dt)<0||d<.10||want>0)p.slip=null;else{mx=a/d;mz=b/d;want=Math.min(3.4,d*7)}}const aim=s.aim&&!frozen&&!(p.down>0);if(p.low&&!p.slip)want=Math.min(want,1.9);if(aim)want=Math.min(want,GUN.z>.5?1.9:3);p.go=lerp(p.go,want,Math.min(1,dt*(want>p.go?6:9)));if(p.go<.05)p.go=0;if(want){p.mh=Math.atan2(mx,mz);if(!aim)p.h=turn(p.h,p.mh,Math.min(1,dt*11))}if(aim){p.h=turn(p.h,s.yaw,Math.min(1,dt*18));p.strafe=turn(0,(p.mh??p.h)-p.h,1)}else{p.mh=p.h;p.strafe=0}   /* aiming: face where the camera looks and step sideways or backwards */
     const vx=Math.sin(p.mh)*p.go,vz=Math.cos(p.mh)*p.go,ox=p.x,oz=p.z;p.x+=vx*dt;p.z+=vz*dt;for(let q=0;q<2;q++){walls(p.x,p.z,.32,(nx,nz,d)=>{d=Math.min(d,.8);p.x+=nx*d;p.z+=nz*d});carsNear(p.x,p.z,5,(u,kind)=>{if(u.gone)return;for(const[o,r]of circles(u)){const ax=p.x-u.x-Math.sin(u.h)*o,az=p.z-u.z-Math.cos(u.h)*o,d=Math.hypot(ax,az)||.01,R0=r+.26;if(d<R0&&p.air<.9){p.x+=ax/d*(R0-d);p.z+=az/d*(R0-d);const cv=kind==1?u.v:spd2(u);if(q==0&&cv>5&&p.down<=0){p.down=1.6+Math.min(1.6,cv*.08);p.act='down';p.go=0;p.fx=Math.sin(u.h)*cv*.55+ax/d*2;p.fz=Math.cos(u.h)*cv*.55+az/d*2;hurt(cv*2.6);sfx('crash',cv*.6)}}}})}if(deep(p.x,p.z)){p.x=ox;p.z=oz;p.go*=.5}
     p.gy=lerp(p.gy??0,ground(p.x,p.z),Math.min(1,dt*13));if(p.air>0||p.vy>0){p.vy-=12.5*dt;p.air+=p.vy*dt;if(p.air<=0){p.air=0;p.vy=0}}p.y=p.gy+p.air;if(p.punch>0)p.punch-=dt;s.near=p.down>0?null:nearestRide(p)}
   Object.assign(bike,{x:p.x,z:p.z,h:p.car?p.car.h:p.h,v:p.car?p.car.v:p.go});
@@ -173,7 +173,7 @@ const TG=new T.Vector3,CP=new T.Vector3,CE=new T.Euler(0,0,0,'YXZ');
 function follow(dt){
   const s=street,p=me(),v=p.car,moto=v&&KINDS[v.kind].moto,sp=v?Math.abs(v.v):0;
   if(v&&s.still>1.1&&!(drag&&!drag.t)){const h=v.v<-1.5?v.h+Math.PI:sp>4?Math.atan2(v.vx,v.vz):v.h;s.yaw=turn(s.yaw,v.v<-1.5?v.h:h,Math.min(1,dt*(1.2+sp*.09)));s.pit=lerp(s.pit,moto?.13:CC1(v),Math.min(1,dt*1.5))}
-  const yaw=s.yaw+(keys.KeyC&&v?Math.PI:0),az=v?0:GUN.z,scp=GUNS[p.sel||0]?.scope,CC=v?.craft?craftCam(v):null,far0=CC?(CC[0]+sp*(v.kind==YACHT?.1:.05))*(v.kind==YACHT?Math.sqrt(s.zoom):s.zoom)*(cam.aspect<1?1.2:1):lerp((v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),scp?.8:1.75,az),up=CC?CC[1]:v?(moto?1.35:1.45):lerp(1.52,1.58,az);
+  const yaw=s.yaw+(keys.KeyC&&v?Math.PI:0),az=v?0:GUN.z,scp=GUNS[p.sel||0]?.scope,CC=v?.craft?craftCam(v):null,far0=CC?(CC[0]+sp*(v.kind==YACHT?.1:.05))*(v.kind==YACHT?Math.sqrt(s.zoom):s.zoom)*(cam.aspect<1?1.2:1):lerp((v?(moto?4.3:5.9+(KINDS[v.kind].L-4.4)*.8)+sp*.035:3.5)*s.zoom*(cam.aspect<1?1.25:1),scp?.8:1.75,az),up=CC?CC[1]:v?(moto?1.35:1.45):lerp(1.52,1.58,az)-(p.lowK||0)*.42;
   const hx=v?v.x:p.x,hz=v?v.z:p.z,sx=Math.sin(yaw),cx=Math.cos(yaw),side=v||W.hitB(hx-cx*.62,hz+sx*.62)>p.y+1?0:lerp(.42*Math.min(1,s.zoom),cam.aspect<1?.3:.52,az);TG.set(hx-cx*side,(v?v.y:lerp(p.gy??0,p.y,.6))+up,hz+sx*side);
   /* weight: the camera drops back when the car pulls away and leans in when it brakes */
   if(v){const g=clamp((v.v-(s.pv??v.v))/Math.max(dt,.004),-24,16);s.push=lerp(s.push||0,g>0?g*.055:g*.03,Math.min(1,dt*3))}else s.push=lerp(s.push||0,0,Math.min(1,dt*4));s.pv=v?v.v:undefined;const far=far0+s.push;

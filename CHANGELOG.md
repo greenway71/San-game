@@ -2,6 +2,16 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v21 - 24 December 2026
+Better gunfights.
+- Bullets stop at cars, walls, crates and trunks, for everybody. Press C (Cover on a phone) to crouch behind the nearest thing. Aim to come up and shoot, let go to drop down again.
+- Police and gangsters take cover too. They come up to shoot, duck when you hit them, and some walk around you when you stay hidden.
+- First aid kits: lifeguard towers, the gang's corner, or $250 at the gun dealer. Carry three, press Z or tap the green cross.
+- Body armour, $900 at the gun dealer. The blue bar under your health shows what is left.
+- Health comes back by itself only up to 60 percent, then slowly.
+- Kits and armour are saved.
+- Fixed: damaged cars looked striped all over, windows too. Now they have scrapes and dents in the paint.
+
 ## v20 - 24 December 2026
 Helicopter, speedboats, a yacht, and a gang.
 - A helicopter waits on a round landing pad near the start. Space up, Shift down, W A S D to fly. It hovers by itself and lands on open ground, sand, roofs, water and the yacht. It breaks if you hit towers. Phones get Up and Down buttons.

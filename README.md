@@ -22,6 +22,8 @@ The first load of the real map can take up to a minute. With no map access, it u
 | 4 to 9 | 4 is empty hands, 5 to 9 are the guns |
 | Left click / right click | shoot / hold to aim |
 | R | reload with a gun in your hand (in a car: radio) |
+| C | take cover behind the nearest car or wall, or stand up |
+| Z | use a first aid kit |
 | 1 2 3 | switch to Kai, Jess or Marco |
 | M | map (click it to set a route) |
 | V / C | camera distance / look back |
@@ -44,6 +46,10 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 **Police:** officers get out of their cars, run to you and arrest you if you stand still, also out of a car. From four stars, or if you shoot, they shoot back. Drive off and they go back to their cars.
 
 **Guns:** five invented ones. Gull (pistol), Rip (machine pistol), Dumper (shotgun), Headland (rifle) and Lookout (long rifle with a scope). Everyone starts with the Gull. It and the Rip also work from a car. People who are hit fall down and get up later. There is no blood.
+
+**Cover:** bullets stop at cars, walls, crates and trunks, for you and for them. Press C to crouch behind something, aim to come up and shoot. Police and gangsters hide too, and come up to shoot. A car that takes too much burns and blows up, so do not stay behind it.
+
+**Health:** it comes back by itself up to 60 percent, and to the top only after a long rest. First aid kits lie at the lifeguard towers and by the gang's corner (carry three). The gun dealer sells them for $250, and body armour for $900.
 
 **Dealers:** orange dot on the map for guns and bullets, green dot for vehicles. Buy a hatch, sedan, ute, SUV, coupe or motorbike in a colour you pick, or drive one there to sell it. Guns and bought vehicles are saved.
 
@@ -158,6 +164,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node fly_thumbs.mjs             # flying with two thumbs on a phone
     node fly_speed.mjs              # how smooth flying and boating are, in a real window
     node ask.mjs surfers file.js    # runs a small file inside the game and prints what it returns
+    node cover.mjs surfers          # taking cover, first aid and armour (then parts: you,them,kits)
     node guns.mjs surfers           # shooting, police on foot, arrests and dealers (then parts: hold,shoot,bust,fight,deal)
     node guns_mouse.mjs             # guns and the shop with a real mouse and keyboard
     node thumbs.mjs                 # the street game with taps and drags, tall and wide phone

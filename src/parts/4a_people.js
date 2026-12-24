@@ -88,7 +88,7 @@ function drawFolk(P,folk,ps,dt,cx,cz){
       let A;if(f.mix>0){A=motion(PA,c,f.ph);if(f.mix<1){motion(PZ,PB.clips[f.idle],f.it);mixMotion(A,PZ,1-f.mix)}}else A=motion(PA,PB.clips[f.idle],f.it);
       if(f.act=='sit'){setD(A,4,.13,-.10,1);setD(A,5,.02,-1,.06);setD(A,6,-.16,-.10,1);setD(A,7,.0,-1,-.10);for(const k of[7,8,9,10])A[k*4]=A[k*4+1]=A[k*4+2]=0,A[k*4+3]=1;setD(A,0,.10,-.9,.30);setD(A,1,-.25,-.45,.9);setD(A,2,-.10,-.9,.30);setD(A,3,.25,-.45,.9)}
       if(way&&f.mix>0){const a=clamp(rev?way-Math.sign(way)*Math.PI:way,-1.15,1.15)*f.mix,c=Math.cos(a),s=Math.sin(a);for(let k=4;k<8;k++){const o=LD(k),x=A[o],z=A[o+2];A[o]=x*c+z*s;A[o+2]=z*c-x*s}}
-      if(f.act=='moto')rideMoto(A,B);if(f.surfer)surfPose(f,A);if(f.wv)ridePose(f.wv,A);if(f.punch>0)swing(A,B,f.punch);else if(f.gun&&f.act=='stand')gunPose(f,A,B);if((f.up||f.grab||f.duck>U.t.value)&&f.act!='down')bodyPose(f,A);
+      if(f.act=='moto')rideMoto(A,B);if(f.surfer)surfPose(f,A);if(f.wv)ridePose(f.wv,A);if(f.punch>0)swing(A,B,f.punch);else if(f.gun&&f.act=='stand'){if(f.lowK>0)lowPose(f,A);gunPose(f,A,B)}else if(f.lowK>0&&f.act=='stand')lowPose(f,A);if((f.up||f.grab||f.duck>U.t.value)&&f.act!='down')bodyPose(f,A);
       if(f.act=='lie'||f.act=='down'){setD(A,0,.35,-1,0);setD(A,1,.2,-1,.05);setD(A,2,-.35,-1,0);setD(A,3,-.2,-1,.05);if(f.who%2){setD(A,6,-.06,-.78,.62);setD(A,7,0,-.70,-.71)}}
       if(f.phone){setD(A,2,-.05,-.95,.22);setD(A,3,.28,.42,.86);for(const[k,a]of[[3,.10],[4,.24]]){yq[0]=Math.sin(a);yq[1]=yq[2]=0;yq[3]=Math.cos(a);qm(tq,yq,0,A,k*4);A.set(tq,k*4)}}
       if(f.boardOn){setD(A,2,-.42,-.9,.02);setD(A,3,-.02,-.98,.18)}
