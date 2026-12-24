@@ -134,7 +134,7 @@ function build(map,place,isSketch){
   const lid=(M,p,y,c,code)=>{const o=M.p.length/3,v=p.map(a=>new T.Vector2(a[0],a[1]));p.forEach(a=>M.v(a[0],y,a[1],0,1,0,c,0,0,code));for(const f of T.ShapeUtils.triangulateShape(v,[])){const[a,b,c2]=f.map(i=>v[i]),up=(b.x-a.x)*(c2.y-a.y)-(b.y-a.y)*(c2.x-a.x)<0;M.i.push(o+f[0],o+f[up?1:2],o+f[up?2:1])}};
   const under=(M,p,y,c)=>{const o=M.p.length/3,v=p.map(a=>new T.Vector2(a[0],a[1]));p.forEach(a=>M.v(a[0],y,a[1],0,-1,0,c,0,0,9.5));for(const f of T.ShapeUtils.triangulateShape(v,[])){const[a,b,c2]=f.map(i=>v[i]),up=(b.x-a.x)*(c2.y-a.y)-(b.y-a.y)*(c2.x-a.x)<0;M.i.push(o+f[0],o+f[up?2:1],o+f[up?1:2])}};
   const wall=(M,a,b,y0,y1,N,c,A)=>M.quad([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],N,c,A);
-  const hedges=[],shops=[];let nB=0;
+  const hedges=[],shops=[],rooms=[];let nB=0;
   for(const b of list){const{p,h,sd,house,low}=b,k=Math.floor(b.cx/300)+','+Math.floor(b.cz/300);if(!cells.has(k))cells.set(k,new M3);const M=cells.get(k),tall=h>14&&!house,nm=b.t.name||'',R1=rand(sd*91.7+3),R2=rand(sd*53.1+8),lm=b.q1?'q1':/\bsoul\b/i.test(nm)?'soul':/circle on cavill/i.test(nm)?'circle':/novotel/i.test(nm)?'novotel':'';nB++;
     /* families seen in Surfers Paradise: 0 white with glass rails, 1 cream eighties, 2 dark office glass, 3 white with solid balcony fronts, 4 orange brick, 5 teal glass, 6 cream hotel */
     let set,rail='',shape='flat',D=1.2;if(tall){if(h<40&&R2>.62){set=4;shape='none'}else if(R1<.15){set=0;rail='glass'}else if(R1<.28){set=0;rail='glass';shape='wave';D=1.7}else if(R1<.42){set=3;rail='solid'}else if(R1<.55){set=3;rail='solid';shape='scallop';D=1.5}else if(R1<.66){set=R2>.4?3:0;rail=R2>.4?'solid':'glass';shape='saw';D=1.6}else if(R1<.76){set=1;D=.95}else if(R1<.85){set=6;shape='none'}else if(R1<.93){set=5;shape='none'}else{set=2;shape='none'}
@@ -145,7 +145,7 @@ function build(map,place,isSketch){
       mit=(i,d)=>{const o=offs(p,1)[i];return[o[0]-p[i][0],o[1]-p[i][1]]},ms=tall?offs(p,1).map((o,i)=>[o[0]-p[i][0],o[1]-p[i][1]]):null;let run=0;
     p.forEach((a,i)=>{const d=p[(i+1)%p.length],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<.1)return;const nx=-(d[1]-a[1])/l,nz=(d[0]-a[0])/l,N=[nx,0,nz],mx=(a[0]+d[0])/2,mz=(a[1]+d[1])/2;
       let y=low;const shop=isShop[i];
-      if(shop){const n=Math.max(1,Math.round(l/4.7)),o=Math.floor(rand(mx+mz)*50),top=Math.min(GF,h);wall(M,a,d,0,top,N,WHITE,[[o,0,3+hs],[o+n,0,3+hs],[o+n,1,3+hs],[o,1,3+hs]]);y=top;shops.push([mx+nx*2,mz+nz*2]);
+      if(shop){const n=Math.max(1,Math.round(l/4.7)),o=Math.floor(rand(mx+mz)*50),top=Math.min(GF,h);shopWall(M,wall,p,a,d,l,N,n,o,hs,Math.floor((sd*7.31)%1*95),top,rooms);y=top;shops.push([mx+nx*2,mz+nz*2]);
         if(h>4.4&&rand(mx+mz*3)>.18){const ac=AWN[rand(mx*3.1+mz)*6|0],D=2.7,Y=Math.min(4.66,h-.3),t=.3,A=[a[0]+nx*D,a[1]+nz*D],B=[d[0]+nx*D,d[1]+nz*D],z=[[0,0,9.5],[0,0,9.5],[0,0,9.5],[0,0,9.5]];
           M.quad([[A[0],Y+t,A[1]],[B[0],Y+t,B[1]],[d[0],Y+t,d[1]],[a[0],Y+t,a[1]]],[0,1,0],flatR,z);M.quad([[a[0],Y,a[1]],[d[0],Y,d[1]],[B[0],Y,B[1]],[A[0],Y,A[1]]],[0,-1,0],SLAB[0],z);wall(M,A,B,Y,Y+t,N,ac,[[0,0,10.5],[0,0,10.5],[0,0,10.5],[0,0,10.5]]);
           const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l;wall(M,a,A,Y,Y+t,[-ux,0,-uz],ac,[[0,0,10.5],[0,0,10.5],[0,0,10.5],[0,0,10.5]]);wall(M,B,d,Y,Y+t,[ux,0,uz],ac,[[0,0,10.5],[0,0,10.5],[0,0,10.5],[0,0,10.5]])}}
@@ -309,7 +309,7 @@ function build(map,place,isSketch){
   const mids=new Map();for(const[id,a]of nodes){const c=a.filter(m=>car(m.r));if(c.length<2)continue;for(const{r,i}of c)if(i>0&&i<r.pts.length-1)put(mids,r,{id,p:r.pts[i],s:r.cum[i],half:Math.max(...c.filter(m=>m.r!=r).map(m=>m.r.half),3)})}
   const near2=(x,z,g)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of solid.get(hash(x+i*5,z+j*5))||[])if(Math.hypot(x-o[0],z-o[1])<(o[2]||2)+g)return true;return false};
   for(let i=seats.length-1;i>=0;i--)if(inside(seats[i][0],seats[i][1]))seats.splice(i,1);
-  W={floor,lawn,near2,seats,guards:tow.map(a=>[a[0]+4.5,a[1]+1.5]),mids,group,hx,hz,near,inside,hitB,wet,sand,shoreAt,col,px,pz,CW,CH,roads,nodes,at,car,other,isSketch,nB,signals,lens,parked:cars,beach,track,inst,farList,solid,finds:[],juncs,bgrid,list,shopAt:new Set(shops.flatMap(([x,z])=>[hash(x,z),hash(x+18,z),hash(x-18,z),hash(x,z+18),hash(x,z-18)]))};
+  W={floor,lawn,near2,seats,guards:tow.map(a=>[a[0]+4.5,a[1]+1.5]),mids,group,hx,hz,near,inside,hitB,wet,sand,shoreAt,col,px,pz,CW,CH,roads,nodes,at,car,other,isSketch,nB,signals,lens,parked:cars,beach,track,inst,farList,shopL:shopMeshes(group,rooms),solid,finds:[],juncs,bgrid,list,shopAt:new Set(shops.flatMap(([x,z])=>[hash(x,z),hash(x+18,z),hash(x-18,z),hash(x,z+18),hash(x,z-18)]))};
   /* things to find: the tallest named buildings, each marked at the closest street */
   const seen=new Set;for(const b of named.sort((a,b)=>b.tip-a.tip)){if(W.finds.length>=8)break;if(seen.has(b.name)||Math.abs(b.x)>hx-40||Math.abs(b.z)>hz-40)continue;
     let s=null;for(let r=0;r<=80&&!s;r+=20)for(let k=0;k<8;k++){const c=near(b.x+Math.cos(k*.785)*r,b.z+Math.sin(k*.785)*r,r=>r.k!=1);if(c&&!inside(c.x,c.z)&&(!s||Math.hypot(c.x-b.x,c.z-b.z)<Math.hypot(s.x-b.x,s.z-b.z)))s=c}

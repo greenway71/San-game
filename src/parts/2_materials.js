@@ -139,24 +139,36 @@ function makeMaterials(){
       vec3 sc=mix(deep,vec3(.93,.96,.97),clamp(foam,0.,1.));
       A=mix(A,sc,wet);R0=mix(R0,mix(.09,.8,foam),wet);n.x+=cos(ph)*zone*.7;WN=normalize(mix(WN,vec3(n.x*.42,1.,n.y*.42),wet));}
     diffuseColor=vec4(A,1.);`});
-  MAT.build=patch(std({}),{uniforms:{uB:{value:TEX.bays},uF:{value:TEX.fronts}},pars:'uniform mediump sampler2DArray uB,uF;',color:`
+  MAT.build=patch(std({}),{uniforms:{uB:{value:TEX.bays},uF:{value:TEX.fronts},uH:{value:HOLES()},uSr:{value:new T.Vector2(SHOPR[0],SHOPR[1])}},pars:'uniform mediump sampler2DArray uB,uF;uniform vec4 uH[16];uniform vec2 uSr;',color:`
     float code=floor(vI.z+.002),hs=floor(fract(vI.z+.002)*97.+.3)/97.;
     if(code<8.||code>10.5){vec2 q=vI.xy,id=floor(q),f=fract(q),dx=dFdx(q),dy=dFdy(q);f.y=1.-f.y;dx.y=-dx.y;dy.y=-dy.y;vec3 c;
       if(code<2.5||code>10.5){float l=(code<2.5?code:code-8.)*16.+floor(h1(id+hs*57.)*16.);bool mir=h1(id+hs*91.+4.)>.5&&code!=2.&&code!=13.;if(mir){f.x=1.-f.x;dx.x=-dx.x;dy.x=-dy.x;}c=textureGrad(uB,vec3(clamp(f,.006,.994),l),dx*.6,dy*.6).rgb;}
-      else{float l=code<3.5?mod(id.x*5.+floor(hs*16.),16.):code+12.;c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx*.6,dy*.6).rgb;}
+      else{float l=code<3.5?mod(id.x*5.+floor(hs*16.),16.):code+12.;
+        if(code<3.5&&id.y>1.5){vec4 H=uH[int(l+.5)];float v=1.-f.y;if(f.x>H.x&&f.x<H.z&&v<H.y){float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));if(uCam.y<60.&&dn>=smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz)))discard;}}   // the window is open: a real room stands behind it
+        c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx*.6,dy*.6).rgb;}
       float g=lum(c),fa=clamp(max(length(dx),length(dy))*1.5,0.,1.);
       float gl=smoothstep(.36,.12,g)*step(c.r,c.b*1.25);if(code==2.)gl=max(gl,step(.05,f.x)*step(f.x,.96)*step(.05,f.y)*step(f.y,.8));
       if(code==13.)gl=step(.04,f.x)*step(f.x,.97)*step(.03,f.y)*step(f.y,.84)*.85;
       if(code<1.5)gl=max(gl,.55*step(.08,f.x)*step(f.x,.92)*step(.14,f.y)*step(f.y,.6)*smoothstep(.0,.05,c.b-c.r));
+      float ge=code<1.5?max(smoothstep(.36,.12,g)*step(c.r,c.b*1.25),.55*step(.08,f.x)*step(f.x,.92)*step(.14,f.y)*step(f.y,.6)*smoothstep(.06,.16,c.b-c.r)):code<8.?smoothstep(.26,.05,g)*step(c.r,c.b*1.25):gl;   // which parts are glass that can light up at night
       c=mix(c,c*vColor,1.-gl*.8);diffuseColor.rgb=c*(1.-.35*gl);R0=mix(.82,.07,gl);
       vec3 N=normalize(vWN);vec3 tg=normalize(cross(vec3(0.,1.,0.),N));float w=(h1(id*1.7+hs)-.5)*.05,w2=(h1(id*2.3+hs+5.)-.5)*.05;WN=normalize(N+gl*(tg*w+vec3(0.,w2,0.)));
       if(code>2.5&&code<3.5)GLOW=.22*smoothstep(.25,.7,g);
-      if(uNt>0.){if(code>2.5&&code<3.5)EMI=c*(.35+1.1*smoothstep(.10,.6,g))*vec3(1.05,.95,.80);
-        else if(gl>.15){float q=h1(id*3.1+hs*41.),on=mix(step(.60,q)*step(h1(id*7.7+hs*3.),uNt*1.02),.34,fa);vec3 w=mix(vec3(1.,.60,.27),vec3(.72,.86,1.),step(.80,h1(id*1.3+hs*7.)));EMI=w*gl*on*(.18+.75*h1(id*5.3+hs))*(.45+.55*f.y)*(.5+g*2.2);}}
+      if(uNt>0.){if(code>2.5&&code<3.5){EMI=c*(.35+1.1*smoothstep(.10,.6,g))*vec3(1.05,.95,.80);if(id.y>1.5)EMI*=mix(.30,1.,max(step(f.y,.285),smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz))));}
+        else if(ge>.1){float q=h1(id*3.1+hs*41.),hw=code>3.5&&code<8.?1.:0.,on=mix(step(.60,q)*step(h1(id*7.7+hs*3.),uNt*1.02),.34,fa);vec3 w=mix(vec3(1.,.60,.27),vec3(.72,.86,1.),step(.80,h1(id*1.3+hs*7.))*(1.-hw));EMI=w*(1.-.55*hw)*ge*smoothstep(.1,.4,ge)*on*(.18+.75*h1(id*5.3+hs))*(.45+.55*f.y)*(.5+min(g,.55)*2.2);}}
       float dirt=1.-.14*ns(vec2(vI.x*3.,vI.y*.6)+hs*9.)*(step(code,7.)+step(10.5,code));diffuseColor.rgb*=dirt;}
     else if(code<9.){float r=sin(vI.x*31.4);diffuseColor.rgb*=.93+.1*r*(1.-smoothstep(25.,70.,distance(vP,uCam)))+.1*(ns(vP.xz*.8)-.5);R0=.5;}
     else if(code<10.){vec3 c=mix(vec3(.62),surf(vWN.y>.6||vWN.y<-.6?vP.xz:vec2(dot(vP.xz,vec2(.8,.77)),vP.y),1.,3.4),.6);diffuseColor.rgb*=c/.62;bA=.25;R0=.88;if(vWN.y>.6){${FLAT}}else{float st=ns(vec2(dot(vP.xz,vec2(1.3)),vP.y*.12));diffuseColor.rgb*=1.-.13*smoothstep(.55,.9,st);}}
     else{R0=fract(vI.z);}`});
+  /* inside a shop. The colours already hold the light of its lamps. 2+: a piece of the shop photo, 20+: lamps, 22+: a TV */
+  MAT.shop=patch(std({}),{uniforms:{uF:{value:TEX.fronts}},pars:'uniform mediump sampler2DArray uF;',color:`float z=vI.z;vec3 a=vColor;R0=.7;float glow=mix(1.75,1.55,uNt);
+    if(z>=22.){vec2 q=vI.xy;float s=floor(uT*.37),k=fract(uT*.37);vec3 A=vec3(h1(vec2(s,1.)),h1(vec2(s,2.)),h1(vec2(s,3.)));float w=ns(vec2(q.x*3.+s*7.+k*1.5,q.y*3.+s)),b=smoothstep(.45,.55,w);a=mix(mix(vec3(.10,.35,.60),vec3(.12,.45,.16),step(q.y,.45)),A*.9+.1,b*.7);a+=.25*step(.88,q.y)*step(q.x,.3);a*=1.4;R0=.1;glow*=1.2;}
+    else if(z>=20.){a=vColor;glow*=mix(4.5,3.2,uNt);}
+    else if(z>=2.){a=texture(uF,vec3(vI.xy,floor(z-2.)),-.8).rgb;a*=a*.35+.85;a*=vColor;}
+    else if(z>=1.){R0=.35;vec2 q=vI.xy;float r=h1(floor(vP.xz*41.)+floor(vP.y*3.)),lb=step(.12,q.x)*step(q.x,.88)*step(.28,q.y)*step(q.y,.74);a=mix(a,r<.5?vec3(.80)*lum(a+.55):a*.35,lb);float tx=step(.22,q.x)*step(q.x,.78)*step(.5,fract(q.y*11.+r))*lb*step(.35,h1(vec2(floor(q.x*9.),floor(q.y*11.))+r));a*=1.-.55*tx;a*=1.-.35*step(.93,q.y);}
+    else R0=z;
+    a*=1.+.05*(ns(vP.xz*3.)-.5);diffuseColor.rgb=a*.34;GLOW=glow;`});
+  MAT.shopGlass=patch(new T.MeshStandardMaterial({transparent:true,opacity:.13,roughness:.04,color:'#cfe6ea',depthWrite:false,envMapIntensity:1.7,side:T.DoubleSide}),{color:''});
   MAT.glass=std({transparent:true,opacity:.2,roughness:.05,color:'#bfe0e2',depthWrite:false,envMapIntensity:1.6});
   MAT.plain=patch(std({side:T.DoubleSide}),{color:'R0=fract(vI.z);if(vI.z>2.5)EMI=vColor*7.;if(R0>.935&&R0<.96&&abs(vWN.y)<.8){float k=ns(vec2(dot(vP.xz,vec2(17.,13.)),vP.y*4.))*.6+ns(vec2(dot(vP.xz,vec2(41.,-37.)),vP.y*11.))*.4;diffuseColor.rgb*=.55+.8*k;}'});
   const cut=(m,extra={})=>std({map:m,alphaTest:.42,alphaToCoverage:true,side:T.DoubleSide,roughness:.75,...extra});
