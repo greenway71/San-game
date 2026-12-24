@@ -186,7 +186,7 @@ function build(map,place,isSketch){
       else if(tall&&R3<.52&&p.length<9){core(h,.45,3.6);p.forEach((a,i)=>{const d=p[(i+1)%p.length],l=Math.hypot(d[0]-a[0],d[1]-a[1]);if(l<maxL*.7)return;const N=[-(d[1]-a[1])/l,0,(d[0]-a[0])/l],y1=h+2+R1*3,y2=h+5+R2*5;for(const[n,A,B,ya,yb]of[[N,a,d,y1,y2],[[-N[0],0,-N[2]],d,a,y2,y1]])M.quad([[A[0],h+.8,A[1]],[B[0],h+.8,B[1]],[B[0],yb,B[1]],[A[0],ya,A[1]]],n,rc0,z9)})}
       else if(tall&&R3<.68){core(h,.5,3.8);top2(p,h+5.3);const o=offs(p,.9);under(M,o,h+4.6,SLAB[0]);box(o,h+4.6,h+5.3,rc0,9);p.forEach((a,i)=>{const k=[a[0]+(b.cx-a[0])*.04,a[1]+(b.cz-a[1])*.04],w=.28;box([[k[0]-w,k[1]+w],[k[0]+w,k[1]+w],[k[0]+w,k[1]-w],[k[0]-w,k[1]-w]],h,h+4.6,RAIL[0],9)})}
       else{core(h,.42,tall?3.6:2.1);if(tall&&R3>.9)group.add(new M3().add(new T.CylinderGeometry(.08,.22,14,6).translate(b.cx,h+10,b.cz),'#dfe4e6',.4).mesh(MAT.plain))}}}
-  const shopsIn=nameShops(rooms,X,Object.keys(PLACES).find(k=>PLACES[k].name==place.name),isSketch);
+  const shopsIn=nameShops(rooms,X,Object.keys(PLACES).find(k=>PLACES[k].name==place.name),isSketch,(x,z)=>hitB(x,z)>4);
   for(const M of cells.values())group.add(M.mesh(MAT.build));if(glassM.i.length){const o=glassM.mesh(MAT.glass,false);o.renderOrder=5;group.add(o)}
 
   /* planting */

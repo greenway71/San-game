@@ -27,7 +27,7 @@ The first load of the real map can take up to a minute. With no map access, it u
 | 1 2 3 | switch to Kai, Jess or Marco |
 | M | map (click it to set a route) |
 | V / C | camera distance / look back |
-| G | start the side job, or open the shop, you are standing in |
+| G | start the side job you are standing in, order at the counter of a shop, or sit down at a free table |
 | J | stop a mission |
 | H / Q | horn / picture quality |
 | R in a car | radio: next station or off |
@@ -40,6 +40,8 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 **Saving:** the game saves by itself every 30 seconds, after missions, and when you leave the page. It is kept in this browser on this device, and nothing is sent anywhere. Clearing the browser's data deletes it, and a private window forgets it when closed. Next time, press Continue on the start screen. New game asks first, then clears the save but keeps best times and settings. A mission you left half way has to be started again.
 
 **Time and weather:** they change by themselves. A whole day takes about 22 minutes: sunrise, midday, sunset, then night with street lamps and lit windows. Showers come and go. The game remembers the hour when you come back.
+
+**Inside the shops:** every shop has a door you can walk through. Go to the counter and press G. What each kind of shop sells is one list, `SELL` in `4x_inside`: name, one line, price and what it does. Walls and furniture to bump into are worked out from the shapes of the room, so a new kind of room needs no extra work.
 
 **Shops:** about a thousand real businesses of the three suburbs have a twisted twin at the same spot: the same kind of shop, with a joke for a name. Each of the 34 kinds of shop has a real room behind its window, with people at work: baristas, cooks in chef hats, barbers, tattooists, chemists in white coats, bar staff, waiters and shop assistants. Guests eat and drink, and people from the street walk in, order and come out with a cup or a bag.
 
@@ -118,7 +120,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |
 
-Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `3a_shops2` eighteen more kinds of room and small details in all of them, `3a_signs` shop names, signs and what stands outside the door (names in `src/data/names.json`: latitude, longitude, kind, name), `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
+Code parts: `1_map` loads streets, `2_materials` surfaces and light, `2b_night` night, lamps, headlights, rain, `2c_day` time of day and weather, `3a_shops` rooms inside the shops, `3a_shops2` eighteen more kinds of room and small details in all of them, `3a_signs` shop names, signs and what stands outside the door (names in `src/data/names.json`: latitude, longitude, kind, name), `4x_inside` walking into shops, buying things, clothes and flats, `4k0_staff` shop workers, guests and visitors, `3_world` city, `3b_vehicles` cars and motorbikes, `3c_craft` shapes of the helicopter, boat and yacht, `4s_craft` flying and boating, `4t_gang` the gang, `4_life` traffic, people and tram, `4a_people` skeletons and walking, `4b_race` timed ride, `4c_street` characters, driving, police and camera, `4i_film` film scenes, `4i_undertow` story chapters 6 to 8, voices and radio, `4a0_vox` where each spoken line sits (written by `tools/voices.mjs`), `4j_city` city, engine and weather sounds, `4k_fx` smoke, dust, sparks, skid marks and gulls, `4d_story` chapter 1, on-screen display and sounds, `4e_smash` things vehicles knock over, `4f_surf` surfers and their waves, `4g_bumps` people and cars bumping into each other, `4h_jobs` story chapters 2 to 5 and side jobs, `4l_wave` the breaking wave, `4m_barrel` riding, tricks, scores and surf cameras, `4n_barrel_ui` the surf menu, heat, practice and results, `4o_menu` saving, the pause menu and going back to the start, `4p_guns` guns, aiming and shooting, `4q_police` officers on foot and arrests, `4r_deals` gun and car dealers, `5_main` bike, sound and screen.
 
 ## Build
 
@@ -189,6 +191,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
     node day.mjs                    # pictures through the day, then a whole day at speed, looking for jumps in the light
     node shops.mjs 1,12 21 4        # looks into shops (kinds 0 to 33, hour, seconds to let people work)
+    node ask.mjs surfers inside.js  # walks through every shop door, then into each kind of shop and buys everything
     node shop_life.mjs              # four minutes of street life: do visitors get in, served and out again
     node city_sound.mjs             # city, engine and weather sounds load and follow the game
     node touch.mjs                  # phone-sized run with taps and drags
@@ -202,7 +205,8 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
 - `play/index.html` opened as a file cannot read `play/maps/`. It asks the free map services instead, which are often busy.
 - On phones, the newer kinds of shop show a similar shop's picture from far away, to save memory.
 - Shops without a real business behind them share about a hundred spare names, so far apart you will see some names again.
-- You can look into the shops but not walk in yourself. Rooms appear when you come within about 80 metres.
+- Rooms appear when you come within about 80 metres. On street corners two rooms can need the same space: the one whose door you are closest to is open, and the other shows a picture until you walk to it.
+- About sixty walls on sharp corners in Surfers Paradise have no space for a room. They have a closed roller shutter and are not shops.
 - Officers walk straight at you and step around things, so a fence or wall can hold them up for a moment.
 - Crashed cars get scratched and bent all over, not just where they were hit.
 - The drawn story panels were made before the new characters, so their faces differ.

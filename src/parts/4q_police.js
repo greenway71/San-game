@@ -13,12 +13,12 @@ const freeCop=()=>life.law.L.some(f=>f.hide||f.hp<=0&&f.down>0&&U.t.value>f.gone
 /* two officers step out. bail: their car is burning, so nobody goes back to it */
 function crewOut(c,bail){if(c.crew?.length)return true;const L=[];for(const side of[-1,1]){const f=nextCop();if(!f)break;let[x,z]=byDoor(c,side);if(W.inside(x,z)||deep(x,z))[x,z]=byDoor(c,-side,.9);Object.assign(f,{hide:false,posed:false,x,z,h:c.h,y:ground(x,z),gy:ground(x,z),car:bail?null:c,side,hp:100,down:0,act:'stand',go:0,mix:0,gun:0,aimK:0,grab:0,wait:.35+(side>0?.25:0),cool:1+Math.random(),stuck:0,dodge:0,see:false,seeT:0,home:0,duck:0});L.push(f)}if(!L.length)return false;c.crew=bail?null:L;sfx('door');return true}
 /* walk or run towards a point, round walls, cars and people */
-function walkTo(f,x,z,sp,dt,stop=.5){const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz),go=d>stop?sp:0;f.go=lerp(f.go,go,Math.min(1,dt*7));if(f.go<.05)f.go=0;f.clip=f.go>2.3?4:1;const X0=f.x,Z0=f.z;
+function walkTo(f,x,z,sp,dt,stop=.5){const via=viaDoor(f,x,z);let far=Math.hypot(x-f.x,z-f.z);if(via){[x,z]=via;stop=.1;far=Math.max(far,3)}const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz),go=d>stop?sp:0;f.go=lerp(f.go,go,Math.min(1,dt*7));if(f.go<.05)f.go=0;f.clip=f.go>2.3?4:1;const X0=f.x,Z0=f.z;
   if(go){let a=Math.atan2(dx,dz);if(f.dodge>0){f.dodge-=dt;a+=f.turnS*1.3}f.h=turn(f.h,a,Math.min(1,dt*10));f.x+=Math.sin(f.h)*f.go*dt;f.z+=Math.cos(f.h)*f.go*dt}
-  walls(f.x,f.z,.30,(nx,nz,q)=>{q=Math.min(q,.6);f.x+=nx*q;f.z+=nz*q});carsNear(f.x,f.z,5,u=>{if(!u.gone)for(const[o,r]of circles(u)){const a=f.x-u.x-Math.sin(u.h)*o,b=f.z-u.z-Math.cos(u.h)*o,q=Math.hypot(a,b)||.01;if(q<r+.24){f.x+=a/q*(r+.24-q);f.z+=b/q*(r+.24-q)}}});
+  wallsP(f.x,f.z,.30,(nx,nz,q)=>{q=Math.min(q,.6);f.x+=nx*q;f.z+=nz*q});carsNear(f.x,f.z,5,u=>{if(!u.gone)for(const[o,r]of circles(u)){const a=f.x-u.x-Math.sin(u.h)*o,b=f.z-u.z-Math.cos(u.h)*o,q=Math.hypot(a,b)||.01;if(q<r+.24){f.x+=a/q*(r+.24-q);f.z+=b/q*(r+.24-q)}}});
   for(const q of[...life.law.L,...life.gang.L,me()])if(q!=f&&!q.hide&&!q.car?.driver&&q.act!='down'){const a=f.x-q.x,b=f.z-q.z,e=Math.hypot(a,b)||.01;if(e<.5){f.x+=a/e*(.5-e);f.z+=b/e*(.5-e)}}
   if(deep(f.x,f.z)){f.x=X0;f.z=Z0}if(go){const m=Math.hypot(f.x-X0,f.z-Z0);f.stuck=m<go*dt*.4?(f.stuck||0)+dt:Math.max(0,(f.stuck||0)-dt*2);if(f.stuck>.4){f.stuck=0;f.dodge=.8;f.turnS=-(f.turnS||(f.i%2?1:-1))}}
-  f.gy=lerp(f.gy??0,ground(f.x,f.z),Math.min(1,dt*12));f.y=f.gy;return d}
+  f.gy=lerp(f.gy??0,groundP(f.x,f.z),Math.min(1,dt*12));f.y=f.gy;return via?far:d}
 function copDown(f,d){f.hp=0;f.gun=0;f.aimK=0;f.grab=0;flatten(f,d.x*2,d.z*2,9e8);f.gone=U.t.value+24;f.loot=true;const c=f.car;if(c?.crew){c.crew=c.crew.filter(q=>q!=f);if(!c.crew.length){c.crew=null;c.driver=null;c.siren=0}}f.car=null}
 const copGun=GUNS[1];
 function copShot(f,gun=copGun,dmg=5.5,aim=1){const p=me(),v=p.car,X=v?v.x:p.x,Z=v?v.z:p.z,d=Math.hypot(X-f.x,Z-f.z),sp=v?spd2(v):p.go,y=(v?v.y+.9:p.y+1.2);let hit=Math.random()<aim*(p.lowK>.5?.6:1)*clamp(.66-Math.hypot(d,y-f.y)*.012-sp*.045,.06,.6);const m=f.mz&&U.t.value-f.mzT<.3?f.mz:[f.x+Math.sin(f.h)*.6,f.y+1.4,f.z+Math.cos(f.h)*.6],w=hit?.12:1.1,b={x:X+rn(w),y:y+rn(w*.5),z:Z+rn(w)},D={x:(b.x-m[0])/d,y:0,z:(b.z-m[2])/d};
@@ -29,7 +29,7 @@ function officers(dt){const s=street,p=me(),v=p.car,now=U.t.value,X=v?v.x:p.x,Z=
     if(f.down>0){if(f.hp<=0){f.go=0;const q=Math.exp(-3*dt),x=f.x+(f.fx||0)*dt,z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!W.inside(x,z)){f.x=x;f.z=z}if(f.loot&&!v&&far<1.5){f.loot=false;GUN.res[1]=Math.min(GUNS[1].mag*12,GUN.res[1]+12);toast('12 pistol bullets','Picked up');clicks([[0,1500,.3]])}if(now>f.gone&&(!seen||far>70))Object.assign(f,{hide:true,x:9e5,z:9e5,down:0})}
       else{f.down-=dt;f.go=0;const q=Math.exp(-3*dt),x=f.x+(f.fx||0)*dt,z=f.z+(f.fz||0)*dt;f.fx*=q;f.fz*=q;if(!W.inside(x,z)){f.x=x;f.z=z}if(f.down<=0){f.act='stand';f.hp=Math.max(f.hp,50)}}continue}
     if(s.arrest||s.out){if(s.arrest?.f!=f){f.go=lerp(f.go,0,Math.min(1,dt*8));if(f.go<.05)f.go=0;f.h=turn(f.h,Math.atan2(X-f.x,Z-f.z),Math.min(1,dt*6));if(far<2.1&&far>.01){const q=1.3*dt/far,x=f.x+(f.x-X)*q,z=f.z+(f.z-Z)*q;if(standable(x,z)){f.x=x;f.z=z}}f.gun=far<16?1:0;f.aimK=lerp(f.aimK||0,f.gun?1:0,Math.min(1,dt*8));f.aimP=-.05}continue}
-    f.grab=0;if((f.seeT-=dt)<0){f.seeT=.35;f.see=far<70&&visible(f.x,f.z,X,Z);lineOf(f,X,Z,v?v.y:p.y,v)}if(f.see&&s.stars&&Math.hypot(far,v?.y||0)<60)s.copSees=true;
+    f.grab=0;if((f.seeT-=dt)<0){f.seeT=.35;f.see=far<70&&(IN.u?roomAt(f.x,f.z)==IN.u||far<9:visible(f.x,f.z,X,Z));lineOf(f,X,Z,v?v.y:p.y,v)}if(f.see&&s.stars&&Math.hypot(far,v?.y||0)<60)s.copSees=true;
     /* back to the car: it is over, or you are driving away */
     const back=!s.stars||c&&v&&sp>6.5&&far>13||c&&far>(v?40:62);f.home=back?(f.home||0)+dt:0;
     if(f.wait>0){f.wait-=dt;continue}
@@ -47,5 +47,5 @@ function arrest(f){const s=street,p=me();if(s.arrest||s.out)return;if(f?.boat||c
 const COPLINES=['Hands where I can see them!','Do not move!','You are under arrest!'];
 function speakCop(){const b=document.createElement('b');b.textContent='Police ';b.style.color='#8ab8ff';$('#talk').replaceChildren(b,COPLINES[Math.random()*COPLINES.length|0])}
 function arrestStep(dt){const s=street,a=s.arrest;if(!a)return;const p=me(),f=a.f,was=a.t;a.t+=dt;s.still=0;s.yaw+=dt*.10;p.go=0;if(a.t>1.15){p.up=2;if(was<=1.15)clicks([[0,2400,.30],[.10,3000,.26],[.34,2400,.30],[.43,3000,.26]])}
-  if(f&&!f.hide&&!(f.down>0)){const x=p.x-Math.sin(p.h)*.60,z=p.z-Math.cos(p.h)*.60,k=Math.min(1,dt*7);f.go=0;f.gun=0;f.aimK=0;f.x=lerp(f.x,x,k);f.z=lerp(f.z,z,k);f.h=turn(f.h,p.h,k);f.y=f.gy=ground(f.x,f.z);f.grab=1}
+  if(f&&!f.hide&&!(f.down>0)){const x=p.x-Math.sin(p.h)*.60,z=p.z-Math.cos(p.h)*.60,k=Math.min(1,dt*7);f.go=0;f.gun=0;f.aimK=0;f.x=lerp(f.x,x,k);f.z=lerp(f.z,z,k);f.h=turn(f.h,p.h,k);f.y=f.gy=groundP(f.x,f.z);f.grab=1}
   if(a.t>2.9){s.arrest=null;knockedOut('Busted')}}

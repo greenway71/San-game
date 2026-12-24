@@ -146,6 +146,7 @@ function makeMaterials(){
       else{int sk=int(id.x+.5);float l=code<3.5?uLk[sk]:code+12.;
         if(code<3.5&&id.y>1.5){vec4 H=uH[sk];float v=1.-f.y;if(f.x>H.x&&f.x<H.z&&v<H.y){float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));if(uCam.y<60.&&dn>=smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz)))discard;}}   // the window is open: a real room stands behind it
         c=textureGrad(uF,vec3(clamp(f,.004,.996),l),dx*.6,dy*.6).rgb;}
+      if(code>2.5&&code<3.5&&id.y>.5&&id.y<1.5){float v=1.-f.y,k=hs*3.99,rib=mix(.5+.5*sin(v*230.),.5,smoothstep(.2,.9,fwidth(v*230.)/3.14)),a=step(.09,f.x)*step(f.x,.91)*step(v,.64),fr=step(.07,f.x)*step(f.x,.93)*step(v,.70);c=mix(vec3(.80,.78,.73),vec3(.30,.31,.32),fr);c=mix(c,(k<1.?vec3(.62,.65,.66):k<2.?vec3(.44,.55,.58):k<3.?vec3(.66,.60,.50):vec3(.50,.52,.55))*(.80+.26*rib)*(.86+.14*smoothstep(.0,.12,v)),a);}   // a wall without a shop: a roller shutter
       float g=lum(c),fa=clamp(max(length(dx),length(dy))*1.5,0.,1.);
       float gl=smoothstep(.36,.12,g)*step(c.r,c.b*1.25);if(code==2.)gl=max(gl,step(.05,f.x)*step(f.x,.96)*step(.05,f.y)*step(f.y,.8));
       if(code==13.)gl=step(.04,f.x)*step(f.x,.97)*step(.03,f.y)*step(f.y,.84)*.85;
@@ -153,8 +154,8 @@ function makeMaterials(){
       float ge=code<1.5?max(smoothstep(.36,.12,g)*step(c.r,c.b*1.25),.55*step(.08,f.x)*step(f.x,.92)*step(.14,f.y)*step(f.y,.6)*smoothstep(.06,.16,c.b-c.r)):code<8.?smoothstep(.26,.05,g)*step(c.r,c.b*1.25):gl;   // which parts are glass that can light up at night
       c=mix(c,c*vColor,1.-gl*.8);diffuseColor.rgb=c*(1.-.35*gl);R0=mix(.82,.07,gl);
       vec3 N=normalize(vWN);vec3 tg=normalize(cross(vec3(0.,1.,0.),N));float w=(h1(id*1.7+hs)-.5)*.05,w2=(h1(id*2.3+hs+5.)-.5)*.05;WN=normalize(N+gl*(tg*w+vec3(0.,w2,0.)));
-      if(code>2.5&&code<3.5)GLOW=.22*smoothstep(.25,.7,g);
-      if(uNt>0.){if(code>2.5&&code<3.5){EMI=c*(.35+1.1*smoothstep(.10,.6,g))*vec3(1.05,.95,.80);if(id.y>1.5)EMI*=mix(.30,1.,max(step(f.y,.285),smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz))));}
+      if(code>2.5&&code<3.5)GLOW=.22*smoothstep(.25,.7,g)*(id.y>.5&&id.y<1.5?0.:1.);
+      if(uNt>0.){if(code>2.5&&code<3.5&&id.y>.5&&id.y<1.5){gl=0.;}else if(code>2.5&&code<3.5){EMI=c*(.35+1.1*smoothstep(.10,.6,g))*vec3(1.05,.95,.80);if(id.y>1.5)EMI*=mix(.30,1.,max(step(f.y,.285),smoothstep(uSr.x,uSr.y,distance(uCam.xz,vP.xz))));}
         else if(ge>.1){float q=h1(id*3.1+hs*41.),hw=code>3.5&&code<8.?1.:0.,on=mix(step(.60,q)*step(h1(id*7.7+hs*3.),uNt*1.02),.34,fa);vec3 w=mix(vec3(1.,.60,.27),vec3(.72,.86,1.),step(.80,h1(id*1.3+hs*7.))*(1.-hw));EMI=w*(1.-.55*hw)*ge*smoothstep(.1,.4,ge)*on*(.18+.75*h1(id*5.3+hs))*(.45+.55*f.y)*(.5+min(g,.55)*2.2);}}
       float dirt=1.-.14*ns(vec2(vI.x*3.,vI.y*.6)+hs*9.)*(step(code,7.)+step(10.5,code));diffuseColor.rgb*=dirt;}
     else if(code<9.){float r=sin(vI.x*31.4);diffuseColor.rgb*=.93+.1*r*(1.-smoothstep(25.,70.,distance(vP,uCam)))+.1*(ns(vP.xz*.8)-.5);R0=.5;}
@@ -198,6 +199,6 @@ class M3{                                                              // collec
   v(x,y,z,nx,ny,nz,c,a=0,b=0,s=0,u,w){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(c.r,c.g,c.b);this.a.push(a,b,s);if(u!==undefined)this.t.push(u,w);return this.p.length/3-1}
   quad(P,N,c,A){const o=this.p.length/3;P.forEach((p,i)=>this.v(p[0],p[1],p[2],N[0],N[1],N[2],c,A?.[i]?.[0],A?.[i]?.[1],A?.[i]?.[2]));this.i.push(o,o+1,o+2,o,o+2,o+3)}
   add(g,c,s=0,uv){g=g.index?g.toNonIndexed():g;const P=g.attributes.position,N=g.attributes.normal,V=g.attributes.uv,k=new T.Color(c);for(let i=0;i<P.count;i++){const q=[P.getX(i),P.getY(i),P.getZ(i)];this.i.push(uv?this.v(...q,N.getX(i),N.getY(i),N.getZ(i),k,0,q[1],s,V.getX(i),V.getY(i)):this.v(...q,N.getX(i),N.getY(i),N.getZ(i),k,0,q[1],s))}return this}
-  geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k));f('position',this.p,3);f('normal',this.n,3);f('color',this.c,3);f('info',this.a,3);if(this.t.length)f('uv',this.t,2);g.setIndex(this.i);return g}
+  geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k));f('position',this.p,3);f('normal',this.n,3);f('color',this.c,3);f('info',this.a,3);if(this.t.length)f('uv',this.t,2);g.setIndex(this.i);this.g=g;return g}
   mesh(mat,cast=true){const o=new T.Mesh(this.geo(),mat);o.castShadow=cast;o.receiveShadow=true;return o}
 }

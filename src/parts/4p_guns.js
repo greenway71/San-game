@@ -12,7 +12,7 @@ function gunsLoad(q){const n=GUNS.length,num=(v,a,b,d)=>Number.isFinite(v)?clamp
   GUN.mag=GUNS.map((g,i)=>g?num(q?.mag?.[i],0,g.mag,i==1?g.mag:0):0);GUN.res=GUNS.map((g,i)=>g?num(q?.res?.[i],0,g.mag*12,i==1?36:0):0);Object.assign(GUN,{fire:false,tap:false,ads:false,up:0,z:0,cool:0,load:0,bloom:0,hotT:0,kits:num(q?.kits,0,3,1)});
   if(life)life.heroes.forEach((f,i)=>{f.sel=GUN.own.includes(q?.pick?.[i])?q.pick[i]:0;f.gun=f.aimK=f.lowK=f.heal=0;f.low=false;f.slip=null;f.vest=num(q?.vest?.[i],0,100,0)})}
 const gunsSave=()=>({own:GUN.own,mag:GUN.mag,res:GUN.res,pick:life.heroes.map(f=>f.sel||0),kits:GUN.kits,vest:life.heroes.map(f=>Math.round(f.vest||0))});
-const canGun=()=>street.on&&mode=='ride'&&!street.out&&!street.swap&&!street.arrest&&!story.freeze&&!story.film&&!SF.on&&!DEAL.on;
+const canGun=()=>street.on&&mode=='ride'&&!street.out&&!street.swap&&!street.arrest&&!story.freeze&&!story.film&&!SF.on&&!DEAL.on&&(!IN.u||IN.rob>U.t.value);   // guns stay down in shops, except in a hold-up
 
 /* ---- shapes: +z is where the barrel points, the hand is at 0,0,0 ---- */
 function gunGeo(i){const P=[],N=[],C=[],c=new T.Color,add=(g,col)=>{g=g.index?g.toNonIndexed():g;c.set(col);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let k=0;k<g.attributes.position.count;k++)C.push(c.r,c.g,c.b)};

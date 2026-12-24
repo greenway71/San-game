@@ -2,6 +2,18 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v26 - 24 December 2026
+Every shop is open: walk in, look around, buy things and use them.
+- Every shop in Surfers Paradise, Broadbeach and Burleigh Heads now has a door you can walk through. There is no loading screen and the camera follows you in.
+- Shops that were only a counter in the wall (cafes, bars, burgers, kebabs, sushi, bakeries and more) now have a proper front with a doorway, a table and space to stand.
+- Go to the counter and press G, or tap the button on a phone. Each of the 34 kinds of shop sells its own things, and they all do something. Food and drinks give health, and you see yourself eat. Coffee makes you faster for a while. Beer makes you wobble.
+- New clothes, caps and sunglasses in the colour you pick, for all three characters. The laundromat gives you your own clothes back.
+- Sleep in a hotel, train at the gym, get a haircut or a tattoo, have your car repaired or painted at a garage, play the claw machine, trade opals, buy a police scanner, or buy a flat that earns rent.
+- Changing your look makes the police lose you, as long as they are not watching. You can also hide in a shop, but officers will follow you through the door.
+- You can sit down at free tables, or hold up the shop if you want trouble.
+- What you buy is part of the saved game. A new game starts with $100.
+- Walls on sharp corners with no space for a room behind them now have a closed roller shutter instead of a shop front.
+
 ## v25 - 24 December 2026
 Real shops of the Gold Coast, with a twist.
 - About a thousand real cafes, bars, restaurants and shops now have a twin at the same spot in Surfers Paradise, Broadbeach and Burleigh Heads: the same kind of shop, with a joke for a name.

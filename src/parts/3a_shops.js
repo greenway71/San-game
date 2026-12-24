@@ -28,17 +28,18 @@ const PLAN=[];                                                                  
 const PACKS=['#e8eef2','#3c7fc0','#d9413a','#f0c23a','#4aa36a','#ffffff','#8a5fb0','#f08a3a','#2c4f86','#e9a6b8'],CLOTH=['#f2efe6','#2f6f8f','#d9693f','#e2bd4b','#48896b','#26394f','#c94f63','#9fc3cf','#8a6f52','#f3cfc0'];
 
 function shopRoom(t){
-  const S=SHOPS[t],D=S.D,M=new M3,G=new M3,P=PLAN[t],R0=i=>rand(t*37.7+i*5.13+2),x0=S.hole[0]*SW,x1=S.hole[2]*SW,top=(1-S.hole[1])*SH,H=top+.05,L=.004,Q=SW-.004,B=-D;
+  const S=SHOPS[t],D=S.dm||S.D,M=new M3,G=new M3,P=PLAN[t],R0=i=>rand(t*37.7+i*5.13+2),x0=S.hole[0]*SW,x1=S.hole[2]*SW,top=(1-S.hole[1])*SH,H=top+.05,L=.004,Q=SW-.004,B=-D,RB=-S.D;   // B: back of the furniture, RB: the back wall. They differ in shops with a counter to stand at (see BOFF)
   const box=(x,y,z,w,h,d,c,r=.7)=>M.add(new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),c,r),cyl=(x,y,z,a,b,h,c,r=.6,n=10)=>M.add(new T.CylinderGeometry(a,b,h,n).translate(x,y+h/2,z),c,r),
     ball=(x,y,z,a,b,c0,c,r=.5,rz=0,rx=0)=>M.add(new T.SphereGeometry(1,9,6).scale(a,b,c0).rotateX(rx).rotateZ(rz).translate(x,y,z),c,r),
     lampAt=[],glow=(g,c)=>M.add(g,c,20.5),W2=C('#ffffff');
   /* a wall made of small squares, so the light on it can fall off softly */
   const plane=(o,u,v,N,c,nx,ny,z=.85,crop)=>{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const q=(a,b)=>[o[0]+u[0]*a+v[0]*b,o[1]+u[1]*a+v[1]*b,o[2]+u[2]*a+v[2]*b],s=[[i/nx,j/ny],[(i+1)/nx,j/ny],[(i+1)/nx,(j+1)/ny],[i/nx,(j+1)/ny]];
     M.quad(s.map(a=>q(...a)),N,crop?W2:C(c),s.map(([a,b])=>crop?[lerp(crop[0],crop[2],a),lerp(crop[3],crop[1],b),2.5+(S.src??t)]:[0,0,z]))}};
-  plane([L,FL,0],[Q-L,0,0],[0,0,B],[0,1,0],S.floor,6,5,.45);plane([L,H,B],[Q-L,0,0],[0,0,-B],[0,-1,0],'#efece4',5,4);
-  plane([L,FL,B],[Q-L,0,0],[0,H-FL,0],[0,0,1],S.wall,6,4);plane([L,FL,0],[0,0,B],[0,H-FL,0],[1,0,0],S.wall,5,4);plane([Q,FL,B],[0,0,-B],[0,H-FL,0],[-1,0,0],S.wall,5,4);
-  if(S.back){const b=S.back,asp=(b[2]-b[0])/(b[3]-b[1]),h=b[5]-b[4],w=Math.min(Q-L-.3,h*asp*1.15),cx=SW/2+(S.kind=='store'&&w<2.6?-.5:0);plane([cx-w/2,b[4],B+.03],[w,0,0],[0,h,0],[0,0,1],'',6,3,0,b);if(w<3.9)for(const s of[-1,1])box(cx+s*(w/2+.03),b[4]-.03,B+.05,.05,h+.06,.07,S.trim)}
-  box(SW/2,FL,B+.03,Q-L,.10,.05,S.trim);                                             // skirting board
+  plane([L,FL,0],[Q-L,0,0],[0,0,RB],[0,1,0],S.floor,6,5,.45);plane([L,H,RB],[Q-L,0,0],[0,0,-RB],[0,-1,0],'#efece4',5,4);
+  plane([L,FL,RB],[Q-L,0,0],[0,H-FL,0],[0,0,1],S.wall,6,4);plane([L,FL,0],[0,0,RB],[0,H-FL,0],[1,0,0],S.wall,5,4);plane([Q,FL,RB],[0,0,-RB],[0,H-FL,0],[-1,0,0],S.wall,5,4);
+  for(const[a,b]of[[L,x0+.01],[x1-.01,Q]])plane([b,FL,-.012],[a-b,0,0],[0,H-FL,0],[0,0,-1],S.wall,2,4);plane([x1,top-.02,-.012],[x0-x1,0,0],[0,H-top+.02,0],[0,0,-1],S.wall,4,1);   // the front wall seen from inside
+  if(S.back){const b=S.back,asp=(b[2]-b[0])/(b[3]-b[1]),h=b[5]-b[4],w=Math.min(Q-L-.3,h*asp*1.15),cx=SW/2+(S.kind=='store'&&w<2.6?-.5:0);plane([cx-w/2,b[4],RB+.03],[w,0,0],[0,h,0],[0,0,1],'',6,3,0,b);if(w<3.9)for(const s of[-1,1])box(cx+s*(w/2+.03),b[4]-.03,RB+.05,.05,h+.06,.07,S.trim)}
+  box(SW/2,FL,RB+.03,Q-L,.10,.05,S.trim);                                             // skirting board
   /* ---- pieces of furniture ---- */
   const pack=(x,y,z,w,h,d,c)=>{const k=C(c),a=x-w/2,b=x+w/2,f=z+d/2,g=z-d/2,s=1.4;M.quad([[a,y,f],[b,y,f],[b,y+h,f],[a,y+h,f]],[0,0,1],k,[[0,0,s],[1,0,s],[1,1,s],[0,1,s]]);for(const[P,N]of[[[[a,y+h,f],[b,y+h,f],[b,y+h,g],[a,y+h,g]],[0,1,0]],[[[a,y,g],[a,y,f],[a,y+h,f],[a,y+h,g]],[-1,0,0]],[[[b,y,f],[b,y,g],[b,y+h,g],[b,y+h,f]],[1,0,0]]])M.quad(P,N,k,[[0,0,.45],[0,0,.45],[0,0,.45],[0,0,.45]])};
   const stock=(x,y,z,w,d,kind,n)=>{for(let i=0;i<n;i++){const q=R0(x*31+y*17+z*13+i*3.7),e=R0(x*7+y*5+i*9.1+z),X=x-w/2+(i+.5)*w/n,s=w/n*.86;
@@ -67,14 +68,19 @@ function shopRoom(t){
   /* ---- the front: frame, glass, door ---- */
   box(x0+.03,0,-.07,.06,top,.14,S.trim,.4);box(x1-.03,0,-.07,.06,top,.14,S.trim,.4);box((x0+x1)/2,top-.06,-.07,x1-x0,.06,.14,S.trim,.4);
   const bx=S.kind=='bar',w=x1-x0;let dA,dB;
-  if(!bx){const dw=1.02;dA=S.door==0?x0+.08:S.door==1?(x0+x1)/2-dw/2:x1-dw-.08;dB=dA+dw;P.door=(dA+dB)/2;box((dA+dB)/2,0,-.10,dw,FL+.004,.24,'#b9b6ae',.6);
+  if(!bx){const dw=1.02;dA=S.door==0?x0+.08:S.door==1?(x0+x1)/2-dw/2:x1-dw-.08;dB=dA+dw;P.door=(dA+dB)/2;P.gap=[dA+.05,dB-.05];box((dA+dB)/2,0,-.10,dw,FL+.004,.24,'#b9b6ae',.6);
     for(const[a,b]of[[x0+.06,dA],[dB,x1-.06]])if(b-a>.25){tiles(a,b,0,-.02,.44,S.riser);box((a+b)/2,.44,-.07,b-a,.05,.16,S.trim,.4);pane(a,b,.49,top-.06);if(b-a>1.9)bar((a+b)/2,.49,.05,top-.55)}
     bar(dA,0,.06,top-.06);bar(dB,0,.06,top-.06);bar((dA+dB)/2,2.34,dw,.06);pane(dA,dB,2.40,top-.06);
     {const m=M.p.length,g=G.p.length;box(.47,FL+.02,0,.94,.07,.045,S.trim,.4);box(.47,2.24,0,.94,.07,.045,S.trim,.4);for(const s of[.03,.91])box(s,FL+.02,0,.06,2.12,.045,S.trim,.4);box(.80,1.0,.05,.03,.42,.03,'#d5d8da',.2);spin(m,1.45,dA+.03,-.12);const c=Math.cos(1.45),s=Math.sin(1.45);G.quad([[.06,FL+.09,0],[.88,FL+.09,0],[.88,2.24,0],[.06,2.24,0]].map(p=>[p[0]*c+dA+.03,p[1],-p[0]*s-.12]),[s,0,c],W2)}   // the door stands open
   }
-  const CH=1.06;let cz=-.42;
+  const CH=1.06;let cz=-.42,m0=0,g0=0,l0=0;
+  /* food and drink: an open front you walk in through, a ledge with stools beside it, a table, and the counter further back */
+  if(bx){const n=S.stools||0,dw=n?1.25:1.9;dA=n?x1-.06-dw:(x0+x1-dw)/2;dB=dA+dw;P.door=(dA+dB)/2;P.gap=[dA+.05,dB-.05];P.aisle=-1.02;box(P.door,0,-.10,dw,FL+.004,.24,'#b9b6ae',.6);
+    for(const[a,b]of[[x0+.06,dA],[dB,x1-.06]])if(b-a>.2){const h=n?CH-.04:.62;tiles(a,b,0,-.02,h,S.riser);box((a+b)/2,FL,-.10,b-a,h-FL,.10,S.riser,.6);box((a+b)/2,h,n?-.15:-.07,b-a,.05,n?.44:.20,n?S.top:S.trim,.35)}for(const x of[dA,dB])if(x<x1-.1)box(x,0,-.07,.07,n?CH+.01:.67,.14,S.trim,.4);
+    const k=(dA-x0)/Math.max(1,n);for(let i=0;i<n;i++){const X=x0+k*(i+.5);seat(X,.40,.74,S.stool);P.seats.push({x:X,y:.29,z:.40,h:Math.PI,out:1,eat:S.n=='bar'?'drink':S.n=='cafe'?'cup':'noodle'})}
+    {const X=.62,Z=-1.0,e=S.n=='bar'?['drink','drink']:/cafe|bakery/.test(S.n)?['cup','eat']:/noodle|sushi/.test(S.n)?['noodle','noodle']:['eat','drink'];table(X,Z,.27);chair(X,Z+.50,Math.PI);chair(X,Z-.50,0);P.seats.push({x:X,y:0,z:Z+.48,h:Math.PI,eat:e[0]},{x:X,y:0,z:Z-.48,h:0,eat:e[1]});cyl(X+.10,FL+.74,Z+.10,.035,.028,.10,'#f4f1ea',.4,8);cyl(X-.08,FL+.74,Z-.08,.10,.08,.015,'#f1eee6',.4,14)}
+    for(const x of[1.2,3.5])spotL(x,-.85);m0=M.p.length;g0=G.p.length;l0=lampAt.length}
   if(bx){tiles(x0+.06,x1-.06,0,-.03,CH-.04,S.riser);box(SW/2-(SW-x0-x1)/2,FL,cz,w-.12,CH-FL-.04,.66,S.riser,.6);box((x0+x1)/2,CH-.04,-.33,w-.10,.05,.86,S.top,.35);P.front=CH;
-    const n=S.stools||0;for(let i=0;i<n;i++){const X=x0+w*(i+.5)/n;seat(X,.40,.74,S.stool);P.seats.push({x:X,y:.29,z:.40,h:Math.PI,out:1,eat:S.n=='bar'?'drink':S.n=='cafe'?'cup':'noodle'})}
     if(S.glass){const a=x0+.25,b=x0+w*.68,z=-.40;G.quad([[a,CH+.01,-.06],[b,CH+.01,-.06],[b,CH+.36,-.14],[a,CH+.36,-.14]],[0,.2,.98],W2);box((a+b)/2,CH+.36,-.34,b-a,.02,.42,'#dfe5e8',.2);for(const e of[a,b])box(e,CH+.01,-.34,.02,.36,.44,'#cfd6da',.3);
       if(S.stock=='gelato')for(let i=0;i<9;i++)for(let j=0;j<2;j++){const X=a+(i+.5)*(b-a)/9,c=['#f6ecd2','#f3a6b6','#8a5a3a','#bfe0b2','#ffd36a','#e7e2f0','#f08a4a','#a8d8e8','#d9486a'][(i*2+j*5)%9];box(X,CH+.01,z+.16-j*.24,.19,.05,.21,'#d9dee1',.25);ball(X,CH+.07,z+.16-j*.24,.085,.05,.095,c,.75)}
       if(S.stock=='pizza')for(let i=0;i<4;i++){const X=a+(i+.5)*(b-a)/4;cyl(X,CH+.02,z+.05,.19,.19,.02,'#c9a26a',.7,18);cyl(X,CH+.035,z+.05,.165,.165,.012,i%2?'#d8502a':'#e8b04a',.5,18);for(let k=0;k<8;k++)ball(X+Math.cos(k*2.4)*.03*Math.sqrt(k)*1.8,CH+.05,z+.05+Math.sin(k*2.4)*.03*Math.sqrt(k)*1.8,.022,.008,.022,k%3?'#a3261b':'#3c7a35',.5)}
@@ -119,29 +125,33 @@ function shopRoom(t){
     menu=(x,y,z,w,h,c)=>{box(x,y,z,w,h,.04,'#17181a',.4);face(x,y+.03,z+.022,w-.06,h-.06,c,.5);face(x,y+h-.15,z+.024,w*.5,.05,'#ffffff',.5);const n=Math.floor((h-.24)/.075);for(let i=0;i<n;i++){const q=R0(x*7+i*3+y);face(x-w*.10-(1-q)*w*.08,y+.06+i*.075,z+.024,w*(.36+.18*q),.022,'#efe9d9',.6);face(x+w*.36,y+.06+i*.075,z+.024,w*.10,.022,'#ffd98a',.6)}},
     neonBar=(x,y,z,w,c)=>glow(new T.BoxGeometry(w,.03,.03).translate(x,y,z),c);
   const kit={S,M,G,P,B,D,H,W2,R0,x0,x1,w,CH,top,lampAt,box,cyl,ball,glow,stock,shelf,rail,seat,chair,table,till,pend,spotL,plant,tv,tiles,spin,face,poster,pane2:face,scr,menu,neonBar};
-  S.fit?.(kit);shopTrim(kit);
+  kit.fz=z=>bx?(z+BOFF)/BZ:z;S.fit?.(kit);shopTrim(kit);
+  /* everything behind the counter is built as if it stood at the front, then moved back to make room for customers */
+  if(bx){const f=z=>z*BZ-BOFF;for(let i=m0+2;i<M.p.length;i+=3)M.p[i]=f(M.p[i]);for(let i=g0+2;i<G.p.length;i+=3)G.p[i]=f(G.p[i]);for(let i=l0;i<lampAt.length;i++)lampAt[i][2]=f(lampAt[i][2]);for(const r of P.staff)for(const s of r)s.z=f(s.z);P.till.z=f(P.till.z);P.order.z=f(P.order.z)}
   /* bake the lamp light, and darker corners, into the colours */
   const lc=C(S.lamp),dark=/^(bar|pub|noodle|tattoo|arcade)$/.test(S.n),amb=dark?.17:.27,pw=dark?1.15:.72;for(let i=0;i<M.p.length;i+=3){if(M.a[i+2]>=20)continue;const x=M.p[i],y=M.p[i+1],z=M.p[i+2],n=[M.n[i],M.n[i+1],M.n[i+2]];let l=0;for(const[a,b,c,p]of lampAt){const X=a-x,Y=b-y,Z=c-z,d2=X*X+Y*Y+Z*Z+.05,d=Math.sqrt(d2);l+=p*Math.max(.12,(X*n[0]+Y*n[1]+Z*n[2])/d)/(.55+d2)}
-    const ed=Math.min(x-L,Q-x,z-B,y-FL+.1),ao=.48+.52*Math.pow(clamp(ed/.8,0,1),.7),sky=z>-1?.35*(1+z)*(1-amb):0;for(let k=0;k<3;k++){const q=[lc.r,lc.g,lc.b][k];M.c[i+k]*=((amb+l*pw)*ao*q+(z>-.03?.35:0)+sky)}}
+    const ed=Math.min(x-L,Q-x,z-RB,y-FL+.1),ao=.48+.52*Math.pow(clamp(ed/.8,0,1),.7),sky=z>-1?.35*(1+z)*(1-amb):0;for(let k=0;k<3;k++){const q=[lc.r,lc.g,lc.b][k];M.c[i+k]*=((amb+l*pw)*ao*q+(z>-.03?.35:0)+sky)}}
   const g=M.geo(),gg=G.p.length?G.geo():null;g.computeBoundingSphere();return{g,gg}}
 
 /* which walls can have rooms: the room must fit inside its own building and not run into the room next to it */
 const inPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>z!=b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-function shopFits(p,U,L){for(const D of[1,.86,.74]){const d=SHOPS[U.t].D*D,q=(u,v)=>[U.x+U.ux*(u-.5)*U.w-U.nx*v,U.z+U.uz*(u-.5)*U.w-U.nz*v];let ok=true;for(const u of[.03,.27,.5,.73,.97])for(const v of[.12,d*.35,d*.7,d+.1])if(ok){const k=q(u,v);ok=inPoly(p,k[0],k[1])}if(!ok)continue;
+function shopFits(p,U,L,DS=[1,.86,.74],within=(x,z)=>inPoly(p,x,z)){for(const D of DS){const d=SHOPS[U.t].D*D,q=(u,v)=>[U.x+U.ux*(u-.5)*U.w-U.nx*v,U.z+U.uz*(u-.5)*U.w-U.nz*v];let ok=true;for(const u of[.03,.27,.5,.73,.97])for(const v of[.12,d*.35,d*.7,d+.1])if(ok){const k=q(u,v);ok=within(k[0],k[1])}if(!ok)continue;
     const me=[q(.02,.1),q(.98,.1),q(.98,d),q(.02,d)];for(const o of L)if(Math.abs(o.x-U.x)+Math.abs(o.z-U.z)<16&&meet(me,o.box)){ok=false;break}if(ok){U.D=D;U.box=me;return true}}return false}
 function meet(A,B){for(const P of[A,B])for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],nx=b[1]-a[1],nz=a[0]-b[0],f=Q=>{let l=1e9,h=-1e9;for(const p of Q){const v=p[0]*nx+p[1]*nz;l=Math.min(l,v);h=Math.max(h,v)}return[l,h]},[a0,a1]=f(A),[b0,b1]=f(B);if(a1<=b0+.02||b1<=a0+.02)return false}return true}
 /* called for every shop wall while the city is built */
 function shopWall(M,wall,p,a,d,l,N,n,o,hs,k,top,L){const ux=(d[0]-a[0])/l,uz=(d[1]-a[1])/l,w=l/n;for(let i=0;i<n;i++){const A=[a[0]+ux*w*i,a[1]+uz*w*i],Z=[a[0]+ux*w*(i+1),a[1]+uz*w*(i+1)],U={id:-1,t:undefined,x:(A[0]+Z[0])/2,z:(A[1]+Z[1])/2,ux,uz,nx:N[0],nz:N[2],w,sx:w/SW,sy:top/SH,D:1,h:Math.atan2(N[0],N[2])};
-    L.push({U,M,o:M.p.length/3,p,ok:w>3.1&&w<6.6&&top>4.15});wall(M,A,Z,0,top,N,WHITE,[[0,0,3+hs],[0,0,3+hs],[0,0,3+hs],[0,0,3+hs]])}}   // which shop it is comes later, from nameShops
+    L.push({U,M,o:M.p.length/3,p,ok:w>3.1&&w<7.2&&top>4.15});wall(M,A,Z,0,top,N,WHITE,[[0,0,3+hs],[0,0,3+hs],[0,0,3+hs],[0,0,3+hs]])}}   // which shop it is comes later, from nameShops
 const shopAtW=(U,x,z)=>{const a=(x-SW/2)*U.sx,b=z*(z<0?U.D:1);return[U.x+U.ux*a+U.nx*b,U.z+U.uz*a+U.nz*b]};
 /* rooms close to the camera are drawn from one ready-made room per kind of shop */
 let shopG=null;
 function shopMeshes(group,L){shopG||=SHOPS.map((_,t)=>shopRoom(t));if(!PHONE)bakeFronts();const g0=new T.InstancedBufferAttribute(new Float32Array([0,SHOPR[3]]),2,false,1e6),CAPN=14,mk=(geo,mat,ro)=>{const g=new T.BufferGeometry();for(const q in geo.attributes)g.setAttribute(q,geo.attributes[q]);g.setIndex(geo.index);g.setAttribute('rng',g0);const o=new T.InstancedMesh(g,mat,CAPN);o.count=0;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;o.renderOrder=ro;group.add(o);return o};
   const grid=new Map();for(const U of L){const q=shopAtW(U,SW/2,1.2);U.wx=q[0];U.wz=q[1];put(grid,hash(U.wx,U.wz),U);const P=PLAN[U.t];if(P.door!==null)U.dr=shopAtW(U,P.door,.9)}
+  for(const U of L.all){U.wg=U.wM?.g;U.wM=null}
   return{L,grid,signs:shopSigns(group,L.all),rooms:shopG.map(q=>mk(q.g,MAT.shop,0)),glass:shopG.map(q=>q.gg&&mk(q.gg,MAT.shopGlass,5)),near:[],n:0}}
+/* food shops: how far the counter stands back, and how much the space behind it is squeezed */
 const sM=new T.Matrix4,sX=new T.Vector3,sY=new T.Vector3,sZ=new T.Vector3;
 function drawShops(S){if(!S)return;const X=cam.position.x,Z=cam.position.z,ch=cam.rotation.y,fx=-Math.sin(ch),fz=-Math.cos(ch),n=S.rooms.map(()=>0),near=S.near;near.length=0;
-  for(const U of S.L){const dx=U.x-X,dz=U.z-Z,d=Math.hypot(dx,dz);if(d>SHOPR[3]||cam.position.y>60)continue;U.d=d;near.push(U)}near.sort((a,b)=>a.d-b.d);S.n=0;
-  for(const U of near){const dx=U.x-X,dz=U.z-Z;U.seen=(dx*fx+dz*fz>-6||U.d<8)&&dx*U.nx+dz*U.nz<.5;if(!U.seen)continue;const k=n[U.t];if(k>=S.rooms[U.t].instanceMatrix.count)continue;n[U.t]++;S.n++;
+  for(const U of S.L){if(U.shut)continue;const dx=U.x-X,dz=U.z-Z,d=Math.hypot(dx,dz);if(d>SHOPR[3]||cam.position.y>60)continue;U.d=d;near.push(U)}near.sort((a,b)=>a.d-b.d);S.n=0;
+  for(const U of near){const dx=U.x-X,dz=U.z-Z;U.seen=(dx*fx+dz*fz>-6||U.d<8)&&dx*U.nx+dz*U.nz<.5||U==S.inn;if(!U.seen)continue;const k=n[U.t];if(k>=S.rooms[U.t].instanceMatrix.count)continue;n[U.t]++;S.n++;
     sM.makeBasis(sX.set(U.ux*U.sx,0,U.uz*U.sx),sY.set(0,U.sy,0),sZ.set(U.nx*U.D,0,U.nz*U.D));const q=shopAtW(U,0,0);sM.setPosition(q[0],0,q[1]);S.rooms[U.t].setMatrixAt(k,sM);S.glass[U.t]?.setMatrixAt(k,sM)}
   for(let t=0;t<SHOPS.length;t++)for(const o of[S.rooms[t],S.glass[t]])if(o){o.count=n[t];if(n[t])o.instanceMatrix.needsUpdate=true}}

@@ -1,0 +1,146 @@
+/* ===== 4x. INSIDE THE SHOPS =====
+   You walk in through the real door of every shop. What you bump into is worked out from the shapes of the room itself, so a new kind of
+   shop needs no extra work here. The camera follows you in. At the counter G opens the shop, and what you buy there does something. */
+const IN={u:null,last:null,cam:null,cells:[],t:0,rob:0,open:new Set},CELL=.08;
+/* a = metres along the front from its middle, b = metres out from the front (minus: inside) */
+const inShop=(U,x,z)=>{const X=x-U.x,Z=z-U.z;return[X*U.ux+Z*U.uz,X*U.nx+Z*U.nz]},deepOf=U=>SHOPS[U.t].D*U.D,doorA=U=>PLAN[U.t].gap.map(x=>(x-SW/2)*U.sx);
+/* the open room, or its doorway, at this point */
+function roomAt(x,z){const g=W?.shopL?.grid;if(!g)return null;let was='';for(const i of[-6.5,6.5])for(const j of[-6.5,6.5]){const k=hash(x+i,z+j);if(k==was)continue;was=k;for(const U of g.get(k)||[]){if(U.shut||Math.abs(U.x-x)+Math.abs(U.z-z)>9)continue;const[a,b]=inShop(U,x,z);if(b>.6||b<-deepOf(U)-.3||Math.abs(a)>U.w/2)continue;if(b>0){const[l,r]=doorA(U);if(a<l||a>r)continue}return U}}return null}
+/* nothing stands in a doorway: whatever the street put there no longer stops anybody */
+function clearDoors(){for(const U of W.shopL.L){const[l,r]=doorA(U);for(const c of new Set([[-2,-2],[2,-2],[-2,2],[2,2]].map(([i,j])=>hash(U.dr[0]+i,U.dr[1]+j)))){const S=W.solid.get(c);if(S)for(let i=S.length-1;i>=0;i--){const o=S[i];if(!o[2]||Math.abs(o[0]-U.x)+Math.abs(o[1]-U.z)>9)continue;const[a,b]=inShop(U,o[0],o[1]),q=o[2]*.8;if(b>-.2&&b<1.25+q&&a>l-q+.02&&a<r+q-.02)S.splice(i,1)}}}}
+/* a grid over the floor of one kind of room: 1 = something stands here, 2 = something at head height */
+function roomSolid(t){if(IN.cells[t])return IN.cells[t];const g=shopG[t].g,P=g.attributes.position.array,I=g.index.array,D=SHOPS[t].D,nx=Math.ceil(SW/CELL),nz=Math.ceil(D/CELL),m=new Uint8Array(nx*nz),lo=FL+.22,q=[0,0,0];
+  for(let i=0;i<I.length;i+=3){for(let k=0;k<3;k++)q[k]=I[i+k]*3;const[A,B,C]=q,ys=[P[A+1],P[B+1],P[C+1]];if(Math.max(...ys)<lo||Math.min(...ys)>2.05)continue;const all=f=>f(A)&&f(B)&&f(C);
+    if(all(a=>P[a]<.012)||all(a=>P[a]>SW-.012)||all(a=>P[a+2]<-D+.012)||all(a=>P[a+2]>-.013))continue;
+    const e=(a,b)=>Math.max(Math.abs(P[a]-P[b]),Math.abs(P[a+1]-P[b+1]),Math.abs(P[a+2]-P[b+2])),n=Math.max(1,Math.ceil(Math.max(e(A,B),e(B,C),e(A,C))/.05));
+    for(let u=0;u<=n;u++)for(let v=0;v<=n-u;v++){const a=u/n,b=v/n,c=1-a-b,y=P[A+1]*a+P[B+1]*b+P[C+1]*c;if(y<lo||y>2.05)continue;const X=Math.floor((P[A]*a+P[B]*b+P[C]*c)/CELL),Z=Math.floor(-(P[A+2]*a+P[B+2]*b+P[C+2]*c)/CELL);if(X>=0&&X<nx&&Z>=0&&Z<nz)m[Z*nx+X]|=y<1.35?1:2}}
+  const[l,r]=PLAN[t].gap;for(let z=0;z<2;z++)for(let x=0;x<nx;x++){const c=(x+.5)*CELL;if(c<l||c>r)m[z*nx+x]|=1;else m[z*nx+x]&=2}for(let z=0;z<15;z++)for(let x=0;x<nx;x++){const c=(x+.5)*CELL;if(c>l-.12&&c<r&&(z<8||c<l+.12))m[z*nx+x]=0}   // the open door itself stops nobody
+  // the front is closed, except for the door
+  return IN.cells[t]={m,nx,nz}}
+/* how far somebody at this place must be moved to stand clear of walls and furniture */
+function roomPush(U,x,z,r){const[a0,b0]=inShop(U,x,z),G=roomSolid(U.t),cx=CELL*U.sx,cz=CELL*U.D,half=U.w/2-.03,D=deepOf(U)-.03,ox=SW/2*U.sx;let a=a0,b=b0;r=Math.min(r,.22*clamp(Math.min(U.sx,U.D),.55,1));   // in a squeezed room the gaps are smaller too
+  
+  for(let it=0;it<8;it++){if(b<0){a=clamp(a,-half+r,half-r);b=Math.max(b,-D+r)}let best=1e-3,na=0,nb=0;const i0=Math.max(0,Math.floor((a+ox-r)/cx)),i1=Math.min(G.nx-1,Math.floor((a+ox+r)/cx)),k0=Math.max(0,Math.floor((-b-r)/cz)),k1=Math.min(G.nz-1,Math.floor((-b+r)/cz));
+    for(let k=k0;k<=k1;k++)for(let i=i0;i<=i1;i++){if(!(G.m[k*G.nx+i]&1))continue;const l=i*cx-ox,h=-k*cz,qa=clamp(a,l,l+cx),qb=clamp(b,h-cz,h);let da=a-qa,db=b-qb,d=Math.hypot(da,db);if(d>=r)continue;if(d<1e-5){da=a-l-cx/2;db=b-h+cz/2||.001;d=Math.hypot(da,db);if(r+.03>best){best=r+.03;na=da/d;nb=db/d}}else if(r-d>best){best=r-d;na=da/d;nb=db/d}}
+    if(!na&&!nb)break;a+=na*best;b+=nb*best}
+  const u=a-a0,v=b-b0;return Math.abs(u)+Math.abs(v)<1e-4?null:[u*U.ux+v*U.nx,u*U.uz+v*U.nz]}
+/* walls() for people on foot: in a shop the building lets them through */
+function wallsP(x,z,r,hit){const U=roomAt(x,z);if(!U)return walls(x,z,r,hit);const q=roomPush(U,x,z,r);if(q){const l=Math.hypot(q[0],q[1]);hit(q[0]/l,q[1]/l,l)}if(inShop(U,x,z)[1]>0)walls(x,z,r,hit,true)}
+const groundP=(x,z)=>{const U=roomAt(x,z);if(!U)return ground(x,z);const b=inShop(U,x,z)[1];return b>0?ground(x,z):FL*U.sy};
+/* officers find the door: the next point to walk to on the way from f to a place */
+function viaDoor(f,x,z){const T=roomAt(x,z),R=roomAt(f.x,f.z);if(T==R)return null;const U=R||T,[l,r]=doorA(U),m=(l+r)/2,at=b=>[U.x+U.ux*m+U.nx*b,U.z+U.uz*m+U.nz*b];if(R){const[a,b]=inShop(R,f.x,f.z);return Math.abs(a-m)<.3&&b>-1?at(1.1):at(-.6)}const[a,b]=inShop(U,f.x,f.z);return Math.abs(a-m)<.35&&b<1.5?at(-.6):at(1)}
+/* does the camera hit something here? In a shop you are in, or have just left, it may look in and out through the window */
+function camHit(x,y,z){const U=IN.cam;if(U){const[a,b]=inShop(U,x,z),D=deepOf(U);if(b<=.02&&b>-D-.4&&Math.abs(a)<U.w/2+.05){const u=a/U.sx+SW/2,h=SHOPS[U.t].hole,top=(1-h[1])*SH*U.sy;if(b>-.18)return!(u>h[0]*SW+.16&&u<h[2]*SW-.16&&y>1.2&&y<top-.2);if(Math.abs(a)>U.w/2-.30||b<-D+.30||y>top-.22||y<.35)return true;const G=roomSolid(U.t),i=Math.floor(u/CELL),k=Math.floor(-b/U.D/CELL),q=y<1.35?3:2;for(let e=-1;e<2;e++)for(let f=-1;f<2;f++)if(G.m[clamp(k+e,0,G.nz-1)*G.nx+clamp(i+f,0,G.nx-1)]&q)return true;return false}}
+  return W.hitB(x,z)>y&&!(W.near(x,z,r=>r.k>0)?.edge<0)}
+
+/* ---- corner shops: their room opens when theirs is the closest door ---- */
+function clearRoom(U){for(const f of life.heroes)if(!f.car&&roomAt(f.x,f.z)==U){standUp(f);[f.x,f.z]=U.dr}for(const f of life.folk)if(f.shop?.U==U){f.shop=null;f.job='';[f.x,f.z]=U.dr;f.y=ground(f.x,f.z)}}
+function shopOpen(U,on){if(!U.shut==on)return;if(!on)clearRoom(U);U.shut=!on;const g=U.wg?.attributes.info;if(g){for(let i=0;i<4;i++)g.array[(U.wo+i)*3+1]+=on?2:-2;g.addUpdateRange(U.wo*3,12);g.needsUpdate=true}if(U.alt)on?IN.open.add(U):IN.open.delete(U)}
+function shopDoors(){const X=bike.x,Z=bike.z,far=U=>Math.hypot(U.dr[0]-X,U.dr[1]-Z);
+  for(const U of[...IN.open]){const d=far(U);if(IN.u==U||d<14&&!U.hit.some(R=>!R.alt&&far(R)<d-1.2))continue;shopOpen(U,false);for(const R of U.hit)if(!R.alt&&(R.hit||[]).every(q=>q.shut||!q.alt))shopOpen(R,true)}
+  let b=null,bd=9;for(const i of[-10,10])for(const j of[-10,10])for(const U of W.shopL.grid.get(hash(X+i,Z+j))||[])if(U.alt&&U.shut){const d=far(U);if(d<bd&&!U.hit.some(R=>IN.u==R||!R.shut&&far(R)<d+.7)){bd=d;b=U}}
+  if(b){for(const R of b.hit)shopOpen(R,false);shopOpen(b,true)}}
+
+/* ---- every frame on the street ---- */
+const lightOf=(f,g)=>{const o=f.i*ROW*4+RB*4+11,D=life.pm.data;if(Math.abs(D[o]-g)>.01){D[o]=g;life.pm.dirty=true}};
+function insideStep(dt){const s=street,p=me(),now=U.t.value;if((IN.t-=dt)<0){IN.t=.15;shopDoors()}
+  const R=!p.car&&p.top==null&&!p.hide?roomAt(p.x,p.z):null,b=R?inShop(R,p.x,p.z)[1]:9;
+  if(R&&b<-.3&&IN.u!=R){IN.u=R;if(!s.swap){for(const[i,f]of[1568,1245].entries())setTimeout(()=>room()&&beep(f),i*130);if(!story.film)toast(R.name,store('side-in')?KINDSAY(R):PHONE?'Walk to the counter and tap the button':'Walk to the counter and press G');store('side-in',1)}}
+  if(IN.u&&(!R||R!=IN.u||b>.1)){IN.last=IN.u;IN.u=null}if(IN.last&&(p.car||Math.hypot(IN.last.dr[0]-p.x,IN.last.dr[1]-p.z)>3.2))IN.last=null;IN.cam=p.car?null:IN.u||R||IN.last;W.shopL.inn=IN.u;
+  s.in=lerp(s.in||0,IN.u?1:0,Math.min(1,dt*3));lightOf(p,clamp(.5-b*1.4,0,1));for(const f of life.heroes)if(f!=p&&f.sit)standUp(f);
+  /* nobody stands inside anybody: shop assistants are solid too */
+  if(IN.u&&!p.sit)for(const f of life.staff?.L||[])if(!f.hide&&f.U==IN.u&&f.act!='sit'){const x=p.x-f.x,z=p.z-f.z,d=Math.hypot(x,z);if(d<.5&&d>.01){p.x+=x/d*(.5-d);p.z+=z/d*(.5-d)}}
+  treatStep(p,dt);if(PERK.flat)PERK.rent=Math.min(FLATS[PERK.flat-1][2]*60,PERK.rent+FLATS[PERK.flat-1][2]*dt/60);s.fast=Math.max(0,(s.fast||0)-dt);s.tipsy=Math.max(0,(s.tipsy||0)-dt)}
+/* eating and drinking takes a few seconds: health comes with every bite */
+const HANDS=/^(eat|cup|drink|noodle|hold|bag)$/;
+function treatStep(p,dt){for(const f of life.heroes){const t=f.treat;if(!t){continue}t.t-=dt;if(t.hp)f.hp=Math.min(100,f.hp+t.hp*Math.min(dt,t.t+dt)/t.T);const busy=f.car||f.gun||f.punch>0||f.down>0||f.act=='down'||f.up||f.hide;f.jt=(f.jt||0)+dt;f.item=busy?null:t.it;f.job=busy?'':t.keep||f.go>.05?'hold':t.job;if(busy)f.jw=0;if(t.t<=0){f.treat=null;f.item=null;f.job=''}}}
+function sitDown(U,k){const p=me(),s=PLAN[U.t].seats[k],q=shopAtW(U,s.x,s.z);p.sit={U,k,back:[p.x,p.z]};U.sat=k+2;p.x=q[0];p.z=q[1];p.h=U.h+s.h;p.go=0;p.act='sit';p.y=p.gy=s2y(s,U);street.yaw=p.h+Math.PI*.82;street.still=0}
+function standUp(f){const q=f.sit;if(!q)return;f.sit=null;if(q.U)q.U.sat=0;[f.x,f.z]=q.back;f.act='stand';f.y=f.gy=groundP(f.x,f.z)}
+function sitStep(p,go,sd,dt){if(p.down>0||street.arrest||street.out||!DEAL.on&&Math.hypot(go-stick.y,sd-stick.x)>.3||keys.Space){standUp(p);return false}p.go=0;p.act='sit';if(p.hp<100)p.hp=Math.min(100,p.hp+4*dt);return true}
+
+/* ---- what you can do here ---- */
+function shopHere(){const U=IN.u,p=me(),s=street;if(!U||p.car||p.sit||p.down>0||s.arrest||s.out||s.swap||DEAL.on||story.freeze||story.film)return null;const P=PLAN[U.t],q=shopAtW(U,P.order.x,P.order.z);if(Math.hypot(q[0]-p.x,q[1]-p.z)<1.35)return{x:q[0],z:q[1],job:{id:'shop',name:U.name,shop:U,hint:SELL[KC[U.t]].do}};
+  let b=null,bd=1.05;P.seats.forEach((e,k)=>{if(e.out)return;const w=shopAtW(U,e.x,e.z),d=Math.hypot(w[0]-p.x,w[1]-p.z);if(d<bd&&!life.staff.L.some(f=>f.key==U.id*16+k+2)){bd=d;b=k}});return b===null?null:{x:p.x,z:p.z,job:{id:'sit',name:U.name,seat:[U,b],hint:'Sit down'}}}
+/* what stays with you: clothes, strength, gadgets, flats. Part of the saved game */
+const PERK0=()=>({look:[{},{},{}],fit:[0,0,0],ink:[0,0,0],scan:0,watch:0,opal:0,flat:0,rent:0}),PERK=PERK0(),FLATS=[['Studio by the tram',5000,30],['Two rooms with a balcony',12000,80],['Penthouse on the beach',30000,220]],
+  CLOTHC=[['#f4f2ea','White'],['#23262b','Black'],['#c2362b','Red'],['#e8a23a','Orange'],['#2f7d4a','Green'],['#2f6f9f','Blue'],['#e58fa8','Pink'],['#8a5fb0','Purple']],hexOk=v=>typeof v=='string'&&/^#[0-9a-f]{6}$/.test(v)?v:null;
+const perkSave=()=>JSON.parse(JSON.stringify({...PERK,rent:Math.round(PERK.rent)}));
+function perkLoad(q){const d=PERK0();q=q&&typeof q=='object'?q:{};const three=(L,n)=>[0,1,2].map(i=>whole(Array.isArray(L)?L[i]:0,0,n,0));Object.assign(PERK,d,{look:[0,1,2].map(i=>{const l=Array.isArray(q.look)&&q.look[i]||{},o={};for(const k of['top','legs','cap','eyes'])if(hexOk(l[k]))o[k]=l[k];return o}),fit:three(q.fit,3),ink:three(q.ink,1),scan:whole(q.scan,0,1,0),watch:whole(q.watch,0,1,0),opal:whole(q.opal,0,5,0),flat:whole(q.flat,0,3,0),rent:fin(q.rent,0,13200,0)});for(const f of life.heroes){f.treat=null;f.item=null;f.job='';f.sit=null;if(f.act=='sit')f.act='stand';wearLook(f)}Object.assign(street,{fast:0,tipsy:0,in:0});IN.u=IN.last=IN.cam=null}
+function wearLook(f){const l=PERK.look[f.n]||{},D=life.pm.data,o=f.i*ROW*4+RB*4,c=new T.Color,put=(q,v)=>{if(!v){D[q]=-1;return}c.set(v);D[q]=c.r;D[q+1]=c.g;D[q+2]=c.b};put(o,l.top);put(o+4,l.legs);life.pm.dirty=true}
+const runK=()=>(1+.04*PERK.fit[street.i])*(street.fast>0?1.15:1);
+
+/* ---- what each kind of shop sells: name, one line, price, what it does ---- */
+const HOT={it:GOODS.cup,job:'cup'},ICED={it:{s:[.075,.14,.075],c:'#d9a878'},job:'drink'},GLASS=(c,h=.14)=>({it:{s:[.07,h,.07],c},job:'drink'}),BITE=(c,s=[.11,.07,.11])=>({it:{b:1,s,c},job:'eat'}),BOX=c=>({it:{b:1,s:[.10,.09,.10],c},job:'noodle'}),TUB=c=>({it:{s:[.075,.11,.075],c},job:'eat'}),CARRY=(b,s,c,o)=>({it:{b,s,c,o},keep:1,t:90});
+const BEER=['Cold beer','Goes down well. A bit wobbly afterwards.',9,{hp:15,tipsy:40,...GLASS('#d9a23a')}],SODA=['Lemon, lime and bitters','Cold, pink and no alcohol.',6,{hp:15,...GLASS('#e58a6a')}],WATER=['Bottle of water','Cold.',3,{hp:8,...GLASS('#cfe6ee',.18)}],KIT=['First aid kit','Gets you back on your feet. You can carry three.',220,{kit:1}];
+const SELL={
+ su:{do:'Look at the surf gear',say:'Waves are good today. What do you need?',col:CLOTHC,L:[['Rash shirt','For the water, or just for the look.',45,{wear:'top'}],['Board shorts and jeans','New pants in the colour you pick.',60,{wear:'legs'}],['Cap','Keeps the sun off.',25,{wear:'cap'}]]},
+ ca:{do:'Order at the counter',say:'Hi! What can I get you?',L:[['Flat white','Strong. You run faster for a minute.',5,{hp:10,fast:60,...HOT}],['Iced latte','Cold and quick. You run faster for a minute.',7,{hp:15,fast:60,...ICED}],['Smashed avocado on toast','What the whole coast eats.',19,{hp:55,...BITE('#8fae5a')}],['Banana bread','Warm, with butter.',8,{hp:25,...BITE('#b98a4a')}]]},
+ ge:{do:'Order at the counter',say:'You can taste as many as you like!',L:[['One scoop of mango','Summer in a cup.',5,{hp:15,...TUB('#ffc24a')}],['Two scoops','Strawberry and chocolate.',8,{hp:30,...TUB('#f3a6b6')}],['The big sundae','With everything on it.',14,{hp:50,...TUB('#e9d6c0')}]]},
+ gi:{do:'Look at the souvenirs',say:'Everything here says Gold Coast on it.',col:CLOTHC,L:[['Holiday shirt','Loud. Pick your colour.',35,{wear:'top'}],['Straw sun hat','Everybody will know you are a tourist.',20,{wear:'cap',col:'#dcc48a'}],['Toy koala','Soft. Made somewhere else.',18,{...CARRY(1,[.15,.20,.12],'#8f979b')}]]},
+ fi:{do:'Order at the counter',say:'Salt? Vinegar? Both?',L:[['Fish and chips','Wrapped in paper. Watch the seagulls.',16,{hp:60,...BITE('#e0aa52',[.20,.08,.13])}],['Bucket of prawns','Fresh off the boat.',24,{hp:70,...TUB('#f08a5a')}],['Potato scallop','Two bites and gone.',2,{hp:10,...BITE('#d99a3c')}]]},
+ ba:{do:'Order at the bar',say:'What are you drinking?',L:[BEER,['House cocktail','Three colours. Stronger than it looks.',18,{hp:25,tipsy:70,...GLASS('#e2486a')}],SODA]},
+ co:{do:'Go to the counter',say:'That all for today?',L:[['Meat pie','Hot as the sun inside.',6,{hp:30,...BITE('#b9813a')}],['Energy drink','You run faster for two minutes.',5,{hp:5,fast:120,...GLASS('#3fae5a',.17)}],WATER,['Bag of lollies','Sour snakes.',4,{hp:12,...BITE('#e2486a',[.10,.13,.05])}]]},
+ cl:{do:'Try something on',say:'That would look great on you.',col:CLOTHC,calm:1,L:[['New top','In the colour you pick. The police look for the old one.',55,{wear:'top',calm:1}],['New pants','In the colour you pick.',70,{wear:'legs'}],['Cap','To go with it.',25,{wear:'cap'}]]},
+ sh:{do:'Try some sunglasses',say:'The mirror is over there.',col:[['#0c0d0f','Black'],['#5a3418','Brown'],['#7a1f2a','Red'],['#1f3f7a','Blue'],['#1f5a46','Green'],['#c9a24a','Gold']],L:[['Sunglasses','Pick a colour for the glass.',120,{wear:'eyes'}],['Take them off','Put yours back in the case.',0,{bare:'eyes'}]]},
+ no:{do:'Order at the counter',say:'Spicy? Very spicy?',L:[['Beef noodle soup','Cooked all night.',17,{hp:65,...BOX('#f1eee6')}],['Fried noodles','Straight from the pan.',15,{hp:55,...BOX('#d9b36a')}],['Iced tea','With lemon.',5,{hp:12,...GLASS('#b9692a')}]]},
+ sp:{do:'Go to the desk',say:'Come in and put your feet up.',L:[['Foot bath and shoulder rub','Half an hour of peace. You feel like new.',80,{hp:100,hours:.5,fade:'So relaxing'}],['Manicure','Clean hands, whatever you did with them.',35,{hp:25}]]},
+ pi:{do:'Order at the counter',say:'Just out of the oven!',L:[['Slice of margherita','Tomato, cheese, basil.',6,{hp:25,...BITE('#e8b04a',[.15,.03,.14])}],['Whole pizza','Yes, for one person.',22,{hp:80,...BITE('#d8502a',[.24,.03,.24])}],SODA]},
+ ch:{do:'Ask the chemist',say:'How can I help?',L:[KIT,['Plasters and cream','For the small stuff.',12,{hp:30}],['Vitamin drink','You run faster for a minute and a half.',9,{hp:10,fast:90,...GLASS('#f08a24')}]]},
+ pu:{do:'Order at the bar',say:'Table or bar?',L:[['Chicken parmi','Bigger than the plate.',26,{hp:85,...BITE('#c9803a',[.18,.04,.14])}],BEER,SODA]},
+ je:{do:'Look at the opals',say:'Every one of these came out of the ground in Queensland.',L:[['Black opal','The price goes up and down. Buy low, sell high. You can keep five.',0,{opal:1}],['Sell an opal','I pay what they are worth right now.',0,{opal:-1}]]},
+ to:{do:'Ask about tours',say:'So much to see! Where would you like to go?',L:[['Walking tour','Marks the nearest landmark you have not found. Each one pays $250.',20,{pin:'find'}],['Scenic flight map','Marks the nearest helicopter.',15,{pin:'heli'}],['Boat hire map','Marks the nearest speedboat.',15,{pin:'boat'}]]},
+ bb:{do:'Get a haircut',say:'Take a seat. The usual?',calm:1,L:[['Haircut','A new you. The police stop looking for the old one.',35,{hours:.3,calm:1,fade:'Looking sharp'}],['Hot towel and head rub','Ten quiet minutes.',20,{hp:40}]]},
+ ta:{do:'Talk to the artist',say:'Got something in mind?',L:[['A wave across your back','It hurts. After this, everything else hurts a bit less.',250,{ink:1,hours:1,fade:'That is going to stay'}]]},
+ bo:{do:'Go to the counter',say:'Cold ones are at the back.',L:[BEER,['Ginger beer','No alcohol. Plenty of fire.',5,{hp:15,...GLASS('#c98a45',.17)}],['Bottle of red','To take to a dinner.',24,{...CARRY(0,[.075,.28,.075],'#3a1420')}]]},
+ bu:{do:'Order at the counter',say:'Eating here or on the run?',L:[['Cheeseburger','Double. Dripping.',14,{hp:55,...BITE('#c98a45')}],['Burger, chips and a shake','The works.',22,{hp:90,...BITE('#c98a45',[.13,.10,.13])}],['Chocolate shake','Too thick for the straw.',8,{hp:25,...ICED}]]},
+ ke:{do:'Order at the counter',say:'Garlic, chilli, hummus?',L:[['Chicken kebab','With garlic sauce.',13,{hp:60,...BITE('#d9c08a',[.08,.08,.22])}],['Snack pack','Chips, meat, cheese and three sauces.',17,{hp:80,...BOX('#f4f1ea')}],WATER]},
+ ss:{do:'Order at the counter',say:'Take anything from the belt!',L:[['Two salmon rolls','Fresh this morning.',9,{hp:35,...BITE('#f08a5a',[.05,.05,.12])}],['The big plate','Twelve pieces.',28,{hp:85,...BITE('#23303a',[.22,.03,.14])}],['Green tea','Calm and hot.',4,{hp:12,...HOT}]]},
+ bk:{do:'Order at the counter',say:'The lamingtons are still warm.',L:[['Lamington','Chocolate and coconut.',5,{hp:20,...BITE('#5a3a26')}],['Sausage roll','With sauce.',6,{hp:30,...BITE('#c98a45',[.07,.06,.16])}],['Fresh loaf','For later. Or for right now.',7,{hp:45,...BITE('#b87434',[.12,.11,.24])}]]},
+ of:{do:'Talk to the agent',say:'The market is moving fast.',L:[]},
+ gr:{do:'Go to the counter',say:'The mangoes are perfect today.',L:[['Apple','Crunch.',2,{hp:10,...BITE('#c2362b',[.075,.075,.075])}],['Mango','Eat it over the sink.',4,{hp:20,...BITE('#f0a83a',[.09,.08,.08])}],['Fruit salad','Good for you.',9,{hp:40,...TUB('#e86a5a')}],WATER]},
+ te:{do:'Look at the gadgets',say:'Anything you want to try?',L:[['Police scanner app','You hear where they are, so you lose them sooner.',1500,{own:'scan'}],['Smart watch','Reminds you to breathe. Your health comes back twice as fast.',600,{own:'watch'}]]},
+ cb:{do:'Play, or get a drink',say:'High score is still mine.',L:[['Claw machine','Press Grab when the claw is over the prize.',5,{claw:1}],SODA,BEER]},
+ gy:{do:'Train',say:'No excuses. Let us go.',L:[['Training session','You get faster for good. Three levels.',90,{fit:1,hours:1,fade:'One more rep'}],['Protein shake','Tastes like chalk and victory.',9,{hp:35,...ICED}]]},
+ la:{do:'Use the machines',say:'Number four is free.',L:[['Wash your clothes','You get your own clothes back, clean.',8,{bare:'all',hours:.7,fade:'Wash, rinse, spin'}]]},
+ cc:{do:'See the doctor',say:'What happened to you?',L:[['Check-up','Everything cleaned, stitched and taped. Full health.',60,{hp:100,now:1}],KIT]},
+ di:{do:'Ask for a table',say:'We have a table for you.',L:[['Catch of the day','With lemon butter.',38,{hp:100,...BITE('#e8c98a',[.18,.04,.13])}],['Bowl of pasta','Made here.',24,{hp:70,...BOX('#f1e2b8')}],['Glass of wine','From a hill not far away.',12,{hp:15,tipsy:35,...GLASS('#7a1f2a')}]]},
+ ho:{do:'Go to the front desk',say:'Welcome. Checking in?',L:[['Room with a view','Sleep until eight in the morning. Full health.',120,{hp:100,now:1,sleep:8,fade:'Good night'}],['Rest until evening','Wake up at seven, when the lights come on.',60,{hp:100,now:1,sleep:19,fade:'A few quiet hours'}]]},
+ ga:{do:'Talk to the mechanic',say:'What have you done to it this time?',col:COLOURS,L:[['Repair','Your nearest car or bike, good as new.',150,{fix:1}],['New paint','In the colour you pick. The police look for the old one.',200,{fix:2,calm:1}]]},
+ fl:{do:'Go to the counter',say:'Who is the lucky one?',L:[['Bunch of roses','Red ones.',30,{hp:5,...CARRY(1,[.16,.30,.16],'#c2263a',[0,.06,.03])}],['Wild flowers','Yellow, from the hinterland.',18,{hp:5,...CARRY(1,[.16,.28,.16],'#e8c23a',[0,.06,.03])}]]}};
+const KINDSAY=U=>SELL[KC[U.t]].do,opalNow=()=>700+Math.round(rand(Math.floor(Date.now()/240000)*7.31)*110)*10;
+/* the vehicle a mechanic looks at: the one closest to the shop that you may use */
+function myWheels(){let b=null,bd=70;for(const v of life.extraCars){if(v.gone||v.driver||v.show||v.lock&&!v.bought||KINDS[v.kind].craft||v.kind==5)continue;if(!v.own&&!v.bought&&!v.hero)continue;const d=Math.hypot(v.x-bike.x,v.z-bike.z);if(d<bd){bd=d;b=v}}return b}
+function openShop(U){const s=street,p=me();if(DEAL.on)return;if(s.stars&&s.copSees)return toast('Not now','The police are watching');const S=SELL[KC[U.t]],P=PLAN[U.t];DEAL.on={shop:U,d:{name:U.name}};DEAL.col=Math.min(DEAL.col,(S.col||COLOURS).length-1);letGo();freeMouse();GUN.fire=GUN.tap=GUN.ads=false;p.sel=0;p.go=0;const t=shopAtW(U,P.till.x,P.till.z);p.h=Math.atan2(t[0]-p.x,t[1]-p.z);s.yaw=p.h-.42;s.pit=.12;s.still=0;U.vip=p;$('#deal h2').textContent=U.name;document.body.classList.add('deal');$('#dSay').textContent=S.say;dealRows();(dList.querySelector('button[data-buy]:not(:disabled):not([data-buy=rob])')||$('#dX')).focus()}
+function shopRows(){const U=DEAL.on.shop,k=KC[U.t],S=SELL[k],c=street.cash,p=me(),look=PERK.look[p.n],btn=(id,t,n,off,free)=>`<button data-buy="${id}"${off||c<n?' disabled':''}>${t}<i>${off||(n?money(n):free||'Free')}</i></button>`,row=(h,t,own,b)=>`<article><div><h3>${h}</h3><p>${t}</p><p class="own">${own||''}</p></div>${b}</article>`;$('#dCash').textContent=money(c);let h='';
+  if(S.col)h+=`<div class="paint" role="group" aria-label="Colour"><span>Colour</span>${S.col.map(([q,n],i)=>`<button data-paint="${i}" aria-pressed="${i==DEAL.col}" aria-label="${n}" title="${n}" style="--c:${q}"></button>`).join('')}</div>`;
+  S.L.forEach(([n,t,cost,e],i)=>{let own='',off='',v=cost,word='Buy',free='';
+    if(e.opal){v=opalNow();own=`You have ${PERK.opal}`;if(e.opal>0){if(PERK.opal>4)off='Full'}else{word='Sell';if(!PERK.opal)off='None';else{h+=row(n,t,own,`<button data-buy="g${i}">Sell<i>${money(v)}</i></button>`);return}}}
+    if(e.kit){own=`You have ${GUN.kits}`;if(GUN.kits>2)off='Full'}if(e.own){if(PERK[e.own])off='Yours'}if(e.ink){word='Do it';if(PERK.ink[p.n])off='Done'}if(e.fit){word='Train';v=cost*(1+PERK.fit[p.n]);own=`${CREW[p.n].name}: level ${PERK.fit[p.n]} of 3`;if(PERK.fit[p.n]>2)off='Top form'}
+    if(e.bare){word=e.bare=='all'?'Wash':'Do it';if(e.bare=='eyes'&&!look.eyes)off='None on'}if(e.fix){const w=myWheels();word=e.fix==1?'Repair':'Paint';if(!w)off='None near';else{own=`Your ${kindName(w.kind)}${e.fix==1?`, condition ${Math.round(clamp(w.hp,0,100))}%`:''}`;if(e.fix==1&&w.hp>98)off='Perfect'}}
+    if((e.sleep||e.hours)&&J.on)off='Not on a job';if(e.sleep||e.hours)word=word=='Buy'?'Yes':word;if(e.claw){h+=`<article class="claw"><div><h3>${n}</h3><p>${t}</p><div class="rail"><u></u><i></i></div></div>${btn('g'+i,'Grab',v,off)}</article>`;return}h+=row(n,t,own,btn('g'+i,word,v,off,free))});
+  if(k=='of'){const n=PERK.flat,r=Math.floor(PERK.rent);if(n)h+=row('Your rent',`From the ${FLATS[n-1][0].toLowerCase()}. It grows while you play, up to one hour of it.`,`${money(FLATS[n-1][2])} every minute`,btn('rent','Collect',0,r?'':'Nothing yet',money(r)));FLATS.forEach(([a,b,q],i)=>{h+=row(a,`Rent it out for ${money(q)} a minute.${i?' Replaces the one you have.':''}`,'',btn('flat'+i,'Buy',b,n>i?'Yours':''))})}
+  if(!J.on){const wait=(U.robbed||0)>UT();h+=row('Hold up the shop','Take what is in the till. The police will come.','',btn('rob','Do it',0,wait?'Empty':street.stars?'Not now':'','?'))}
+  dList.innerHTML=h;const cheap=S.L.filter(e=>e[2]>0).map(e=>e[2]);if(cheap.length&&c<Math.min(...cheap)&&!PERK.flat)$('#dSay').textContent='No money on you? The jobs on the map pay well.'}
+const UT=()=>U.t.value;
+function shopBuy(id){const D=DEAL.on,V=D.shop,S=SELL[KC[V.t]],s=street,p=me(),say=t=>$('#dSay').textContent=t,pay=x=>{if(s.cash<x)return false;s.cash-=x;if(x)sfx('cash');return true},done=()=>{if(DEAL.on)dealRows();gunHud()};
+  if(id=='rob')return holdUp(V);if(id=='rent'){const r=Math.floor(PERK.rent);if(r<1)return;PERK.rent=0;s.cash+=r;sfx('cash');say('Here is your rent.');return done()}
+  if(id.startsWith('flat')){const n=+id.slice(4);if(PERK.flat>n||!pay(FLATS[n][1]))return;PERK.flat=n+1;PERK.rent=0;say(`Congratulations. The ${FLATS[n][0].toLowerCase()} is yours. Collect the rent here, or at any other agent.`);return done()}
+  const L=S.L[+id.slice(1)];if(!L)return;const[n,,cost,e]=L,look=PERK.look[p.n];
+  if(e.opal){const v=opalNow();if(e.opal>0){if(PERK.opal>4||!pay(v))return;PERK.opal++;say('A lovely stone. Come back when the price is up.')}else{if(!PERK.opal)return;PERK.opal--;s.cash+=v;sfx('cash');say('A pleasure doing business.')}return done()}
+  if(e.kit&&GUN.kits>2||e.own&&PERK[e.own]||e.ink&&PERK.ink[p.n]||e.fit&&PERK.fit[p.n]>2||(e.sleep||e.hours)&&J.on)return;const car=e.fix&&myWheels();if(e.fix&&!car)return;
+  let pin=null;if(e.pin){const near=L2=>L2.reduce((b,o)=>{const d=Math.hypot(o.x-bike.x,o.z-bike.z);return!b||d<b.d?{x:o.x,z:o.z,d}:b},null);pin=e.pin=='find'?near(W.finds.filter(f=>!f.got).map(f=>({x:f.sx,z:f.sz}))):near((life.craft||[]).filter(v=>!v.gone&&v.hp>0&&v.kind==(e.pin=='heli'?HELI:BOAT)));if(!pin)return say(e.pin=='find'?'You have seen them all!':'There are none out there today. Sorry.')}
+  if(e.claw)return claw(cost,pay,say);
+  if(!pay(e.fit?cost*(1+PERK.fit[p.n]):cost))return;const col=(S.col||[])[DEAL.col]?.[0];say(['Enjoy!','There you go.','Good choice.','Thank you!'][Math.random()*4|0]);
+  if(e.kit)GUN.kits++;if(e.own){PERK[e.own]=1;say('Set up and ready to go.')}if(e.wear){look[e.wear]=e.col||col;wearLook(p);say('Suits you!')}if(e.bare){if(e.bare=='all'){delete look.top;delete look.legs}else delete look[e.bare];wearLook(p)}
+  if(e.ink)PERK.ink[p.n]=1;if(e.fit)PERK.fit[p.n]++;if(e.fix==1){Object.assign(car,{hp:100,told:0});say(`Your ${kindName(car.kind)} is as good as new.`)}if(e.fix==2){car.col=col;car.color=undefined;say(`Fresh paint on your ${kindName(car.kind)}. Do not touch it yet.`)}
+  if(e.pin){s.pin={x:pin.x,z:pin.z};s.gpsT=0;if(!story.on)s.way=s.pin;say(`I marked it on your map. It is ${pin.d<1000?Math.round(pin.d/10)*10+' metres':(pin.d/1000).toFixed(1)+' km'} away.`)}
+  if(e.calm&&s.stars){s.stars=0;s.hid=0;s.calm=UT()+4;say('You look like somebody else now.')}if(e.fast)s.fast=Math.max(s.fast||0,e.fast);if(e.tipsy)s.tipsy=Math.min(120,(s.tipsy||0)+e.tipsy);
+  if(e.it){const old=p.treat?p.treat.hp*Math.max(0,p.treat.t)/p.treat.T:0;p.treat={it:e.it,job:e.job,keep:e.keep,hp:(e.hp||0)+old,t:e.t||7,T:e.t||7};p.arm=null;p.jt=0}else if(e.hp){if(e.now||e.fade)p.hp=Math.min(100,p.hp+e.hp);else p.treat={it:null,job:'',hp:e.hp,t:2,T:2}}
+  if(e.fade){closeDeal();timePasses(e.fade,e.sleep,e.hours);return}done()}
+/* the screen goes dark for a moment and the clock moves on */
+function timePasses(text,to,add=0){const s=street;s.nap=1.7;document.body.classList.add('fade');$('#over b').textContent=text;$('#over span').textContent='';setTimeout(()=>{const h=to??(DAY.h+add)%24;if(to!==undefined){raining=false;DAY.wet=0;DAY.next=200}DAY.h=h;skyAt(DAY.h,DAY.wet,true);DAY.was=null;skyBake();DAY.near=0;dayKeep();nearAt.x=wideAt.x=undefined},850);setTimeout(()=>{if(!s.out)document.body.classList.remove('fade');saveGame()},1700)}
+/* the claw: you win when it hangs over the prize */
+function claw(cost,pay,say){const u=dList.querySelector('.claw u'),i=dList.querySelector('.claw i');if(!u||!pay(cost))return;const a=u.getBoundingClientRect(),b=i.getBoundingClientRect(),x=a.left+a.width/2,win=x>b.left-2&&x<b.right+2,p=me();if(win){p.treat={...CARRY(1,[.16,.20,.13],['#e58fa8','#8fd0e6','#e8c23a','#a88ad0'][Math.random()*4|0]),hp:0,T:90};p.arm=null;p.jt=0;for(const[k,f]of[784,988,1319].entries())setTimeout(()=>beep(f),k*110)}else sfx('thud',3);dealRows();say(win?'You got it! Look after the little one.':'So close! One more?');gunHud()}
+/* a hold-up: hands go up, the till opens, and somebody has already called the police */
+function holdUp(V){const s=street,p=me(),now=UT();if((V.robbed||0)>now||J.on||s.stars)return;V.robbed=now+600;closeDeal();IN.rob=now+9;p.treat=null;p.item=null;p.job='';p.sel=GUN.own.includes(p.sel)&&p.sel?p.sel:GUN.own[0];GUN.up=6;for(const f of life.staff.L)if(!f.hide&&f.U==V&&f.act!='sit')f.scared=now+14;
+  setTimeout(()=>{if(IN.u!=V||s.out||me()!=p)return;const n=140+Math.round(Math.random()*32)*10;s.cash+=n;sfx('cash');s.calm=0;heat(2);toast('+ '+money(n),'Get out and lose the police')},1500)}

@@ -13,7 +13,7 @@ function readSave(){
   if(!q||typeof q!='object'||Array.isArray(q)||q.v!==SAVE_V||!PLACES[q.map]){J.badSave=there;return null}
   const places={},P=q.places&&typeof q.places=='object'?q.places:{};for(const id in PLACES)for(const k of[id,id+'-s']){const p=P[k];if(!p||typeof p!='object')continue;const three=L=>[0,1,2].map(n=>spotOf(Array.isArray(L)?L[n]:null));places[k]={who:whole(p.who,0,2,2),men:three(p.men),rides:three(p.rides),finds:Array.isArray(p.finds)?p.finds.filter(n=>typeof n=='string').slice(0,99):[],cars:garageRead(p.cars)}}
   const st={...STAT0};for(const k in st)st[k]=fin(q.stats?.[k],0,1e9,0);
-  return{v:SAVE_V,at:fin(q.at,0,9e15,0),map:q.map,cash:whole(q.cash,0,1e12,0),story:whole(q.story,0,CHAPTERS.length,0),sides:SIDES.map(s=>s.id).filter(id=>Array.isArray(q.sides)&&q.sides.includes(id)),radio:whole(q.radio,0,STATIONS.length,0),quality:[0,1,2].includes(q.quality)?q.quality:null,busy:typeof q.busy=='string'?q.busy.slice(0,60):'',guns:q.guns&&typeof q.guns=='object'?q.guns:null,places,stats:st}}
+  return{v:SAVE_V,at:fin(q.at,0,9e15,0),map:q.map,cash:whole(q.cash,0,1e12,0),story:whole(q.story,0,CHAPTERS.length,0),sides:SIDES.map(s=>s.id).filter(id=>Array.isArray(q.sides)&&q.sides.includes(id)),radio:whole(q.radio,0,STATIONS.length,0),quality:[0,1,2].includes(q.quality)?q.quality:null,busy:typeof q.busy=='string'?q.busy.slice(0,60):'',guns:q.guns&&typeof q.guns=='object'?q.guns:null,shop:q.shop&&typeof q.shop=='object'?q.shop:null,places,stats:st}}
 const oldGame=()=>!!(store('cash')||store('story')||sidesDone().length);   // progress kept by versions before this one
 let savedT=0,signT;
 function saveSign(t){const s=$('#saving');s.lastChild.textContent=t;s.classList.add('on');clearTimeout(signT);signT=setTimeout(()=>s.classList.remove('on'),t=='Saving'?1500:4000)}
@@ -21,9 +21,9 @@ function saveSign(t){const s=$('#saving');s.lastChild.textContent=t;s.classList.
 function saveGame(){
   if(!life||!W?.spots||mode=='intro')return false;savedT=0;const old=J.saved,s=street,k=placeKey(),places={...old?.places},r1=v=>Math.round(v*10)/10,put=(o,home)=>{const q=Math.abs(o.x)<1e4&&Number.isFinite(o.x+o.z)?o:home;return{x:r1(q.x),z:r1(q.z),h:+(fin(q.h,-1e4,1e4,0)%TAU).toFixed(2)}};
   const finds=W.finds.filter(f=>f.got).map(f=>f.name);if(s.on)places[k]={who:s.swap&&!s.swap.done?s.swap.to:s.i,men:life.heroes.map(f=>put(f==me()&&SF.on?SF.home:f.car||f,{x:f.home.px,z:f.home.pz,h:f.home.h})),rides:life.heroes.map(f=>life.extraCars.includes(f.ride)&&f.ride.hp>0&&!f.ride.gone?put(f.ride,f.home):null),finds,cars:garageSave()};else if(places[k])places[k].finds=finds;
-  J.saved={v:SAVE_V,at:Date.now(),map:cur,cash:s.on?s.cash:old?.cash??cashNow(),story:J.done(),sides:sidesDone(),radio:radio.n,quality:SET.quality,busy:s.on&&J.on&&!J.over&&J.job?J.job.name:'',guns:s.on?gunsSave():old?.guns||null,places,stats:{...stat}};
+  J.saved={v:SAVE_V,at:Date.now(),map:cur,cash:s.on?s.cash:old?.cash??cashNow(),story:J.done(),sides:sidesDone(),radio:radio.n,quality:SET.quality,busy:s.on&&J.on&&!J.over&&J.job?J.job.name:'',guns:s.on?gunsSave():old?.guns||null,shop:s.on?perkSave():old?.shop||null,places,stats:{...stat}};
   store('save',J.saved);store('cash',J.saved.cash);const ok=store.ok;saveSign(ok?'Saving':'This browser cannot keep a save');if(!ok)J.noSave=true;return ok}
-const cashNow=()=>Math.max(0,Math.round(+(J.saved?.cash??store('cash')))||0);
+const POCKET=100,cashNow=()=>Math.max(0,Math.round(+(J.saved?.cash??store('cash')??POCKET))||0);   // a new game starts with some money for the shops
 /* called every frame of real play: counts distance, and saves by itself */
 let lastAt=null,wasOut=false,quietFail=0;
 function saveStep(dt){
@@ -31,7 +31,7 @@ function saveStep(dt){
   if(!!s.out!=wasOut){wasOut=!!s.out;if(wasOut)stat.caught++}
   if(mode!='ride'||J.noSave&&savedT<300)return;if(savedT>30||savedT>4&&s.on&&s.cash!==J.saved?.cash&&!s.out)saveGame()}
 /* wipe the progress; best times and settings stay */
-function wipeSave(){for(const k of['save','cash','story',...SIDES.map(s=>'side-'+s.id)])forget(k);J.saved=null;J.badSave=false;J.ch=0;Object.assign(stat,STAT0);street.cash=0;gunsLoad(null);if(W)for(const f of W.finds)f.got=false}
+function wipeSave(){for(const k of['save','cash','story',...SIDES.map(s=>'side-'+s.id)])forget(k);J.saved=null;J.badSave=false;J.ch=0;Object.assign(stat,STAT0);street.cash=POCKET;gunsLoad(null);perkLoad(null);if(W)for(const f of W.finds)f.got=false}
 
 /* ---- putting people back where they were ---- */
 /* the closest place to stand: not inside a building, in the sea, on the road, or against a wall or a car */

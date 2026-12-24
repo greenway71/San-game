@@ -24,7 +24,7 @@ const LOOK={su:['wave',['#176a94,#fff,#ffd75a,0','#f3efe4,#1d5e80,#e8703a,0','#e
   cc:['plus',['#f1f7f6,#2a7a72,#e0584a,1','#2a7a9a,#fff,#c9f0e0,1','#dcebe2,#2f5a48,#e0704a,0'],[0,5],'WALK IN · SIT DOWN'],di:['fork',['#23302b,#f3e6cc,#d9a860,0','#17181b,#fff0d2,#ffbe6a,2','#efe4d0,#5a2f1f,#b8562a,0','#6a2430,#f8e8d2,#f0c890,0','#3a2a20,#f6e6c8,#e0a850,3','#24445a,#fff,#f0c070,0'],[8,4,3,6,0],'LUNCH · DINNER · SECONDS'],ho:['palm',['#efe8da,#4a3a2a,#b08a4a,1','#1f2f3a,#f6ead0,#d9b46a,2','#e9f0ee,#1f5a6a,#e0804a,1','#17191c,#fff1d6,#e8c070,2','#d9786a,#fff6e6,#fff0c0,0'],[8,3,4,5],'ROOMS · POOL · VIEWS'],ga:['tool',['#1f2226,#fff,#f0a02a,1','#f0b01f,#1b1c1e,#1b1c1e,0','#1f4a8a,#fff,#ffd23a,0','#c4381f,#fff,#ffe6b0,0'],[2,1,0,5],'PARTS · TOOLS · TYRES'],fl:['bloom',['#dfe8d8,#3a5a40,#d9486a,0','#3a5a40,#f6eee0,#f2a0b0,0'],[6,4,8],'FLOWERS · PLANTS · SORRYS']};
 const SGN={W:408,H:112,S:2048,k:PHONE?.5:1};
 /* decide who is where. recs: every shop wall {U,M,o,p} in the order it was built. Returns the ones that get a real room */
-function nameShops(recs,X,id,sketch){
+function nameShops(recs,X,id,sketch,built){
   const G=new Map(),free=new Set(recs),D=sketch?[]:NAMES[id]||[],pairs=[];for(const r of recs)put(G,Math.floor(r.U.x/40)+','+Math.floor(r.U.z/40),r);
   D.forEach((d,i)=>{const[x,z]=X({lat:d[0],lon:d[1]}),a=Math.floor(x/40),b=Math.floor(z/40);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const r of G.get((a+u)+','+(b+v))||[]){const q=Math.hypot(r.U.x-x,r.U.z-z);if(q<48)pairs.push([q+(r.U.w<3.1?9:0),i,r])}});pairs.sort((a,b)=>a[0]-b[0]);
   const got=new Set(),at=new Map(),give=(r,k,n)=>{r.U.t=k;r.U.name=n;free.delete(r);put(at,n,r.U)};for(const[,i,r]of pairs)if(!got.has(i)&&free.has(r)){got.add(i);give(r,D[i][2],D[i][3])}
@@ -32,8 +32,13 @@ function nameShops(recs,X,id,sketch){
   const POOL={};KC.forEach((c,k)=>POOL[c]=(FILL[c]||[]).slice());for(const d of NAMES[id]||NAMES.surfers||[]){const c=KC[d[2]];if(!/ho|of|cc|ga/.test(c))POOL[c].push(d[3])}
   recs.forEach((r,i)=>{if(!free.has(r))return;const U=r.U,L=[recs[i-1],recs[i+1],recs[i+2]].filter(q=>q&&q.U.t!==undefined&&!free.has(q)).map(q=>q.U.t);let best=null,far=-1;
     for(let j=0;j<14;j++){const c=FMIX[rand(U.x*.37+U.z*.71+j*5.3)*FMIX.length|0],k=KC.indexOf(c);if(L.includes(k)&&j<12)continue;const P=POOL[c],n=P[rand(U.x*1.3+U.z*.4+j*3.1)*P.length|0];let d=1e9;for(const o of at.get(n)||[])d=Math.min(d,Math.hypot(o.x-U.x,o.z-U.z));if(d>far){far=d;best=[k,n]}if(d>420)break}give(r,...best)});
-  const L=[];recs.forEach(r=>{const U=r.U,ok=r.ok&&shopFits(r.p,U,L.slice(-40)),v=ok?2:0,A=r.M.a,o=r.o*3;if(ok){U.id=L.length;L.push(U)}[[0,0],[1,0],[1,1],[0,1]].forEach(([a,b],i)=>{A[o+i*3]=U.t+(a?.9995:.0005);A[o+i*3+1]=v+(b?.9995:0)})});
-  L.all=recs.map(r=>r.U);return L}
+  shopG||=SHOPS.map((_,t)=>shopRoom(t));for(const r of recs){const U=r.U,G=PLAN[U.t].gap,m=((G[0]+G[1])/2-SW/2)*U.sx;for(const b of[.4,.9,1.4,1.9])for(const e of[-.3,.3])if(built(U.x+U.ux*(m+e)+U.nx*b,U.z+U.uz*(m+e)+U.nz*b))r.ok=false}   // a door that opens onto the wall of the next building is no door
+  const L=[],bad=[];recs.forEach(r=>{const U=r.U;if(r.ok&&shopFits(r.p,U,L.slice(-40))){U.id=L.length;L.push(U)}else bad.push(r)});
+  /* the rest have no space of their own, mostly on street corners. Their room opens when you come to the door, and the rooms it runs into close meanwhile (see shopDoors) */
+  for(const r of bad){const U=r.U;if(!r.ok||!shopFits(r.p,U,[],[1,.86,.74,.62,.52,.44],built))continue;U.alt=U.shut=true;U.hit=L.filter(o=>Math.abs(o.x-U.x)+Math.abs(o.z-U.z)<16&&meet(U.box,o.box));for(const o of U.hit)(o.hit||=[]).push(U);U.id=L.length;L.push(U)}
+  recs.forEach(r=>{const U=r.U,v=U.id>=0?U.shut?0:2:1,A=r.M.a,o=r.o*3;U.wM=r.M;U.wo=r.o;[[0,0],[1,0],[1,1],[0,1]].forEach(([a,b],i)=>{A[o+i*3]=U.t+(a?.9995:.0005);A[o+i*3+1]=v+(b?.9995:0)})});
+  L.all=recs.map(r=>r.U).filter(U=>U.id>=0);   // sharp corners with no space for a room at all are no shops: they get a rolled-down shutter and no sign
+  return L}
 /* draw every name once */
 function signSheet(all){const{W,H,S,k}=SGN,names=new Map();for(const U of all)if(!names.has(U.name+U.t))names.set(U.name+U.t,{n:U.name,t:U.t});const C1=Math.floor(S/W),R1=Math.floor(S/H),per=C1*R1,N=Math.ceil(names.size/per),s=S*k,out=new Uint8Array(s*s*N),c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d',{willReadFrequently:true});
   let i=0;const L=[...names.values()];for(let l=0;l<N;l++){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,s,s);g.fillStyle=g.strokeStyle='#fff';
