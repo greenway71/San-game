@@ -2,6 +2,17 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v33 - 26 December 2026
+A polish round: quicker to start, smoother, and easier to read.
+- The game is ready much sooner. On the test computer a first visit went from about 55 seconds to about 9.
+- A loading bar and a picture of the coast from the first second, in place of an empty blue screen.
+- Fewer short freezes while you play, such as when police first appear.
+- The yellow, blue, orange and green lights on the ground are a soft glow. They used to look like solid paint.
+- Phones: spoken lines no longer hide behind the buttons, and the radio button no longer covers messages.
+- Computers: three short lines of key help in place of eleven. All keys are still in the menu, under Controls.
+- The start screen shows more of the city, and the "Download this map" button is gone.
+- The browser tab has an icon.
+
 ## v32 - 25 December 2026
 The rainy opening is gone.
 - A new game no longer starts with the night police chase and the storm video. Press Play and you get the title, then the sunny morning with the three friends.

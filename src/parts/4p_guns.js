@@ -108,7 +108,7 @@ function gunStep(dt){const s=street,p=me(),i=p.sel||0,g=GUNS[i],ok=canGun(),use=
 function burnStep(dt){for(const v of life.extraCars)if(v.fuse>0&&!v.gone){v.fuse-=dt;if(Math.random()<dt*34)puff(1,v.x+Math.sin(v.h)*1.4+rn(.4),v.y+.95,v.z+Math.cos(v.h)*1.4+rn(.4),rn(.5),1.6+Math.random()*1.4,rn(.5),.4,.38,.08,[1,.52,.14],1,1,.6);if(v.fuse<=0)boom(v)}drawLines(dt)}
 /* the corner of the screen and the cross in the middle */
 function gunHud(){fightHud();const p=me(),i=p.sel||0,g=GUNS[i],use=!!g&&canGun()&&(!p.car||g.car),el=$('#gun'),x=$('#aim');el.style.display=use?'block':'none';if(use){if(gunHud.i!=i){gunHud.i=i;$('#gun img').src=gunPic(i);$('#gun b').textContent=g.name}$('#gun span').textContent=GUN.load>0?'Reloading':`${GUN.mag[i]} / ${GUN.res[i]}`;el.classList.toggle('low',!GUN.mag[i]&&!GUN.res[i])}if(PHONE){$('#pGun').textContent=use?g.name:'Hands';$('#pFire').style.display=use?'':'none'}
-  document.body.classList.toggle('armed',use);if(!use)x.style.display='none'}
+  document.body.classList.toggle('armed',use);document.body.classList.toggle('incar',!!p.car);if(!use)x.style.display='none'}
 function aimHud(){const p=me(),g=GUNS[p.sel||0],x=$('#aim'),on=!!g&&canGun()&&(p.car?g.car&&(GUN.ads||GUN.up>0):p.gun>0);x.style.display=on?'block':'none';if(!on){document.body.classList.remove('scope');return}const sc=!!g.scope&&GUN.z>.8&&!p.car;document.body.classList.toggle('scope',sc);x.style.setProperty('--g',(5+((GUN.z>.5?.45:1.15)*g.spread+GUN.bloom)*innerHeight*.85).toFixed(1)+'px');x.classList.toggle('hit',GUN.mark>0);x.style.opacity=p.car||p.aimK>.3||GUN.ads?1:.45}
 
 /* ---- mouse and thumbs ---- */

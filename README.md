@@ -7,7 +7,7 @@ All names, brands and people are invented. All code and art here is our own or f
 ## Play
 
 Play online (below), or download `play/index.html` and open it in Chrome or Edge.
-The first load of the real map can take up to a minute. With no map access, it uses a built-in stand-in map.
+The first visit takes the longest: about 10 MB to fetch, then the city is built. A bar shows how far it is. With no map access, it uses a built-in stand-in map.
 
 | Key | Action |
 | --- | --- |
@@ -117,7 +117,7 @@ GitHub Pages serves the `play/` folder. Every push to `main` publishes it throug
 | `play/` | the finished game (built, do not edit by hand) and `maps/`, the real streets |
 | `src/parts/` | the game code, joined in name order |
 | `src/assets/` | finished textures and 3D bodies |
-| `src/data/` | skeletons and movement |
+| `src/data/` | skeletons, movement, and `backdrop.webp`, the picture behind the loading bar |
 | `art/` | the raw generated pictures |
 | `tools/` | scripts that turn `art/` into `src/assets/` |
 | `tests/` | automatic fault checker and screenshot scripts |

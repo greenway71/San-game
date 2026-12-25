@@ -1,11 +1,11 @@
 /* ===== 4r. DEALERS: one sells guns and bullets from the back of a ute, one buys and sells vehicles ===== */
-const DEALS=[{id:'guns',name:'Gun dealer',who:6,top:'#26282c',legs:'#22242a',idle:6,col:'#ff7a1a',rgb:'vec4(2.2,.62,.06,'},{id:'cars',name:'Car dealer',who:0,top:'#f4f4f0',legs:'#2b3240',idle:5,col:'#2fbf5b',rgb:'vec4(.10,1.7,.42,'}];
+const DEALS=[{id:'guns',name:'Gun dealer',who:6,top:'#26282c',legs:'#22242a',idle:6,col:'#ff7a1a',rgb:'vec3(2.2,.62,.06)'},{id:'cars',name:'Car dealer',who:0,top:'#f4f4f0',legs:'#2b3240',idle:5,col:'#2fbf5b',rgb:'vec3(.10,1.7,.42)'}];
 const DEAL={on:null,col:0,said:0,sold:0,soldT:0,out:[]},COLOURS=[['#b3231c','Red'],['#f2f3f2','White'],['#1b1e22','Black'],['#2b5fa8','Blue'],['#e0a020','Yellow'],['#5f7f6a','Green']];
 /* what a vehicle costs new, and what the dealer pays for one: index is the kind of vehicle */
 const PRICE=[9000,5200,2200,4200,3200,0,2800],PAYS=[1700,950,420,720,560,1000,520],CARLINE=['Low and very fast','Tall and heavy','Small and cheap','Good on sand','Comfortable and quick','','Fastest through traffic'];
 const kindName=k=>k==5?'police car':KINDS[k].name=='SUV'?'SUV':KINDS[k].name.toLowerCase(),demand=()=>Math.max(.4,1-DEAL.sold*.12);
 const worth=v=>Math.round((v.bought?PRICE[v.kind]*.5:PAYS[v.kind]*demand())*(.3+.7*clamp((v.hp??100)/100,0,1))/10)*10;
-const dealM=DEALS.map(d=>{const m=lightM.clone();m.uniforms={t:U.t};m.fragmentShader=lightM.fragmentShader.replace('vec4(1.9,1.25,.12,',d.rgb);return m}),dealL=dealM.map(m=>{const o=new T.Mesh(spotL.geometry,m);o.renderOrder=4;o.visible=false;o.scale.set(1.2,1.9,1.2);scene.add(o);return o});
+const dealM=DEALS.map(d=>{const m=lightM.clone();m.uniforms={t:U.t};m.fragmentShader=lightM.fragmentShader.replace('vec3(1.9,1.2,.16)',d.rgb);return m}),dealL=dealM.map(m=>{const o=new T.Mesh(spotL.geometry,m);o.renderOrder=4;o.visible=false;o.scale.set(1.2,1.9,1.2);scene.add(o);return o});
 /* a point beside the road at a dealer: a = metres along the kerb, o = metres from the kerb towards the buildings */
 const at4=(P,a,o)=>[P.x+Math.cos(P.h)*(P.half+o)+Math.sin(P.h)*a,P.z-Math.sin(P.h)*(P.half+o)+Math.cos(P.h)*a];
 function dealPlaces(){const H=W.home;

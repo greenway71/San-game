@@ -130,7 +130,7 @@ function sidePlaces(){const H=W.home,used=W.spots.map(p=>({x:p.x,z:p.z})),out=[]
     else p=spotNear(H.x,H.z,120,720,121+n*9,q=>{const d=Math.min(...used.map(u=>far2(u,q)));return d<170?-9:Math.min(1,d/600)});if(!p)return;used.push(p);out.push({job:j,x:p.px??p.x,z:p.pz??p.z,P:p})});W.sides=out}
 /* the nearest blue light you could start now */
 function sideHere(){if(J.on&&J.type=='shop')return null;const shop=shopHere();if(shop)return shop;if(IN.u||J.on||street.out||street.swap||!W.sides)return null;const p=JP(),r=p.car?7.5:2.4;if(p.car?.craft||DEAL.on||street.arrest||p.car&&Math.abs(p.car.v)>3)return null;return W.sides.find(o=>Math.hypot(o.x-bike.x,o.z-bike.z)<r)||dealHere()||surfHere()}
-const blueM=lightM.clone();blueM.uniforms={t:U.t};blueM.fragmentShader=lightM.fragmentShader.replace('vec4(1.9,1.25,.12,','vec4(.12,.75,2.2,');
+const blueM=lightM.clone();blueM.uniforms={t:U.t};blueM.fragmentShader=lightM.fragmentShader.replace('vec3(1.9,1.2,.16)','vec3(.12,.75,2.2)');
 const blueL=Array.from({length:SIDES.length},()=>{const o=new T.Mesh(spotL.geometry,blueM);o.renderOrder=4;o.visible=false;o.scale.set(1.3,1.9,1.3);scene.add(o);return o});
 function sideMarks(){const on=street.on&&mode=='ride'&&!street.swap&&!J.on&&W?.sides;blueL.forEach((o,i)=>{const s=on&&W.sides[i];o.visible=!!s&&Math.hypot(s.x-bike.x,s.z-bike.z)<260;if(s)o.position.set(s.x,.05,s.z)})}
 
