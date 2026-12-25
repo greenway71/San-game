@@ -2,6 +2,11 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v32 - 25 December 2026
+The rainy opening is gone.
+- A new game no longer starts with the night police chase and the storm video. Press Play and you get the title, then the sunny morning with the three friends.
+- The morning starts with the name of the suburb, not "Nine days earlier".
+
 ## v31 - 24 December 2026
 Act two is now spoken, with Australian voices.
 - 83 new recorded lines for Kai, Jess, Marco, Crane and Danny. The first three sound the same as before.

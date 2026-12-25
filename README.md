@@ -61,7 +61,7 @@ On a phone: left thumb moves, right thumb looks, and the buttons do the rest. Me
 
 **The characters:** Kai is best on a motorbike, Jess in a car, and Marco is hard to knock down.
 
-**The opening:** a new game starts in the middle of a police chase in a storm, then goes back nine days. It can be skipped at any point. The five second video of Marco (`play/video/storm.mp4`) was made with Kling 3 Pro in ElevenLabs from a picture of the game. If it cannot load, the picture is shown instead.
+**The opening:** a new game starts with the title and a sunny morning with the three friends. It can be skipped at any point. The rainy police chase that came before it was taken out in v32. Its video and picture (`play/video/`) are kept but not used.
 
 **The story:** walk into the yellow light. The surf club's rent is gone and due in nine days. Chapters 1 to 5 are act one of the new story, "Small Money". Chapters 6 to 8 are act two, "Undertow". Act three is not made yet.
 
@@ -149,7 +149,7 @@ Only needed when changing the art or people:
 Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`.
 
     cd tests && npm install
-    node save.mjs desk              # saving, the menu, going back, damaged saves, every button (or: tall, wide; then parts: save,menu,home,bad)
+    node save.mjs desk              # saving, the menu, going back, damaged saves, every button (or: tall, wide; then parts: save,menu,home,bad,lock)
     node street.mjs burleigh day    # free roam: run, jump, take a car, get arrested, switch, drive wildly
     node story.mjs broadbeach       # a robot plays chapter 1
     node jobs.mjs burleigh          # a robot plays chapters 2 to 5 and every side job
@@ -189,7 +189,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node quality.mjs                # three quality levels and automatic speed control
     node speed.mjs                  # real speed on this computer's graphics card (opens a window)
     node real.mjs burleigh          # pictures from the real streets
-    node opening.mjs surfers       # plays the opening of a new game: driving, skipping, leaving, saving
+    node opening.mjs surfers       # plays the opening of a new game: skipping, leaving, saving
     node race.mjs broadbeach sunrise # a robot rides the whole timed ride
     node night.mjs surfers night,both,rain,drive  # pictures at night and in rain (add "speed" to time them)
     node day.mjs                    # pictures through the day, then a whole day at speed, looking for jumps in the light
