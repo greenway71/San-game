@@ -2,6 +2,13 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v34 - 26 December 2026
+The stutter after pressing Play is gone.
+- The sound system now starts, silent, behind the loading bar. It used to stop the picture for almost half a second when you pressed Play.
+- Sound files are prepared one at a time, in small slices between pictures. Before, all 40 were done at once.
+- The lights on the ground are drawn once while loading, so the first one you see no longer causes a pause.
+- New test: `stutter.mjs` lists every pause after Play.
+
 ## v33 - 26 December 2026
 A polish round: quicker to start, smoother, and easier to read.
 - The game is ready much sooner. On the test computer a first visit went from about 55 seconds to about 9.

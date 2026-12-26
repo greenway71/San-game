@@ -74,7 +74,8 @@ async function choose(id){const me=++token;cur=id;mode='intro';leaveStreet();cle
   hold=true;build(r.map,r.sketch?{...PLACES.surfers,start:[-28.0036,153.4308]}:PLACES[id],r.sketch);W.home={x:bike.x,z:bike.z};raw=r.sketch?null:r.map;
   if(r.sketch)document.querySelectorAll('#places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id=='surfers'));
   $('#src').textContent=r.sketch?r.from:'';
-  castPlaces();loadBar(84);const creep=setInterval(()=>me==token&&loadBar(Math.min(99,84+(++crept)*.75)),250);let crept=0;await new Promise(r=>setTimeout(r,60));wideAt.x=nearAt.x=undefined;try{await warm()}finally{clearInterval(creep);clearTimeout(slowT)}if(me!=token)return;hold=first=false;$('#src').textContent=r.sketch?r.from:'';$('#shot').classList.add('off');$('#go').disabled=$('#newGame').disabled=false;startRow()}
+  castPlaces();loadBar(84);const creep=setInterval(()=>me==token&&loadBar(Math.min(99,84+(++crept)*.75)),250);let crept=0;await new Promise(r=>setTimeout(r,60));wideAt.x=nearAt.x=undefined;if(!ac){sound();engine();quiet()}   // starting the sound takes almost half a second: do it here, silent, and wake it with Play
+  try{await warm()}finally{clearInterval(creep);clearTimeout(slowT)}if(me!=token)return;hold=first=false;$('#src').textContent=r.sketch?r.from:'';$('#shot').classList.add('off');$('#go').disabled=$('#newGame').disabled=false;startRow()}
 for(const[id,p]of Object.entries(PLACES)){const b=document.createElement('button');b.textContent=p.name;b.dataset.id=id;b.onclick=()=>choose(id);$('#places').append(b)}
 function lightTo(n){setLight(n);lightKeep()}
 function lightKeep(){dayKeep();if(life)for(const f of life.folk)if(f.kind==2)f.set=false;wideAt.x=nearAt.x=undefined;fresh=true}
@@ -164,7 +165,8 @@ function early(){const S=new T.Scene,one=new T.BufferAttribute(new Float32Array(
   R.setRenderTarget(RT);try{R.compile(S,cam,scene)}catch(e){console.warn(e)}finally{R.setRenderTarget(null)}}
 /* the finishing passes, rain and smoke, which otherwise load when they are first seen */
 function passes(){const S=new T.Scene,F=new T.Scene;for(const m of[aoP,abP,tP,wtP,brP,blP])S.add(new T.Mesh(fsq.geometry,m));F.add(new T.Mesh(fsq.geometry,fnP));R.setRenderTarget(AO);const a=R.compileAsync(S,fcam);R.setRenderTarget(null);const L=[a,R.compileAsync(F,fcam),R.compileAsync(rainS,cam),R.compileAsync(fxS,cam)];R.setRenderTarget(RT);return L}
-async function warm(){drawLines(0);const v=[];scene.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial){v.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});R.setRenderTarget(RT);
+const glows=[lightM,blueM,...dealM];   // the lights on the ground: drawn once here, or the picture stops when you first see one
+async function warm(){drawLines(0);const v=[];scene.traverse(o=>{if(o.isMesh&&(!o.material.isShaderMaterial||glows.includes(o.material))){v.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false}});R.setRenderTarget(RT);
   try{await Promise.race([Promise.all([...passes(),R.compileAsync(scene,cam)]),new Promise(r=>setTimeout(r,60000))]);const t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType});sun.shadow.needsUpdate=sun2.shadow.needsUpdate=true;R.setRenderTarget(t);R.render(scene,cam);t.dispose()}finally{for(const[o,a,b]of v){o.visible=a;o.frustumCulled=b}R.setRenderTarget(null)}}
 
 /* ===== the loop ===== */

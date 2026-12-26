@@ -143,8 +143,13 @@ $('#skip').onclick=()=>{OPEN.on?OPEN.skip():story.skipFilm();$('#skip').blur()};
 const voxBuf={},voxRaw={};let voxNow=null,voxAsked=false;
 const voxGet=n=>voxRaw[n]||=fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
 /* the first line of the opening comes one second after Play, so those three files are fetched while the start screen is still there */
-function earlyVoices(){for(const n of['kai2','jess2','marco3'])voxGet(n).catch(()=>{})}
-function loadVoices(){if(voxAsked)return;voxAsked=true;for(const n of new Set(Object.values(VOX).map(v=>v[0])))voxGet(n).then(b=>ac.decodeAudioData(b)).then(b=>voxBuf[n]=b).catch(()=>{})}
+const VOX0=['kai2','jess2','marco3'];function earlyVoices(){for(const n of VOX0)voxGet(n).catch(()=>{})}
+/* Sounds are unpacked one after the other, and long ones are worked on in slices of a few milliseconds between two pictures.
+   Unpacking all of them at once made the picture stand still several times right after Play. */
+const nap=()=>new Promise(r=>document.hidden?setTimeout(r,30):requestAnimationFrame(()=>setTimeout(r,0)));
+async function slices(n,f){const step=16384;let t=performance.now();for(let i=0;i<n;i+=step){f(i,Math.min(n,i+step));if(performance.now()-t>2.5){await nap();t=performance.now()}}}
+async function unzipS(b){for(let i=0;!ac&&i<20;i++)await new Promise(r=>setTimeout(r,500));return ac.decodeAudioData(b)}
+async function loadVoices(){if(voxAsked)return;voxAsked=true;const L=[...new Set([...VOX0,...Object.values(VOX).map(v=>v[0])])];for(const n of L)voxGet(n).catch(()=>{});for(const n of L){try{voxBuf[n]=await unzipS(await voxGet(n))}catch{}await nap()}}
 function stopVoice(){try{voxNow?.stop()}catch{}voxNow=null;radio.duck=false}
 /* returns how long the line takes, or 0 when there is no sound and the reading time counts */
 function voice(who,text){talker(who);stopVoice();const v=VOX[who+'|'+text],b=v&&voxBuf[v[0]];if(!b||!ac||ac.state!='running')return 0;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g).connect(ac.destination);s.onended=()=>{s.disconnect();g.disconnect();if(voxNow==s){voxNow=null;radio.duck=false}};s.start(0,v[1],v[2]);s.at=v[1];voxT=ac.currentTime;voxNow=s;radio.duck=true;return v[2]+.22}
