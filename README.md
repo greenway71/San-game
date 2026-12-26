@@ -196,6 +196,7 @@ Needs Node and Chrome. Set `CHROME` if Chrome is not at `/usr/bin/google-chrome`
     node shops.mjs 1,12 21 4        # looks into shops (kinds 0 to 33, hour, seconds to let people work)
     node ask.mjs surfers inside.js  # walks through every shop door, then into each kind of shop and buys everything
     node shop_life.mjs              # four minutes of street life: do visitors get in, served and out again
+    node words.mjs                  # nothing on the screen covers the spoken words or the buttons: phone upright, phone sideways, computer
     node stutter.mjs desk new       # pauses in the picture after Play, run it alone and plugged in (or: phone; straight = no opening; why = what caused them)
     node city_sound.mjs             # city, engine and weather sounds load and follow the game
     node touch.mjs                  # phone-sized run with taps and drags

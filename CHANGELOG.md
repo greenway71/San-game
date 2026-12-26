@@ -2,6 +2,14 @@
 
 Each version is one commit. Open that commit on GitHub to see or download it as it was.
 
+## v35 - 26 December 2026
+Words you can read on a phone, and one nasty bug.
+- Fixed: on phones, the words in story scenes were one thin column, one word on each line. That mistake came in with v33.
+- Fixed: the whole world could turn black if a character aimed a gun before taking a first step.
+- Phones: spoken lines, hints, the ammo count, the Skip button and the other buttons no longer cover each other, upright or sideways.
+- Phones: the colour buttons in shops are round again, and the Close map button fits on one line.
+- New test: `words.mjs` checks all of this at three screen sizes.
+
 ## v34 - 26 December 2026
 The stutter after pressing Play is gone.
 - The sound system now starts, silent, behind the loading bar. It used to stop the picture for almost half a second when you pressed Play.
